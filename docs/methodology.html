@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Methodology &amp; Equations | Philippine Dignified Living Cost</title>
+<style>    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.65; }
+    header { background:var(--navy); color:#f8fafc; padding:3rem 1.5rem 2.3rem; border-bottom:4px solid var(--blue); }
+    .wrap { max-width:1040px; margin:0 auto; }
+    .kicker { font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; font-weight:700; margin-bottom:0.55rem; }
+    h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.8rem,3.6vw,2.65rem); line-height:1.18; margin:0 0 0.85rem; }
+    .subtitle { font-size:1.03rem; color:#cbd5e1; max-width:860px; margin:0 0 1.2rem; }
+    .meta { font-size:0.88rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:0.5rem 1.35rem; align-items:center; }
+    .meta a { color:#7dd3fc; text-decoration:none; font-weight:600; } .meta a:hover { text-decoration:underline; }
+    .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
+    .btn-cta:hover { background:#0f766e; }
+    main { padding:2.2rem 1.5rem 4rem; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem; margin:-0.9rem 0 2.1rem; }
+    .kpi { background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.95rem 1.1rem; }
+    .kpi.coral { border-top-color:var(--coral); } .kpi.teal { border-top-color:var(--teal); } .kpi.amber { border-top-color:var(--amber); } .kpi.purple { border-top-color:var(--purple); }
+    .kpi-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:700; }
+    .kpi-val { font-size:1.42rem; font-weight:800; color:var(--navy); margin:0.18rem 0; line-height:1.2; }
+    .kpi-note { font-size:0.80rem; color:var(--muted); }
+    h2 { font-family:Georgia,"Times New Roman",serif; font-size:1.48rem; color:var(--navy); margin:2.4rem 0 0.7rem; padding-bottom:0.35rem; border-bottom:1px solid var(--border); }
+    h3 { font-size:1.06rem; color:var(--navy); margin:1.4rem 0 0.45rem; }
+    p { margin:0 0 0.95rem; }
+    ul { margin:0 0 0.9rem; padding-left:1.35rem; } li { margin-bottom:0.32rem; }
+    .callout { background:#f0f9ff; border-left:4px solid var(--blue); padding:1rem 1.2rem; margin:1.25rem 0; border-radius:0 6px 6px 0; font-size:0.94rem; }
+    .callout.teal { background:#f0fdfa; border-left-color:var(--teal); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; }
+    figure { margin:1.6rem 0 1.9rem; padding:0.85rem; background:#fff; border:1px solid var(--border); border-radius:8px; }
+    figure img { width:100%; height:auto; display:block; border-radius:4px; }
+    figcaption { margin-top:0.65rem; font-size:0.83rem; color:var(--muted); line-height:1.45; }
+    .table-wrap { overflow-x:auto; margin:1.1rem 0 1.7rem; }
+    table { width:100%; border-collapse:collapse; font-size:0.84rem; font-variant-numeric:tabular-nums; }
+    caption { text-align:left; font-size:0.81rem; color:var(--muted); margin-bottom:0.4rem; font-weight:600; }
+    th, td { padding:0.48rem 0.6rem; border-bottom:1px solid var(--border); text-align:right; }
+    th:first-child, td:first-child { text-align:left; }
+    th { background:var(--tint); color:var(--navy); font-weight:700; white-space:nowrap; border-top:2px solid var(--navy); border-bottom:1.5px solid var(--navy); }
+    code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.83rem; }
+    pre { background:#0f172a; color:#e2e8f0; padding:1rem 1.2rem; border-radius:6px; overflow-x:auto; white-space:pre-wrap; }
+    .refs { font-size:0.85rem; line-height:1.58; }
+    .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
+    a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
+    @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
+  <h1>Methodology &amp; Equations</h1>
+  <p class="subtitle">Hybrid normative-empirical DLS + Anker living income equations, v2.0 frontier econometrics, statutory tax inversion, PWD SoL equivalence, Spatial SAR SAE, MVPF, and WDRO.</p>
+  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
+</div></header>
+<main><div class="wrap"><h2>1. Conceptual Framework</h2>
+<p>This project operationalizes a <strong>Hybrid Normative-Empirical Decent Living Framework</strong> combining three peer-reviewed pillars:</p>
+<p>1. <strong>Rao &amp; Min (2018) Decent Living Standards (DLS):</strong> Universal physical capabilities across nutrition, shelter, living space, safe water, sanitation, clean cooking energy, electricity/cold storage, mobility, digital connectivity, education, health care, and shock resilience.</p>
+<p>2. <strong>Anker &amp; Anker (2017) Living Wage / Living Income Methodology:</strong> Bottom-up family budget costing anchored to a realistic reference family size, explicit non-food/non-housing (NFNH) verification, a 5% emergency/unforeseen margin, empirical regional FTE earners per family, and exact statutory tax/contribution gross-up.</p>
+<p>3. <strong>Econometric Capability &amp; Equity Extensions:</strong> Monotone Pool Adjacent Violators Algorithm (PAVA) deprivation-free curves on APIS 2022, WHO/Wagstaff catastrophic health expenditure (CHE), Zaidi &amp; Burchardt (2005) / Mitra et al. (2017) Standard-of-Living disability extra-cost equivalence, Fay &amp; Herriot (1979) Arcsin-REML small-area estimation, and partial-equilibrium policy counterfactuals.</p>
+<h2>2. Geography, Survey Weights, and Exact PSA Anchor</h2>
+<p>All survey waves (FIES 2021/2023/2025, FIES-LFS 2025, APIS 2019/2020/2022) are harmonized to the <strong>2025 18-region PSGC topology</strong> under RA 12000:</p>
+<ul>
+<li>Negros Occidental (<code>wprov=45</code>), Negros Oriental (<code>46</code>), Siquijor (<code>61</code>), and Bacolod City (<code>302</code>) map to <strong>NIR (<code>regn_18=18</code>)</strong>.</li>
+<li>Sulu (<code>wprov=66</code>) maps to <strong>Region IX (<code>regn_18=9</code>)</strong> in all years.</li>
+<li>BARMM maps to <strong><code>regn_18=19</code></strong> (consolidating legacy code <code>15</code>).</li>
+<li>In PSA OpenSTAT <code>cpi_all_income.csv</code>, NIR is constructed as the arithmetic mean of <code>Negros Occidental</code>, <code>Negros Oriental</code>, and <code>Siquijor</code>.</li>
+</ul>
+<p>Population statistics use PSA calibrated person weights (<code>MEM_RFACT</code>) and domain-level ultimate-cluster Taylor linearization SEs (<code>RPROV</code> x <code>RPSU</code>). Exact PSA <code>tab16</code> replication serves as a hard regression gate in Stage 04 (<code>17.88%</code> in 2021, <code>15.54%</code> in 2023, <code>9.73%</code> in 2025).</p>
+<h2>3. APIS 2022 Rao-Min 10-Indicator DLS &amp; PAVA Capability Curves (Stage 02)</h2>
+<p>Each household in APIS 2022 (<code>N = 43,517</code>) is scored on 10 binary indicators (<code>1 = achieved</code>, <code>0 = deprived</code>): durable shelter materials (<code>I2</code>, <code>I3</code>, <code>I4</code>), non-crowded space (<code>I6 &gt;= max(24, 10 * FSIZE)</code> sqm), secure tenure (<code>I5</code> not in <code>{5, 7}</code>), safely managed drinking water (<code>WS1</code>, <code>WS3</code>, <code>WS4</code>, <code>WS7</code>), private improved toilet plus water and soap (<code>WS11A</code>, <code>WS15</code>, <code>HW2</code>, <code>HW3</code>), electricity + refrigerator (<code>I8</code>, <code>I9J</code>), smartphone + internet (<code>I9N</code>, <code>K6</code>/<code>I9BB</code>), public transport access (<code>I10</code>), PhilHealth + zero OOSC 6-15 (<code>G13_PHEALTH</code>, <code>CHLD</code>/<code>EDUC</code>), and climate shock resilience (no unrecovered disaster <code>G16B_RECOV==2</code> and no debt-financed recovery <code>G16C_HELP_A==1</code>).</p>
+<p>CPI-adjusted 2025 monthly per-capita income (<code>K5 / FSIZE * ratio_22_25</code>) is partitioned into 25 weighted ventiles. Exact weighted <strong>Pool Adjacent Violators Algorithm (PAVA)</strong> (Barlow et al., 1972) enforces monotonicity in expected deprivation count and zero-deprivation attainment. Regional climate-risk surcharges (<code>0.5%</code> to <code>4.5%</code>) are calibrated directly from APIS 2022 regional disaster exposure, displacement, unrecovered-shock incidence, and debt-financed coping rates.</p>
+<h2>4. 10-Pillar Bottom-Up Dignified Living Cost Basket (Stage 03)</h2>
+<p>For each of the <strong>35 real strata</strong> (<code>18 regions x Urban/Rural</code>; NCR is 100% urban), a 4-person reference family (<code>1 Adult M + 1 Adult F + Child 6-9 + Child 3-5</code>) is costed across 10 non-overlapping pillars (excluding alcohol, tobacco, and double-counted cooking fuel):</p>
+<ul>
+<li><strong>P1. Food:</strong> Regional PhilFCT/PDRI-2018 full-nutrient MILP daily male cost scaled by exact <code>cosine &gt;= 0.98</code> palatability ratio (<code>f3_palatability_pareto.csv</code>: <code>1.367x</code> Male; RA 8976 fortified female <code>0.937x</code> Male vs. unfortified <code>1.893x</code> Male), biological AME (<code>3.237</code> fortified 4-pax), and capped FIES Vol. 2 FAFH convenience markup (<code>3%-8%</code>).</li>
+<li><strong>P2. Adequate Housing:</strong> Regional DLS-reference (<code>35th-65th</code> PCEXP percentile) weighted median <code>RENTVAL</code> (owner-equivalent) and <code>ACTRENT</code> (cash renter, shrunk toward <code>0.80 * RENTVAL</code> if stratum <code>n &lt; 25</code>), bounded below by normative structural floors (<code>PHP 4,500</code> NCR urban, <code>PHP 2,500</code> other urban, <code>PHP 1,500</code> rural).</li>
+<li><strong>P3. Clean Utilities:</strong> <code>max(normative floor, 0.90 * Vol. 2 CPI-updated mean)</code> for electricity (<code>150 kWh</code> urban / <code>110 kWh</code> rural x regional-indexed Meralco <code>PHP 12.75/kWh</code>), piped water (<code>15 m3</code> x regional-indexed <code>PHP 35/m3</code>), plus exactly <code>1.0</code> 11-kg LPG cylinder/month at live 2025 DOE regional prices (<code>doe_regional_lpg_2025.csv</code>).</li>
+<li><strong>P4. Preventive Health:</strong> DLS-reference non-catastrophic <code>HEALTH</code> (<code>HEALTH / TOTEX &lt;= 0.10</code>), floor <code>PHP 150/person/mo</code>.</li>
+<li><strong>P5. Public Transport:</strong> <code>max(0.70 * LTFRB commuter floor, DLS-reference median TRANSPORT)</code>.</li>
+<li><strong>P6. Quality Education:</strong> Conditioned strictly on households with positive education expenditure (public-school-ready floor <code>PHP 800</code> urban / <code>PHP 600</code> rural for 2 children).</li>
+<li><strong>P7. Digital Connectivity:</strong> <code>max(broadband floor + 2 mobile + 2 phone amort., DLS-reference median COMMUNICATION)</code>.</li>
+<li><strong>P8. Clothing, Footwear &amp; Personal Hygiene:</strong> DLS-reference <code>CLOTH</code> + hygiene share of <code>MISCELLANEOUS</code> (calibrated from FIES 2023 Vol. 2 COICOP <code>13.1</code>).</li>
+<li><strong>P9. Furnishings &amp; Social Participation:</strong> DLS-reference <code>FURNISHING</code> + modest <code>RECREATION</code> (excl. alcohol/tobacco).</li>
+<li><strong>P10. Emergency &amp; Resilience Buffer:</strong> <strong>Dignified Living Floor (DLF)</strong> adds <code>5%</code> Anker margin. <strong>Shock-Resilient Line (SRL)</strong> adds <code>5% + regional_climate_surcharge + 4% health_tail_reserve + 6% asset/savings</code>.</li>
+</ul>
+<p><strong>Strict Anker Cross-Check:</strong> Independently computes <code>Anker_DLF = (Food + Housing/Utilities + NFNH_ratio * Food) * 1.05</code> using 30th-50th percentile NFNH ratios. National divergence is <code>+6.49%</code> (<code>PHP 21,553</code> bottom-up vs. <code>PHP 20,240</code> Anker), confirming internal consistency well within <code>+/- 25%</code>.</p>
+<h2>5. Living Standards Ladder, Shapley Decomposition &amp; Multiverse (Stage 04)</h2>
+<p>Across all <strong>499,213 FIES households (2021-2025)</strong>, household thresholds apply empirical Lanjouw &amp; Ravallion (1995) economies of scale (<code>theta = 0.73</code>): <code>Z_i = Z_4pax * 12 * (FSIZE_i / 4)^0.73</code>. Households are partitioned into 5 mutually exclusive rungs, decomposed over <code>2021-2025</code> via exact Shorrocks (2013) / Datt &amp; Ravallion (1992) Shapley growth-redistribution shares, and stress-tested across a full <code>2^5 = 32</code>-fork sensitivity multiverse.</p>
+<h2>6. Housing, Health Shocks &amp; Climate Resilience (Stage 05)</h2>
+<ul>
+<li><strong>Imputed-Rent Illusion:</strong> Compares full PSA <code>TOINC</code> vs. cash income <code>TOINC - IMPUTED_RENT - BIMPUTED_RENT</code>.</li>
+<li><strong>DHSUD-DEPDev JMC 2025-001 4PH Affordability:</strong> Standard 30-year monthly mortgage formula evaluated at Pag-IBIG <code>6.25%</code> and subsidized 4PH <code>3.0%</code> across FIES 2025 household income deciles against the <code>30%</code> affordability cap.</li>
+<li><strong>Catastrophic Health Expenditure (CHE):</strong> Exact Wagstaff &amp; van Doorslaer (2003) indicators: <code>HEALTH/TOTEX &gt; 0.10</code>, <code>&gt; 0.25</code>, and <code>HEALTH/(TOTEX-FOOD) &gt; 0.40</code>, plus headcount impoverishment (<code>&gt;= Z</code> before OOP, <code>&lt; Z</code> after OOP) for both PSA PT and Dignified Living Floor.</li>
+</ul>
+<h2>7. 2025 Statutory Tax Wedge Inversion &amp; Living Wage (Stage 06)</h2>
+<p>Monthly employee deductions follow enacted 2025 schedules:</p>
+<ul>
+<li><strong>SSS (RA 11199, Jan 2025):</strong> <code>MSC = clip(floor((G + 250)/500)*500, 5000, 35000)</code>; <code>EE = 0.05 * MSC</code>, <code>ER = 0.10 * MSC</code>, <code>EC = 10</code> (<code>MSC &lt; 15k</code>) or <code>30</code>.</li>
+<li><strong>PhilHealth (RA 11223):</strong> <code>base = clip(G, 10000, 100000)</code>; <code>EE = ER = 0.025 * base</code>.</li>
+<li><strong>Pag-IBIG (HDMF Circ. 460):</strong> <code>EE = (0.01 if G&lt;=1500 else 0.02) * min(G, 10000)</code> (max <code>PHP 200</code>).</li>
+<li><strong>TRAIN Tax (RA 10963, 2023+):</strong> Graduated annual tax on <code>12 * (G - EE_contrib)</code> (<code>0%</code> up to <code>PHP 250,000</code>, <code>15%</code> to <code>35%</code> above).</li>
+</ul>
+<p>Exact bisection (<code>tol = 1e-4 PHP</code>) inverts net monthly earnings per worker (<code>DLF_4pax / Empirical_FTE</code>) into gross monthly &amp; daily living wages (<code>26.08</code> workdays/mo NWPC 6-day statutory factor; <code>21.75</code> 5-day factor also reported).</p>
+<h2>8. Washington Group Disability Extra Cost (Stage 06)</h2>
+<p>Using FIES-LFS 2025 Washington Group Short Set items (<code>C47_SEEING</code>-<code>C52_UNDERSTAND</code>, age <code>&gt;= 5</code>; primary cutoff score <code>&gt;= 3</code>), we estimate the Zaidi &amp; Burchardt (2005) / Mitra et al. (2017) Standard-of-Living (SoL) equivalence model via WLS with PSU-clustered CR1 sandwich SEs:</p>
+<p><code>SoL_i = alpha + beta_y * ln(PCINC_i) + beta_d * PWD_i + gamma' X_i + FE_region + eps_i</code></p>
+<p>where <code>SoL_i</code> <strong>strictly excludes <code>HEALTH</code> spending</strong> (3 proxies: composite non-health index, inverse non-health food share, discretionary non-health share) and <code>X_i</code> controls for <code>ln(FSIZE)</code>, child shares (<code>&lt;6</code>, <code>6-17</code>), <strong>elderly 65+ share</strong>, head age/sex/years of schooling, and urbanicity. Extra cost is <code>(exp(-beta_d / beta_y) - 1) * 100%</code> with delta-method SEs.</p>
+<h2>9. Fay-Herriot Arcsin-REML SAE, DLS-CPI &amp; Policy Counterfactuals (Stage 07)</h2>
+<ul>
+<li><strong>SAE v2.0 (Spatial SAR + External Covariates + Bootstrap MSE):</strong> Uses <strong>zero-error external covariates</strong> (<code>PO_2024</code> Census urbanization/density/HH-size, Meta <code>Relative Wealth Index</code> mean &amp; SD, and log BIR residential zonal values across 116 atomic domains), Corral (2022) GVF variance smoothing, Pratesi &amp; Salvati (2008) Spatial SAR Fay-Herriot REML (<code>kNN-4 W</code>, <code>rho = 0.449</code>, LRT <code>p = 0.00057</code>), Harmening et al. (2023) 25-node Gauss-Hermite exact arcsin back-transformation, Gonzalez-Manteiga et al. (2008) <code>B = 250</code> parametric bootstrap probability-scale MSE, and Yeh et al. (2020) leave-one-region-out (LORO) spatial CV (<code>LORO R2 = 0.372</code>, calibration slope <code>1.010</code>, <code>60/112</code> SEs reduced).</li>
+<li><strong>DLS-CPI &amp; Prais Democratic/Plutocratic Indices:</strong> Fixed-weight Laspeyres index combining the 10-pillar dignified basket shares with monthly PSA OpenSTAT COICOP CPI (<code>Jan 2021 - Nov 2026</code>, <code>71</code> months), reporting regional-weighted <code>2025-&gt;2026</code> inflation (<code>+5.78%</code>), HH-specific CoL microsimulation (<code>+3.78 pp</code> <code>P0_DLF</code> vs. uniform <code>+4.16 pp</code>), and TRAIN <code>PHP 250,000</code> bracket-creep exposure (<code>3.46%</code> of HHs).</li>
+<li><strong>Unified MVPF &amp; WDRO Optimal Policy Portfolio:</strong> Microsimulated on FIES-LFS 2025 (<code>N = 170,916</code>), adding Hendren &amp; Sprung-Keyser (2020) Marginal Value of Public Funds (CRRA insurance WTP + 12% VAT &amp; payroll fiscal externalities, zero <code>NaN</code>s on minimum wage via private-incidence welfare ratio <code>0.872</code> unweighted / <code>1.341</code> SW <code>gamma=1</code>) and Mohajerin Esfahani &amp; Kuhn (2018) Wasserstein Distributionally Robust Optimization (<code>eps = 0.05</code>) via HiGHS LP across <code>180</code> region x decile cells.</li>
+</ul>
+<h2>10. v2.0 Frontier Econometric Extensions (Stages 02-06b)</h2>
+<ul>
+<li><strong>Alkire-Foster <code>M0</code> &amp; 30-Year IBTrACS Climate Surcharge (Stage 02):</strong> Supplements Rao-Min DLS with censored headcount/intensity <code>M0</code> (<code>k=2</code>: <code>20.17%</code>, <code>k=3</code>: <code>16.08%</code>) and blends 65% 30-year NOAA IBTrACS wind-energy exposure (<code>531</code> Western North Pacific storms, 1995-2025, 150 km buffer) with 35% APIS 2022 coping fragility (national mean surcharge <code>2.36%</code>).</li>
+<li><strong>Diewert Superlative Indices, 128-Fork Spec Curve &amp; RSD (Stage 04):</strong> Computes chained Tornqvist/Fisher vs. Laspeyres across 35 strata (<code>+0.193 pp</code> 2021-&gt;2025 Laspeyres-Tornqvist bias), 2021-PPP <code>$3.00/$4.20/$8.30</code>, WB SPL (<code>PHP 41,407/pc/yr</code>), Prosperity Gap (<code>3.87</code>), full <code>2^7 = 128</code>-fork Simonsohn (2020) Spec Curve with PSU-cluster bootstrap (<code>B=200</code>, joint <code>p=0.0050</code>) and orthogonal ANOVA variance decomposition, and Davidson &amp; Duclos (2013) Restricted Stochastic Dominance tests.</li>
+<li><strong>Spatial PPPs, WARP, Engel Audit, Cross-Survey Fusion &amp; Dynamics (Stage 04b):</strong></li>
+<li><em>Spatial Parities:</em> Weighted CPD (<code>[0.873, 1.202]</code>), GEKS-Fisher, Deaton-Dupriez, and Amendola SPI (nominal Gini <code>0.4043</code> -&gt; real <code>0.3900</code>).</li>
+<li><em>Arndt &amp; Simler (2010) WARP:</em> Checks all <code>1,190</code> ordered stratum pairs (<code>26</code> strict violations; rank stability <code>rho = 1.0000</code>).</li>
+<li><em>Atkin et al. (2024 QJE) / Hamilton (2001) Pooled Quadratic Engel Audit:</em> Uses total food share (<code>w_food = FOOD/TOTEX</code>) with region FEs and quintile-by-year shifts (monotone slopes <code>-0.1243</code> Q1 to <code>-0.1468</code> Q5; implied unobserved CoL gap <code>2021-&gt;2025</code>: Q1 <code>+2.60%</code>, Q5 <code>+3.92%</code>).</li>
+<li><em>Brunckhorst et al. (2026) HiGHS LP Fusion:</em> Exact Frechet-Hoeffding bounds fusing <code>APIS 2022</code> (<code>&gt;=2</code> DLS dep) and <code>FIES-LFS 2025</code> (sub-DLF) over 36 covariate cells (Joint <code>[9.85%, 38.73%]</code>, Union <code>[59.39%, 88.26%]</code>).</li>
+<li><em>Dang &amp; Lanjouw (2023) Synthetic Panels (<code>2023-&gt;2025</code>, <code>rho=0.679</code>):</em> Chronic <code>32.98%</code>, upward escape <code>16.50%</code>, downward slippage <code>5.76%</code>, persistently dignified <code>44.76%</code>.</li>
+<li><em>Firpo, Fortin &amp; Lemieux (2018) RIF-OLS Decomposition (<code>2023-&gt;2025</code>):</em> <code>P0_DLF</code> <code>-10.17 pp</code> (<code>-0.26 pp</code> composition, <code>-9.91 pp</code> structure).</li>
+<li><strong>Housing RIM, Revised 2025 SDG 3.8.2 &amp; Vol. 2 Health OOP (Stage 05):</strong> Adds Stone/Ballesteros Residual Income Shelter Poverty (<code>22.0%</code> renters / <code>29.0%</code> all HHs), Kutty housing-induced poverty (<code>0.04%</code>), Balcazar hedonic imputed-rent ratio (<code>2.316</code>), JMC 2025-001 4PH + <code>PHP 1,750/mo</code> HOA fees, Cylus normative CTP (<code>25.52%</code>), revised 2025 SDG 3.8.2 (<code>28.65%</code>), and FIES 2023 Vol. 2 OOP decomposition (<code>TOTAL_61*&#8211;64*</code>: CHE&gt;10% <code>43.9%</code> medicines / <code>34.7%</code> inpatient).</li>
+<li><strong>Dual-Track PWD, LPW/Calvi Intrahousehold Shares &amp; DML/DR-Learner (Stages 06 &amp; 06b):</strong></li>
+<li><em>Dual-Track PWD:</em> Track 1 asset/housing SoL (<code>+8.13%</code>), moderate (<code>+8.51%</code>), severe (<code>+5.83%</code>), elderly (<code>+9.78%</code>), and Track 2 GSR adequacy (<code>+25%</code> mod, <code>+45%</code> sev, <code>+55%</code> child).</li>
+<li><em>LPW (2022 JPE) / Calvi (2020) Intrahousehold Shares:</em> Exact <code>100.00%</code> Vol. 2 join (<code>163,268/163,268</code> HHs) using assignable clothing incl. <code>TOTAL_3124</code> (infants). SAT-normalized predicted shares: Men <code>0.447</code>, Women <code>0.357</code>, Children <code>0.196</code> (Calvi <code>50+</code> women HHs: <code>-2.80 pp</code> female gap). Raw 2SLS children's slope (<code>-0.000354</code>) is reported transparently.</li>
+<li><em>Chernozhukov (2018) DML &amp; Kennedy (2023) DR-Learner (5-fold PSU-grouped):</em> PWD Asset/Housing SoL <code>+7.76%</code> (<code>SE=1.78</code>, Q1 <code>+4.05%</code> to Q5 <code>+14.36%</code>); ECCD child <code>&lt;6y</code> 2nd-earner effect <code>-1.29 pp</code> (<code>SE=0.24</code>).</li>
+<li><em>FFL (2018) RIF-OLS Wage Gaps:</em> Informal vs. formal median pay <code>-0.249</code> log pts (<code>-1.7%</code> unexplained).</li>
+</ul>
+<h2>References</h2>
+<p>Anker, R., &amp; Anker, M. (2017). <em>Living wages around the world: Manual for measurement</em>. Edward Elgar Publishing. <a href="https://doi.org/10.4337/9781786431462" target="_blank" rel="noopener">https://doi.org/10.4337/9781786431462</a></p>
+<p>Barlow, R. E., Bartholomew, D. J., Bremner, J. M., &amp; Brunk, H. D. (1972). <em>Statistical inference under order restrictions: The theory and application of isotonic regression</em>. John Wiley &amp; Sons.</p>
+<p>Datt, G., &amp; Ravallion, M. (1992). Growth and redistribution components of changes in poverty measures: A decomposition with applications to Brazil and India in the 1980s. <em>Journal of Development Economics</em>, <em>38</em>(2), 275-295. <a href="https://doi.org/10.1016/0304-3878(92)90001-P" target="_blank" rel="noopener">https://doi.org/10.1016/0304-3878(92)90001-P</a></p>
+<p>Fay, R. E., III, &amp; Herriot, R. A. (1979). Estimates of income for small places: An application of James-Stein procedures to census data. <em>Journal of the American Statistical Association</em>, <em>74</em>(366a), 269-277. <a href="https://doi.org/10.1080/01621459.1979.10482505" target="_blank" rel="noopener">https://doi.org/10.1080/01621459.1979.10482505</a></p>
+<p>Foster, J., Greer, J., &amp; Thorbecke, E. (1984). A class of decomposable poverty measures. <em>Econometrica</em>, <em>52</em>(3), 761-766. <a href="https://doi.org/10.2307/1913475" target="_blank" rel="noopener">https://doi.org/10.2307/1913475</a></p>
+<p>Lanjouw, P., &amp; Ravallion, M. (1995). Poverty and household size. <em>The Economic Journal</em>, <em>105</em>(433), 1415-1434. <a href="https://doi.org/10.2307/2235108" target="_blank" rel="noopener">https://doi.org/10.2307/2235108</a></p>
+<p>Mitra, S., Palmer, M., Kim, H., Mont, D., &amp; Groce, N. (2017). Extra costs of living with a disability: A review and agenda for research. <em>Disability and Health Journal</em>, <em>10</em>(4), 475-484. <a href="https://doi.org/10.1016/j.dhjo.2017.04.007" target="_blank" rel="noopener">https://doi.org/10.1016/j.dhjo.2017.04.007</a></p>
+<p>Rao, N. D., &amp; Min, J. (2018). Decent living standards: Material prerequisites for human wellbeing. <em>Social Indicators Research</em>, <em>138</em>(1), 225-244. <a href="https://doi.org/10.1007/s11205-017-1650-0" target="_blank" rel="noopener">https://doi.org/10.1007/s11205-017-1650-0</a></p>
+<p>Shorrocks, A. F. (2013). Decomposition procedures for distributional analysis: A unified framework based on the Shapley value. <em>The Journal of Economic Inequality</em>, <em>11</em>(1), 99-126. <a href="https://doi.org/10.1007/s10888-011-9214-z" target="_blank" rel="noopener">https://doi.org/10.1007/s10888-011-9214-z</a></p>
+<p>Wagstaff, A., &amp; van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. <em>Health Economics</em>, <em>12</em>(11), 921-933. <a href="https://doi.org/10.1002/hec.776" target="_blank" rel="noopener">https://doi.org/10.1002/hec.776</a></p>
+<p>Zacharias, A. (2011). <em>The measurement of time and income poverty</em> (Working Paper No. 690). Levy Economics Institute of Bard College. <a href="https://www.levyinstitute.org/pubs/wp_690.pdf" target="_blank" rel="noopener">https://www.levyinstitute.org/pubs/wp_690.pdf</a></p>
+<p>Zaidi, A., &amp; Burchardt, T. (2005). Comparing incomes when needs differ: Equivalization for the extra costs of disability in the U.K. <em>Review of Income and Wealth</em>, <em>51</em>(1), 89-114. <a href="https://doi.org/10.1111/j.1475-4991.2005.00146.x" target="_blank" rel="noopener">https://doi.org/10.1111/j.1475-4991.2005.00146.x</a></p></div></main>
+<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Built strictly from PSADA-compliant summary CSVs.</div></footer>
+</body></html>

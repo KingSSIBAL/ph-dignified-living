@@ -1,0 +1,128 @@
+indicator_id,indicator_name,year,value_pct
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2023,12.0
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2022,12.3
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2021,12.7
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2020,13.2
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2019,13.8
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2018,14.5
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2017,15.2
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2016,15.9
+SH.ANM.ALLW.ZS,Prevalence of anemia among women of reproductive age (% of women ages 15-49),2015,16.6
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2024,95.859
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2023,95.466
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2022,95.07
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2021,94.674
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2020,94.277
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2019,93.879
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2018,93.48
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2017,93.081
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2016,92.681
+SH.H2O.BASW.ZS,People using at least basic drinking water services (% of population),2015,92.282
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2024,35.492
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2023,35.283
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2022,35.073
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2021,34.864
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2020,34.655
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2019,34.446
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2018,34.236
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2017,34.027
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2016,33.818
+SH.H2O.SMDW.RU.ZS,"People using safely managed drinking water services, rural (% of rural population)",2015,33.608
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2024,62.217
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2023,62.125
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2022,62.033
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2021,61.942
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2020,61.85
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2019,61.758
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2018,61.667
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2017,61.575
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2016,61.483
+SH.H2O.SMDW.UR.ZS,"People using safely managed drinking water services, urban (% of urban population)",2015,61.391
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2024,48.484
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2023,48.244
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2022,48.008
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2021,47.776
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2020,47.548
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2019,47.323
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2018,47.103
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2017,46.887
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2016,46.675
+SH.H2O.SMDW.ZS,People using safely managed drinking water services (% of population),2015,46.467
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2024,87.153
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2023,85.991
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2022,84.833
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2021,83.678
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2020,82.528
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2019,81.383
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2018,80.242
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2017,79.108
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2016,77.98
+SH.STA.BASS.ZS,People using at least basic sanitation services (% of population),2015,76.858
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2024,98.908
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2023,95.276
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2022,91.644
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2021,88.011
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2020,84.379
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2019,80.747
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2018,77.115
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2017,73.483
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2016,69.851
+SH.STA.HYGN.RU.ZS,"People with basic handwashing facilities including soap and water, rural (% of rural population)",2015,66.219
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2024,95.588
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2023,93.876
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2022,92.165
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2021,90.453
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2020,88.741
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2019,87.03
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2018,85.318
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2017,83.607
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2016,81.895
+SH.STA.HYGN.UR.ZS,"People with basic handwashing facilities including soap and water, urban (% of urban population)",2015,80.183
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2024,97.294
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2023,94.6
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2022,91.894
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2021,89.176
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2020,86.447
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2019,83.709
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2018,80.963
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2017,78.209
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2016,75.448
+SH.STA.HYGN.ZS,People with basic handwashing facilities including soap and water (% of population),2015,72.682
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2024,69.858
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2023,68.557
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2022,67.269
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2021,65.995
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2020,64.734
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2019,63.486
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2018,62.252
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2017,61.031
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2016,59.823
+SH.STA.SMSS.RU.ZS,"People using safely managed sanitation services, rural (% of rural population)",2015,58.629
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2024,54.052
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2023,54.15
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2022,54.249
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2021,54.348
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2020,54.449
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2019,54.551
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2018,54.653
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2017,54.756
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2016,54.859
+SH.STA.SMSS.UR.ZS,"People using safely managed sanitation services, urban (% of urban population)",2015,54.963
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2024,62.174
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2023,61.6
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2022,61.022
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2021,60.441
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2020,59.858
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2019,59.273
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2018,58.687
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2017,58.102
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2016,57.516
+SH.STA.SMSS.ZS,People using safely managed sanitation services (% of population),2015,56.932
+SH.STA.STNT.ZS,"Prevalence of stunting, height for age (% of children under 5)",2021,26.7
+SH.STA.STNT.ZS,"Prevalence of stunting, height for age (% of children under 5)",2019,28.7
+SH.STA.STNT.ZS,"Prevalence of stunting, height for age (% of children under 5)",2018,29.9
+SH.STA.STNT.ZS,"Prevalence of stunting, height for age (% of children under 5)",2015,33.1
+SH.STA.WAST.ZS,"Prevalence of wasting, weight for height (% of children under 5)",2021,5.4
+SH.STA.WAST.ZS,"Prevalence of wasting, weight for height (% of children under 5)",2019,5.7
+SH.STA.WAST.ZS,"Prevalence of wasting, weight for height (% of children under 5)",2018,5.5
+SH.STA.WAST.ZS,"Prevalence of wasting, weight for height (% of children under 5)",2015,6.8

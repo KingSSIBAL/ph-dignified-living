@@ -1,0 +1,11 @@
+method,subgroup,n_hh,cate_sol_effect,se_sol_effect,extra_cost_pct,se_extra_cost_pct,ci95_low_pct,ci95_high_pct
+DML (Chernozhukov 2018),"National (All HHs, Asset/Housing SoL)",170916,-0.0269,0.0059,7.82,1.8,4.3,11.34
+DR-Learner (Kennedy 2023),Q1 (Poorest 20%),40610,-0.0143,0.0038,4.07,1.11,1.88,6.25
+DR-Learner (Kennedy 2023),Q2,36526,-0.024,0.0041,6.94,1.21,4.56,9.32
+DR-Learner (Kennedy 2023),Q3,32773,-0.0167,0.0043,4.78,1.25,2.32,7.24
+DR-Learner (Kennedy 2023),Q4,30995,-0.0266,0.0041,7.73,1.24,5.29,10.16
+DR-Learner (Kennedy 2023),Q5 (Richest 20%),30012,-0.0473,0.0036,14.14,1.16,11.87,16.42
+DR-Learner (Kennedy 2023),Urban,83269,-0.0228,0.0025,6.57,0.74,5.13,8.01
+DR-Learner (Kennedy 2023),Rural,87647,-0.0297,0.0026,8.65,0.79,7.11,10.2
+DR-Learner (Kennedy 2023),Moderate PWD (WG-SS=3 only),168050,-0.0251,0.0016,7.26,0.49,6.31,8.22
+DR-Learner (Kennedy 2023),Severe PWD (WG-SS=4),163108,-0.0257,0.0012,7.46,0.37,6.73,8.19

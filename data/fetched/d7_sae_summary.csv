@@ -1,0 +1,2 @@
+n_domains,model_selected,covariates_used,sigma_u2_reml,spatial_rho,lrt_spatial_p,bootstrap_reps,n_se_reduced,pct_se_reduced,median_cv_direct_pct,median_cv_eblup_pct,median_se_reduction_pct,max_se_reduction_pct,n_cv_gt20_direct,n_cv_gt20_eblup
+112,Spatial_SAR_FH_GVF_Bootstrap,"External (6 cols: pct_urban_2024, ln_pop_dens_2024, avg_hh_size_2024, rwi_mean, rwi_sd, ln_bir_zonal)",0.017625,0.4496,0.00056,250,59,52.7,5.86,5.56,0.88,32.92,1,4

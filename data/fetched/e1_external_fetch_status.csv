@@ -1,0 +1,22 @@
+dataset_id,status,rows,url,local_file,note
+openstat_po_2024,OK,1531,https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1A/PO_2024,e1_openstat_census2024_112dom.csv,matched 116 atomic domains across PO_2024 tables 019/020/022/024
+openstat_ows_2024,OK,37,https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/1B/OWS/O10/0021B3E2002.px,e1_openstat_ows_2024.csv,Regional & industry Aug 2024 (>=10 workers)
+openstat_pnha,OK,8,https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2B/SA/HA/0102B5CHFO1.px,e1_openstat_pnha.csv,2014-2024 CHE & OOP/PhilHealth financing shares
+openstat_cmrpi,OK,8,https://openstat.psa.gov.ph/PXWeb/api/v1/en/DB/2M/PI/RPI/0062M4ACMR1.px,e1_openstat_cmrpi.csv,NCR CMRPI 2012-2026 (2012=100)
+hdx_cod_ab_phl,OK,122,https://data.humdata.org/dataset/caf116df-f984-4deb-85ca-41b349d3f313/resource/c1d7bcc8-4f94-4313-ae80-9c0b25d1674d/download/phl_admin_boundaries.geojson.zip,e1_phl_adm2_centroids_W.csv,Simplified GeoJSON (0.88 MB) + kNN-4 W
+hdx_meta_rwi_phl,OK,119,https://data.humdata.org/dataset/76f2a2ea-ba50-40f5-b79c-db95d668b843/resource/62233330-20a8-4623-ad87-429b22409ed5/download/phl_relative_wealth_index.csv,e1_meta_rwi_112dom.csv,"39,782/40,824 tiles mapped to atomic domains"
+hdx_project_cchain,OK,12,https://data.humdata.org/dataset/project-cchain,e1_cchain_geospatial_112dom.csv,NOAH+VIIRS+Ookla+DOH for 12 CCHAIN domains (10.7% of 112)
+noaa_ibtracs_30yr,OK,122,https://data.humdata.org/dataset/96b309bf-cedb-4f63-8ca3-eb56cdcae876/resource/d1b9b02a-53c7-4134-ada5-234efd2efec2/download/ibtracs_all_list_v04r01.csv,e1_ibtracs_30yr_hazard_112dom.csv,"1995-2025 WP tracks (531 storms, 150km buffer)"
+hdx_emdat_phl,OK,136,https://data.humdata.org/dataset/d33f1ca1-d963-4259-bb3e-69fb0945d28f/resource/20c4a45f-2daa-45ab-bf0f-73687f240dbd/download/emdat-country-profiles_phl_2026_12_16.xlsx,e1_emdat_phl_summary.csv,"Sheet 'EM-DAT (2026-12-16, PHL)' country-level disaster summary"
+hf_bir_zonal_values,OK,116,https://huggingface.co/datasets/bettergovph/bir-zonal-values/resolve/main/data/entries_in_force.parquet,e1_bir_zonal_values_prov.csv,"116 atomic domains matched from 179,013 residential entries"
+wb_pip_and_cohd,OK,23,https://api.worldbank.org/pip/v1/pip?country=PHL&format=json,e1_wb_pip_cohd_phl.csv,WB PIP + FAO/WB Source 88 CoHD
+sakay_gtfs_ncr,OK,2,https://github.com/sakayph/gtfs,e1_sakay_gtfs_summary.csv,"1717 routes, 4858 stops"
+wb_jmp_wash_nutrition,OK,127,https://api.worldbank.org/v2/country/PHL/indicator/SH.H2O.SMDW.ZS;SH.H2O.SMDW.UR.ZS;SH.H2O.SMDW.RU.ZS;SH.H2O.BASW.ZS;SH.STA.SMSS.ZS;SH.STA.SMSS.UR.ZS;SH.STA.SMSS.RU.ZS;SH.STA.BASS.ZS;SH.STA.HYGN.ZS;SH.STA.HYGN.UR.ZS;SH.STA.HYGN.RU.ZS;SH.STA.STNT.ZS;SH.STA.WAST.ZS;SH.ANM.ALLW.ZS?source=2&format=json&per_page=500&date=2015:2025,e1_wb_jmp_wash_nutrition_phl.csv,14 JMP WASH & nutrition indicators (2015-2024) via WB WDI API
+bsp_rrepi,OK_LOCAL,667,https://www.bsp.gov.ph/,e1_bsp_rrepi_2016_2024.csv,"Parsed rrepi.xls: 2021->2024 NCR +18.8% (148.6->176.6), AONCR +22.6% (132.8->162.8)"
+mwss_ro_tariffs,OK_LOCAL,10,https://ro.mwss.gov.ph/,e1_mwss_ro_water_tariffs_2023_2026.csv,"Signed PDFs (4 core + 2023-24): NCR 15m3 avg 2025=PHP 449.77 (29.98/m3), 2026=PHP 476.79 (+6.01%)"
+ltfrb_fare_matrices,OK_LOCAL,8,https://ltfrb.gov.ph/,e1_ltfrb_fare_matrices_2025_2026.csv,"Parsed 8 official LTFRB PDFs (eff. Sept 28, 2026; 10km Trad PUJ PHP 23.75->26.00, +9.5%)"
+erc_ec_tariffs,MANUAL,0,https://presyo.icsc.ngo/,,ERC lacks a single 121-EC sheet (HTTP 403 / eFOI); use PRESYO-PH open tracker
+ndhs_2022,MANUAL,0,https://www.dhsprogram.com/Data/index.cfm,,DHS Program approval pending - OPTIONAL (pipeline uses APIS 2022 + FIES-LFS 2025 + live WB/JMP)
+hecs_2023,MANUAL,0,https://psa.gov.ph/psada,,PSADA microdata request required
+cph_2020_cbms_2024,MANUAL,0,https://cbms.psa.gov.ph,,PSADA license required - OPTIONAL (Stage 01 already automates PSA OpenSTAT PO_2024 for 116 domains; CPH microdata only needed for barangay-level downscaling)
+fnri_nns_2023,MANUAL,0,https://fnri.dost.gov.ph/,,eNutrition currently HTTP 500 / blocked; formal request via DOST-FNRI or eFOI

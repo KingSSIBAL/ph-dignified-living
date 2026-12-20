@@ -1,0 +1,2 @@
+n_forks,bootstrap_reps,null_hypothesis,obs_median_p0_pct,joint_p_median,obs_share_gt20_pct,joint_p_share,obs_mean_z,joint_p_mean_z,min_p0_pct,max_p0_pct,iqr_p0_pp,n_distinct,med_delta_21_25_lasp_pp,med_delta_21_25_torn_pp
+128,200,H0: P0_DLF <= 20.0% (~2x PSA 9.73%),44.17,0.005,100.0,0.2189,85.4,0.005,25.43,61.89,13.07,124,-14.58,-13.99

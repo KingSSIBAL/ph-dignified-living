@@ -1,0 +1,35 @@
+panel,group_key,n_workers,median_daily_pay_php,median_mo_26d_php,pct_below_nwpc,pct_below_lw_emp_fte,pct_below_lw_1fte
+Contract_Status,All Wage Earners,154119,570.62,14884.0,36.36,53.84,84.96
+Contract_Status,Formal Permanent,100661,640.96,16718.0,26.17,43.11,79.28
+Contract_Status,Informal / Non-Permanent,53458,499.03,13016.0,58.0,76.65,97.03
+Occupation,Managers,3456,1153.26,30081.0,5.49,10.66,38.85
+Occupation,Professionals,14977,1202.15,31356.0,5.64,9.67,33.51
+Occupation,Technicians & Assoc. Prof.,8689,750.27,19569.0,13.71,27.36,70.92
+Occupation,Clerical Support,19785,699.83,18254.0,14.14,29.43,77.68
+Occupation,Service & Sales,31140,500.98,13067.0,45.25,65.16,92.86
+Occupation,Skilled Agri/Fishery,241,493.01,12859.0,57.1,87.13,96.63
+Occupation,Craft & Trades,13698,599.03,15625.0,30.06,50.43,97.53
+Occupation,Plant & Machine Operators,9529,599.82,15645.0,25.46,53.51,94.84
+Occupation,Elementary Occupations,51993,462.55,12065.0,60.94,80.31,99.41
+Occupation,Armed Forces,611,1301.3,33942.0,5.69,14.41,21.82
+Sector,Agriculture/Fishery,13760,397.33,10364.0,77.29,94.13,99.15
+Sector,Industry/Construction/Mfg,38551,585.57,15274.0,31.41,56.13,94.77
+Sector,Services,101808,600.11,15653.0,33.78,48.49,79.52
+Region,NCR,28284,695.84,18150.0,23.32,23.2,83.73
+Region,CAR,7761,597.98,15597.0,24.89,47.48,78.49
+Region,Ilocos,6117,500.32,13050.0,35.48,65.12,86.84
+Region,Cagayan Valley,6171,497.42,12974.0,41.84,65.62,84.83
+Region,Central Luzon,15070,599.77,15644.0,31.35,44.59,85.04
+Region,CALABARZON,9554,645.26,16831.0,28.48,48.26,83.06
+Region,MIMAROPA,7154,447.99,11685.0,44.45,74.35,87.61
+Region,Bicol,6710,494.74,12905.0,34.69,70.8,85.91
+Region,W. Visayas,7421,503.39,13130.0,56.06,59.12,85.18
+Region,NIR,4627,498.99,13015.0,61.29,73.68,88.71
+Region,C. Visayas,8541,539.85,14081.0,42.98,58.44,85.32
+Region,E. Visayas,8311,435.83,11368.0,46.44,73.4,85.39
+Region,Zamboanga,5208,414.03,10799.0,46.74,75.07,85.85
+Region,N. Mindanao,9164,460.87,12021.0,46.0,74.21,87.03
+Region,Davao,8085,509.09,13279.0,43.12,65.96,86.28
+Region,SOCCSKSARGEN,5598,430.69,11234.0,50.88,76.26,86.47
+Region,Caraga,7013,455.48,11880.0,34.82,70.08,84.75
+Region,BARMM,3330,349.02,9104.0,56.58,75.86,88.63

@@ -1,0 +1,22 @@
+spec_label,sol_proxy,pwd_definition,n_hh_total,n_hh_pwd,pct_hh_pwd,pct_pop_pwd,beta_ln_pcinc,beta_pwd,t_stat_pwd,extra_cost_pct,se_extra_cost_pct,ci95_low_pct,ci95_high_pct
+Headline: Composite Non-Health SoL (WG-SS >=3),sol_composite,pwd_wg3,170916,10674,5.99,6.18,0.92141,-0.01993,-2.95,2.19,0.75,0.71,3.66
+Robustness: Engel Non-Health Food Share Inv. (WG-SS >=3),sol_engel_inv,pwd_wg3,170916,10674,5.99,6.18,0.10632,-0.00538,-3.85,5.2,1.39,2.48,7.91
+Robustness: Discretionary Non-Health Share (WG-SS >=3),sol_disc_share,pwd_wg3,170916,10674,5.99,6.18,0.03575,0.0003,0.38,-0.84,2.17,-5.09,3.41
+Sensitivity: Multi-Domain Some Difficulty (2+ domains >=2),sol_composite,pwd_multi2,170916,23225,12.8,12.65,0.92153,-0.00893,-1.8,0.97,0.54,-0.09,2.04
+"Sensitivity: Working-Age PWD Only (18-64, WG-SS >=3)",sol_composite,pwd_workage,170916,5194,2.95,3.32,0.9211,-0.04144,-4.65,4.6,1.01,2.61,6.59
+Track 1b: Pure Asset/Housing SoL (WG-SS >=3),sol_asset_housing,pwd_wg3,170916,10674,5.99,6.18,0.36156,-0.02827,-4.6,8.13,1.84,4.52,11.74
+Track 1c: Total-Exp Engel SoL Retaining Health OOP (WG-SS >=3),sol_engel_incl_health,pwd_wg3,170916,10674,5.99,6.18,0.10931,0.00384,2.74,-3.46,1.24,-5.88,-1.03
+Severity: Moderate Only (WG-SS = 3),sol_asset_housing,pwd_wg3_only,170916,7808,4.33,4.37,0.36168,-0.02954,-4.09,8.51,2.17,4.26,12.76
+Severity: Severe / Cannot Do At All (WG-SS = 4),sol_asset_housing,pwd_wg4,170916,2866,1.66,1.81,0.36208,-0.02051,-1.98,5.83,3.02,-0.09,11.75
+"Age: Child PWD (5-17, WG-SS >=3)",sol_asset_housing,pwd_child,170916,306,0.17,0.23,0.36218,0.02846,1.2,-7.56,6.08,-19.47,4.36
+"Age: Elderly PWD (65+, WG-SS >=3)",sol_asset_housing,pwd_elder,170916,5511,3.06,2.86,0.36199,-0.03378,-3.49,9.78,2.94,4.03,15.54
+Track 2 GSR: Moderate Adult PWD Adequacy (+25%),normative_gsr_benchmark,gsr_mod_25,170916,10674,5.99,6.18,,,,25.0,0.0,25.0,25.0
+Track 2 GSR: Severe Adult PWD Adequacy (+45%),normative_gsr_benchmark,gsr_sev_45,170916,10674,5.99,6.18,,,,45.0,0.0,45.0,45.0
+"Track 2 GSR: Child w/ Disability Adequacy (+55%, UNICEF/DSWD)",normative_gsr_benchmark,gsr_child_55,170916,10674,5.99,6.18,,,,55.0,0.0,55.0,55.0
+Domain Prevalence: Seeing,prevalence_only,n_pwd_see,170916,2848,1.5,1.5,,,,,,,
+Domain Prevalence: Hearing,prevalence_only,n_pwd_hear,170916,2458,1.31,1.33,,,,,,,
+Domain Prevalence: Mobility/Walking,prevalence_only,n_pwd_walk,170916,6101,3.45,3.53,,,,,,,
+Domain Prevalence: Remembering/Cognition,prevalence_only,n_pwd_rem,170916,3107,1.78,1.93,,,,,,,
+Domain Prevalence: Self-Care,prevalence_only,n_pwd_self,170916,3843,2.22,2.38,,,,,,,
+Domain Prevalence: Communicating,prevalence_only,n_pwd_comm,170916,2791,1.61,1.81,,,,,,,
+Impact Summary: PWD OOP Health & DLF Shortfall,oop_pwd=22005_vs_10642,p0_nonpwd=38.41|naive=41.10|adj=42.76,170916,10674,5.99,6.18,22005.0,10642.0,41.1,42.76,1.66,38.41,2.19

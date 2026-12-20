@@ -1,0 +1,18 @@
+source,category,period,metric_value,baseline_value,pct_change,events_or_count,affected_or_deaths,note
+OpenSTAT_CMRPI_NCR,ALL ITEMS,2021->2025,127.0,114.6,10.82,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Carpentry Materials,2021->2025,124.5,118.5,5.06,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Electrical Materials,2021->2025,117.9,108.0,9.17,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Masonry Materials,2021->2025,124.6,116.7,6.77,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Painting Materials and Related Compounds,2021->2025,126.1,111.4,13.2,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Plumbing Materials,2021->2025,117.2,107.6,8.92,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Timsmithry Materials,2021->2025,146.4,125.8,16.38,,,NCR construction materials retail price index (2012=100)
+OpenSTAT_CMRPI_NCR,Miscelleneous Construction Materials,2021->2025,120.0,107.5,11.63,,,NCR construction materials retail price index (2012=100)
+BSP_RREPI,PHILIPPINES All Housing Types,2021->2024,166.6,137.8,20.9,,,Bank-appraised new-home price index (Q1 2014=100) vs JMC 2025-001 4PH ceilings
+BSP_RREPI,NCR All Housing Types,2021->2024,176.6,148.6,18.84,,,Bank-appraised new-home price index (Q1 2014=100) vs JMC 2025-001 4PH ceilings
+BSP_RREPI,AONCR All Housing Types,2021->2024,162.8,132.8,22.59,,,Bank-appraised new-home price index (Q1 2014=100) vs JMC 2025-001 4PH ceilings
+EM_DAT_PHL,Storm,2000-2026,30.368,0.762,,214.0,207389794.0,"Adjusted USD B damage; deaths=22,024; PH Walsh-Hallegatte R=0.762"
+EM_DAT_PHL,Flood,2000-2026,3.863,0.762,,110.0,38770598.0,"Adjusted USD B damage; deaths=1,397; PH Walsh-Hallegatte R=0.762"
+EM_DAT_PHL,Earthquake,2000-2026,0.509,0.762,,28.0,9482050.0,Adjusted USD B damage; deaths=692; PH Walsh-Hallegatte R=0.762
+EM_DAT_PHL,Mass movement (wet),2000-2026,0.134,0.762,,18.0,3222610.0,"Adjusted USD B damage; deaths=2,005; PH Walsh-Hallegatte R=0.762"
+EM_DAT_PHL,Volcanic activity,2000-2026,0.095,0.762,,19.0,1447226.0,Adjusted USD B damage; deaths=1; PH Walsh-Hallegatte R=0.762
+EM_DAT_PHL,Drought,2000-2026,0.148,0.762,,4.0,197687.0,Adjusted USD B damage; deaths=0; PH Walsh-Hallegatte R=0.762

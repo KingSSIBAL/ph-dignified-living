@@ -1,0 +1,9 @@
+benchmark,scope,monthly_php,daily_26d_php,fte_assumed,notes
+"PSA 2025 Poverty Line (4-pax, ~tab16 mean)",Philippines,11707.0,449.0,1.0,Bare calorie/basic CBN floor
+NWPC 2025 High-Tier Minimum Wage (RA 6727),Philippines (pop-wt),13344.0,512.0,1.0,"Statutory wage floor, ignores full family dignity"
+Dignified Living Wage v2.0 (Empirical FTE),Philippines (pop-wt),15172.0,582.0,1.57,Anker family earner rule + exact 2025 statutory tax wedge
+Dignified Living Wage v2.0 (Single Earner),Philippines (pop-wt),24061.0,922.0,1.0,Upper bound assuming 1 breadwinner supports 4 pax
+Anker/GLWC Rural Ilocos Sur (June 2026 Gross LW),Region I (Rural),19066.0,731.0,1.65,"External field-audited benchmark (Net LW PHP 17,440; LI PHP 28,008)"
+Our Region I Gross Living Wage (Emp. FTE),Region I (All),14497.0,556.0,1.559,Regional comparison to Anker Rural Ilocos Sur
+Our NCR Gross Living Wage (Emp. FTE),NCR,17369.0,666.0,1.643,vs NCR NWPC 2025 PHP 668/d
+"IBON Family Living Wage (NCR 5-pax ref., 1-earner)",NCR (5-pax),31800.0,1220.0,1.0,External civil-society 5-pax single-earner benchmark (indicative 2025)

@@ -1,0 +1,38 @@
+group_label,2024 Basic Pay,2024 Allowance,2024 Wage Rate,panel
+PHILIPPINES,20309,1235,21544,Region
+..National Capital Region,27318,1992,29310,Region
+..Cordillera Administrative Region,16548,884,17432,Region
+..Region I - Ilocos Region,14248,532,14780,Region
+..Region II - Cagayan Valley,14849,304,15153,Region
+..Region III - Central Luzon,17372,902,18274,Region
+..Region IV-A - CALABARZON,18754,958,19711,Region
+..MIMAROPA Region,13418,820,14238,Region
+..Region V - Bicol Region,13045,706,13751,Region
+..Region VI - Western Visayas,15326,777,16104,Region
+..Region VII - Central Visayas,18055,1029,19084,Region
+..Region VIII - Eastern Visayas,12828,639,13467,Region
+..Region IX - Zamboanga Peninsula,11862,358,12220,Region
+..Region X - Northern Mindanao,14072,447,14519,Region
+..Region XI - Davao Region,17163,790,17953,Region
+..Region XII - SOCCSKSARGEN,12622,516,13138,Region
+..Region XIII - Caraga,13459,760,14219,Region
+..Bangsamoro Autonomous Region in Muslim Mindanao,11169,326,11495,Region
+ALL INDUSTRIES,20309,1235,21544,Industry
+"..Agriculture, Forestry, and Fishing",14191,424,14615,Industry
+..Mining and Quarrying,19505,877,20382,Industry
+..Manufacturing,18280,764,19044,Industry
+"..Electricity, Gas, Steam, and Air Conditioning Supply",31062,4127,35188,Industry
+"..Water Supply; Sewerage, Waste Management and Remediation Activities",20305,1238,21543,Industry
+..Construction,16684,674,17358,Industry
+..Wholesale and Retail Trade; Repair of Motor Vehicles and Motorcycles,16515,685,17200,Industry
+..Transportation and Storage,19308,1223,20531,Industry
+..Accommodation and Food Service Activities,14805,451,15256,Industry
+..Information and Communications,40931,2745,43676,Industry
+..Financial and Insurance Activities,29921,1412,31333,Industry
+..Real Estate Activities,23974,1034,25007,Industry
+"..Professional, Scientific, and Technical Activities",32553,3543,36096,Industry
+..Administrative and Support Service Activities,23127,2100,25227,Industry
+..Education except Public Education,17898,790,18688,Industry
+..Human Health and Social Work Activities except Public Health Activities,18814,1537,20351,Industry
+"..Arts, Entertainment, and Recreation",22680,1851,24531,Industry
+..Other Service Activities except Activities of Membership Organizations,15228,501,15730,Industry

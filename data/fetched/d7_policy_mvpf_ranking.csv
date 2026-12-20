@@ -1,0 +1,10 @@
+lever_name,direct_cost_php_b,wtp_direct_php_b,wtp_insurance_php_b,wtp_total_php_b,fiscal_ext_php_b,net_gov_cost_php_b,mvpf_unweighted,eta_bar_gamma1,sw_mvpf_gamma1,sw_mvpf_gamma2,notes
+1. RA 8976 Fortification,2.96,981.27,1471.91,2453.18,-88.31,-85.35,inf,1.02,inf,inf,Self-financing (MVPF = inf): fiscal externalities exceed direct outlay
+2. PhilHealth 10%-OOP Cap / ZBB,93.32,86.41,73.45,159.85,-7.78,85.54,1.869,0.463,0.865,0.454,VAT clawback=-PHP 7.8B
+3. Public Childcare / ECCD (<6y),78.37,49.8,17.43,67.23,-15.7,62.67,1.073,1.367,1.467,1.847,"VAT clawback=-PHP 4.5B, payroll/tax FE=-PHP 11.2B"
+4. Bottom-40% Rent+Util Cap,1.53,1.42,0.28,1.7,-0.13,1.41,1.212,1.183,1.434,1.527,VAT clawback=-PHP 0.1B
+5. Commuter Transit Pass (-30%),52.02,49.07,2.45,51.53,-4.42,47.6,1.082,1.243,1.345,1.443,VAT clawback=-PHP 4.4B
+6. Lifeline Elec + Clean LPG,93.44,87.33,4.37,91.7,-7.86,85.58,1.071,1.471,1.576,2.034,VAT clawback=-PHP 7.9B
+7. PHP 50B Cash + PWD Grant,50.0,45.0,6.75,51.75,-4.05,45.95,1.126,1.379,1.553,1.922,VAT clawback=-PHP 4.0B
+8b. Min. Wage +PHP 100/d (Kaitz),0.0,297.72,0.0,297.72,-26.8,222.01,0.872,1.0,1.341,1.803,Private-incidence welfare ratio (not Treasury outlay); VAT/TRAIN clawback positive
+9. Integrated Package (Levers 2-7),368.69,319.03,95.71,414.74,-39.93,328.76,1.262,1.132,1.428,1.647,"VAT clawback=-PHP 28.7B, payroll/tax FE=-PHP 11.2B"

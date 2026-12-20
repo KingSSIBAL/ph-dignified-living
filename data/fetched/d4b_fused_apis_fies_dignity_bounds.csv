@@ -1,0 +1,20 @@
+regn,region_short,marginal_sub_dlf_pct,marginal_phys_dls_dep2_pct,joint_lb_pct,joint_ci_point_pct,joint_ub_pct,phys_only_lb_pct,phys_only_ci_point_pct,phys_only_ub_pct,union_lb_pct,union_ci_point_pct,union_ub_pct,note
+0,Philippines,38.58,60.28,9.77,24.42,38.58,20.81,34.96,49.62,59.39,73.55,88.2,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+13,NCR,21.47,53.78,0.83,12.27,21.47,31.7,40.9,52.34,53.17,62.37,73.81,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+14,CAR,31.05,56.49,3.94,18.33,31.05,25.27,37.99,52.38,56.32,69.05,83.43,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+1,Ilocos,31.93,42.29,0.34,13.41,29.92,10.73,27.23,40.3,42.65,59.16,72.23,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+2,Cagayan Valley,32.92,68.4,7.99,22.75,32.71,33.81,43.77,58.53,66.74,76.69,91.45,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+3,Central Luzon,21.35,46.48,0.17,10.44,21.3,24.58,35.44,45.71,45.93,56.79,67.06,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+4,CALABARZON,24.58,39.53,0.73,10.7,24.58,13.68,27.56,37.54,38.26,52.15,62.12,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+17,MIMAROPA,58.14,75.47,33.34,44.41,58.03,16.1,29.72,40.79,74.24,87.86,98.93,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+5,Bicol,61.19,70.77,33.37,43.89,60.14,8.7,24.94,35.46,69.89,86.13,96.65,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+6,W. Visayas,35.71,68.49,11.82,25.49,35.67,32.62,42.8,56.47,68.33,78.51,92.18,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+18,NIR,57.67,71.33,27.97,40.9,57.5,11.64,28.24,41.17,69.31,85.91,98.84,NIR APIS 2022 pooled W/C Visayas
+7,C. Visayas,41.12,74.13,20.71,32.08,41.12,33.93,42.97,54.34,75.05,84.09,95.46,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+8,E. Visayas,53.99,69.85,25.45,38.09,53.18,15.6,30.69,43.33,69.6,84.68,97.32,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+9,Zamboanga,55.27,77.38,33.32,43.24,55.19,20.76,32.7,42.63,76.03,87.98,97.9,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+10,N. Mindanao,51.94,66.42,22.75,35.8,50.92,15.81,30.93,43.98,67.75,82.87,95.92,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+11,Davao,40.96,70.68,17.47,29.78,40.96,28.71,39.89,52.2,69.67,80.84,93.16,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+12,SOCCSKSARGEN,52.68,74.91,27.85,40.02,52.68,21.38,34.05,46.21,74.06,86.73,98.9,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+16,Caraga,52.23,71.34,24.12,37.74,52.18,18.09,32.52,46.15,70.31,84.75,98.38,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells
+19,BARMM,66.88,92.86,59.89,62.35,66.88,26.12,30.65,33.12,93.0,97.53,100.0,Exact HiGHS LP Frechet-Hoeffding bounds over 36 X cells

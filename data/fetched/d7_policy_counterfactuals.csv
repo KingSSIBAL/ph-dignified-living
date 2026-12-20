@@ -1,0 +1,13 @@
+lever_name,category,fiscal_cost_php_b,p0_dlf_after_pct,delta_p0_pp,persons_lifted_k,lifted_per_php_1b,deficit_reduction_php_b,avg_relief_4pax_mo_php,notes
+Baseline (2025 Status Quo),Baseline,0.0,38.58,0.0,0.0,,0.0,0.0,FIES-LFS 2025 unadjusted baseline
+1. RA 8976 Fortification (Averted Unfort. Gap),Decommodification,2.96,38.58,-8.95,10194.5,3444072.0,403.0,2671.0,Averted gap: Unfortified -> 90% RA 8976 fortified (already in baseline DLF; not double-counted in Pkg)
+2. PhilHealth 10%-OOP Cap / ZBB,Decommodification,93.32,38.44,-0.14,156.6,1678.0,2.35,300.0,Reimburses OOP health >10% of TOTEX + 8% admin
+3. Public Childcare / ECCD (<6y),Labor/Care,78.37,37.97,-0.61,699.1,8920.0,28.88,133.0,"FIXED solo-parent rule; DR/Halim elast=0.12, 50% uptake x PHP 18k/yr"
+4. Bottom-40% Rent+Util Burden Cap,Housing,1.53,38.57,-0.02,17.1,11152.0,0.59,7.0,Caps cash housing+utilities at 30% of cash income (B40 renters)
+5. Commuter Transit Pass (-30%),Transit,52.02,37.83,-0.75,850.0,16341.0,25.5,165.0,30% fare subsidy for B60 employed HHs + 6% admin
+6. Lifeline Elec + Clean LPG Voucher,Utilities,93.44,37.59,-0.99,1132.9,12123.0,58.36,354.0,B40 clean energy voucher (25% lifeline + PHP 300/cyl)
+7. PHP 50B Targeted Cash + PWD Grant,Cash Transfer,50.0,37.74,-0.84,961.3,19226.0,31.18,143.0,PHP 1k/mo PWD grant + equal top-up to sub-DLF HHs (10% admin)
+"8a. Min. Wage +PHP 100/d (sp=0%, e=0.00)",Wage Policy,0.0,35.88,-2.7,3069.1,,64.12,817.0,"Upper bound: formal only, zero disemployment"
+"8b. Min. Wage +PHP 100/d (sp=30%, Kaitz e)",Wage Policy,0.0,35.57,-3.01,3424.7,,79.07,876.0,Kaitz-indexed regional elasticity (-0.06/-0.12/-0.22)
+"8c. Min. Wage +PHP 150/d (sp=30%, Kaitz e)",Wage Policy,0.0,33.85,-4.73,5382.4,,115.64,1422.0,Kaitz-indexed regional elasticity (-0.06/-0.12/-0.22)
+9. Integrated Dignity Package (Levers 2-7),Package,368.69,35.02,-3.56,4052.6,10992.0,141.12,1102.0,Combined public services + targeted PWD/cash floor

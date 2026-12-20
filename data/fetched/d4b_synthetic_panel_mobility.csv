@@ -1,0 +1,8 @@
+scope,rho_used,n_hh_2025,chronic_sub_dlf_pct,upward_escape_pct,downward_slippage_pct,persistently_dignified_pct
+National (Point rho),0.68,105479,33.05,16.55,5.76,44.65
+National (Lower bound rho=0.40),0.4,105479,29.41,20.19,9.4,41.01
+National (Upper bound rho=0.80),0.8,105479,34.94,14.65,3.86,46.55
+Urban,0.68,52400,26.13,14.96,6.29,52.62
+Rural,0.68,53079,41.76,18.32,5.11,34.8
+Head: <10 yrs schooling,0.68,41812,56.4,19.24,4.66,19.69
+Head: 10+ yrs schooling,0.68,63667,18.75,14.72,6.42,60.11

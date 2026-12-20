@@ -1,0 +1,17 @@
+indicator,label,n_hh,achieved_pop_pct,deprived_pop_pct,se_pop_pp,achieved_hh_pct,achieved_urban_pct,achieved_rural_pct
+dls_shelter_mat,Durable Shelter Materials (Roof/Wall/Floor),43517,83.37,16.63,0.45,83.22,89.79,76.57
+dls_noncrowded,"Adequate Living Space (>=max(24, 10*FSIZE) sqm)",43517,44.73,55.27,0.68,52.16,46.15,43.22
+dls_secure_tenure,Secure Tenure (Not Informal w/o Consent),43517,97.05,2.95,0.23,97.13,96.73,97.38
+dls_safe_water,"Safely Managed Water (Improved, Sufficient, <=30m)",43517,91.26,8.74,0.42,91.53,93.77,88.61
+dls_sanitation_hygiene,Private Improved Toilet + Water & Soap,43517,76.12,23.88,0.6,74.91,75.14,77.15
+dls_energy_appliance,Electricity + Refrigerator,43517,51.84,48.16,0.61,50.02,60.48,42.69
+dls_digital,Smartphone + Internet Connectivity,43517,69.71,30.29,0.69,65.49,77.23,61.73
+dls_transit,Public Transport Access,43517,89.38,10.62,0.5,89.24,93.51,85.01
+dls_health_educ,PhilHealth Coverage + Zero OOSC (6-15),43517,80.01,19.99,0.49,78.94,80.92,79.04
+dls_climate_resilient,Climate-Resilient (No Unrecovered/Debt Shock),43517,91.83,8.17,0.46,92.21,93.19,90.4
+dls_core_ok,All 4 Core Physical Pillars Met (Shelter+Water+Sanitation+Elec),43517,61.21,38.79,0.69,60.14,65.61,56.54
+dls_dep_le1,At Most 1 of 10 DLS Deprivations,43517,39.72,60.28,0.68,39.81,46.91,32.1
+dls_all_10_ok,Zero DLS Deprivations (10/10 Met),43517,16.7,83.3,0.48,17.4,19.49,13.76
+mean_dep_count,Mean DLS Deprivation Count (0-10),43517,7.753,2.247,0.026,7.749,8.069,7.418
+af_m0_k2,"Alkire-Foster M0 (k=2/10, H=60.3%, A=33.5%)",43517,39.72,20.17,0.29,20.27,53.09,67.9
+af_m0_k3,"Alkire-Foster M0 (k=3/10, H=39.8%, A=40.4%)",43517,60.17,16.08,0.29,16.27,31.89,48.24

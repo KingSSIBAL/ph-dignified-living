@@ -1,0 +1,4 @@
+year,n_hh,che10_pop_pct,se_che10_pp,che25_pop_pct,che40_ctp_pop_pct,se_che40_pp,che40_cylus_norm_ctp_pct,sdg382_2025_pop_pct,sdg382_2025_large_pct,sdg382_2025_imp_pct,sdg382_2025_further_imp_pct,wb_spl_pc_yr_php,impoverished_psa_pp,impoverished_psa_m,dropped_below_dlf_pp,dropped_below_dlf_m,mean_health_share_pct,mean_oop_hh_yr_php
+2021,165029,3.93,0.09,0.88,0.89,0.04,,33.63,3.83,1.27,29.8,29037.0,1.25,1.391,,,2.47,7487.0
+2023,163268,3.88,0.08,0.84,0.7,0.03,,30.76,3.5,1.09,27.27,33799.0,1.24,1.4,,,2.26,7630.0
+2025,170916,4.9,0.09,1.01,0.9,0.04,25.36,28.65,3.99,1.19,24.66,41407.0,0.94,1.076,2.07,2.36,2.64,11322.0

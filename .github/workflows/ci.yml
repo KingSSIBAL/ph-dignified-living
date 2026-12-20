@@ -1,0 +1,21 @@
+name: CI Invariants
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Run invariant, tax-parity, DOI, and publication-gate tests
+        run: uv run --with pytest --with pandas --with numpy pytest -v tests/test_invariants.py

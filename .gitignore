@@ -1,0 +1,29 @@
+# Raw PSA microdata & large binary/raw caches (PSADA compliance)
+*.dat
+*.DAT
+*.dcf
+*.DCF
+*PUF*
+*puf*
+data/fetched/cpi_all_income.csv
+data/fetched/cpi_bottom30.csv
+data/fetched/retail_prices_agri.parquet
+data/fetched/philfct_master.zip
+data/fetched/psa_2025_poverty.xlsx
+data/fetched/PSGC-*.xlsx
+data/fetched/psgc_*.csv
+data/fetched/Annex-BR-*.pdf
+data/fetched/openstat_*.csv
+data/fetched/pov_table16_*.csv
+data/fetched/poverty_table16.csv
+data/external_cache/
+data/manual/
+
+# Python / env / temp
+__pycache__/
+*.py[cod]
+*.tmp
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db

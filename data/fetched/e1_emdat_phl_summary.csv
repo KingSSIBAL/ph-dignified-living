@@ -1,0 +1,137 @@
+Year,Country,ISO,Disaster Group,Disaster Subroup,Disaster Type,Disaster Subtype,Total Events,Total Affected,Total Deaths,"Total Damage (USD, original)","Total Damage (USD, adjusted)",CPI
+#date +occurred,#country +name,#country +code,#cause +group,#cause +subgroup,#cause +type,#cause +subtype,#frequency,#affected +ind,#affected +ind +killed,,#value +usd,
+2000,Philippines,PHL,Natural,Geophysical,Mass movement (dry),Landslide (dry),1,,11,,,53.48773668167872
+2000,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,68426,,2214000.0,4139267,53.48773668167872
+2000,Philippines,PHL,Natural,Hydrological,Flood,Coastal flood,2,11758,5,,,53.48773668167872
+2000,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,153885,50,4080000.0,7627917,53.48773668167872
+2000,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Sudden Subsidence (wet),1,2838,287,,,53.48773668167872
+2000,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,6,6187431,394,83464000.0,156043245,53.48773668167872
+2001,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,2,83221,,2580000.0,4690962,54.99938526629536
+2001,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,2,79300,41,8000000.0,14545617,54.99938526629536
+2001,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,1,12000,2,,,54.99938526629536
+2001,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),2,332712,4,1700000.0,3090944,54.99938526629536
+2001,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,5,3117725,616,111361000.0,202476809,54.99938526629536
+2002,Philippines,PHL,Natural,Climatological,Drought,Drought,1,,,453000.0,810786,55.87169607405011
+2002,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,73451,15,1714000.0,3067743,55.87169607405011
+2002,Philippines,PHL,Natural,Hydrological,Flood,Coastal flood,2,10559,44,,,55.87169607405011
+2002,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,2,145008,46,1842000.0,3296839,55.87169607405011
+2002,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),3,268153,113,6870000.0,12296029,55.87169607405011
+2002,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,3,714041,102,6664000.0,11927327,55.87169607405011
+2003,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,3500,,,,57.1400352670416
+2003,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,217988,255,7000000.0,12250605,57.1400352670416
+2003,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),2,35445,2,73000.0,127756,57.1400352670416
+2003,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,430816,106,35229000.0,61653795,57.14003526704159
+2004,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,1500,15,,,58.66980929334124
+2004,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,2,20194,34,,,58.66980929334124
+2004,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,6,8,,,58.66980929334124
+2004,Philippines,PHL,Natural,Meteorological,Storm,Tornado,1,4504,7,,,58.66980929334124
+2004,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,3505823,1916,388867000.0,662805972,58.66980929334124
+2005,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,100,1,,,60.66033175273918
+2005,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,1,192946,4,515000.0,848990,60.66033175273918
+2005,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,2,20011,34,2000000.0,3297048,60.66033175273918
+2006,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,43849,,,,62.617194781034534
+2006,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,2,257641,5,9600000.0,15331252,62.617194781034534
+2006,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,15000,26,,,62.617194781034534
+2006,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,3,459868,5,4557000.0,7277554,62.617194781034534
+2006,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Avalanche (wet),1,1200,6,,,62.617194781034534
+2006,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),2,13451,1137,2203000.0,3518203,62.617194781034534
+2006,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,10,7821808,1805,330921000.0,528482633,62.61719478103454
+2007,Philippines,PHL,Natural,Climatological,Drought,Drought,1,,,,,64.40346368476521
+2007,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,14036,,,,64.40346368476521
+2007,Philippines,PHL,Natural,Hydrological,Flood,Coastal flood,2,50034,11,2520000.0,3912833,64.40346368476521
+2007,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,3,36713,29,4080000.0,6335063,64.40346368476521
+2007,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,8,1909794,78,9955000.0,15457243,64.40346368476521
+2008,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,2,240763,11,4088000.0,6112808,66.87597417890872
+2008,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,6,1362126,105,35489000.0,53066891,66.87597417890872
+2008,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,5028,24,,,66.87597417890872
+2008,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,11,6851979,819,441625000.0,660364212,66.8759741789087
+2009,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,392,,90000.0,135058,66.63820107166443
+2009,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,47137,,,,66.63820107166443
+2009,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,4,541692,22,22960000.0,34454712,66.63820107166443
+2009,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,4,541584,33,6354000.0,9535071,66.63820107166443
+2009,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,16,10,,,66.63820107166443
+2009,Philippines,PHL,Natural,Meteorological,Storm,Tornado,1,100,,5000.0,7503,66.63820107166443
+2009,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,13,12221563,1242,932698000.0,1399644626,66.63820107166443
+2010,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,14161,,,,67.73109452917775
+2010,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,4,2059862,118,50589000.0,74690953,67.73109452917775
+2010,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,5,787073,44,,,67.73109452917775
+2010,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,927,2,78000.0,115161,67.73109452917775
+2010,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,3,2595545,212,284420000.0,419925297,67.73109452917775
+2011,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,28,,,,69.86926350886503
+2011,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,2,33931,,,,69.86926350886503
+2011,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,7,162272,33,179247000.0,256546285,69.86926350886505
+2011,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,8,2056556,89,23540000.0,33691496,69.86926350886505
+2011,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),3,889,29,,,69.86926350886503
+2011,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,12,9468676,1782,527238000.0,754606494,69.86926350886505
+2012,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,3,353157,114,12144000.0,17028655,71.31508773357608
+2012,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,2,13000,1,,,71.31508773357608
+2012,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,6,4601628,156,75330000.0,105629822,71.31508773357608
+2012,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,23,75,,,71.31508773357608
+2012,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,9,7560480,2039,918137000.0,1287437244,71.31508773357608
+2013,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,3222224,230,51459000.0,71115515,72.35973747892506
+2013,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,507769,10,2800000.0,3869555,72.35973747892506
+2013,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,4,3992569,95,2231988000.0,3084571721,72.35973747892506
+2013,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,8,17944571,7415,10136563000.0,14008567959,72.35973747892506
+2014,Philippines,PHL,Natural,Geophysical,Volcanic activity,Volcanic activity (General),1,60545,,,,73.53357700926716
+2014,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,3770,4,,,73.53357700926716
+2014,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,42175,1,,,73.53357700926716
+2014,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,1,99185,,791000.0,1075699,73.53357700926716
+2014,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,9,13068983,326,1062899000.0,1445460759,73.53357700926716
+2015,Philippines,PHL,Natural,Climatological,Drought,Drought,1,181687,,84399000.0,114640151,73.62080293658643
+2015,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),4,230429,44,200000.0,271662,73.62080293658643
+2015,Philippines,PHL,Natural,Hydrological,Flood,Riverine flood,1,880,9,,,73.62080293658643
+2015,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,10,3606205,148,1881367000.0,2555482859,73.62080293658643
+2016,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,202,8,,,74.54960298643441
+2016,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),2,2563098,45,9320000.0,12501743,74.54960298643441
+2016,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),1,8809,,,,74.54960298643441
+2016,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,2962703,34,170754000.0,229047497,74.54960298643441
+2017,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,3,58357,11,20338000.0,26712162,76.13760370577658
+2017,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,8000,,,,76.13760370577658
+2017,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),2,1834000,22,8100000.0,10638633,76.13760370577658
+2017,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),2,2785085,149,121901000.0,160106168,76.13760370577658
+2017,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,6,184363,51,10874920.0,14283244,76.13760370577658
+2018,Philippines,PHL,Natural,Geophysical,Volcanic activity,Lava flow,1,86056,,3564000.0,4569391,77.99726518795474
+2018,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,180000,11,,,77.99726518795474
+2018,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,9348889,302,566148000.0,725856219,77.99726518795474
+2019,Philippines,PHL,Natural,Climatological,Drought,Drought,1,16000,,25600000.0,32237435,79.41078460433721
+2019,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,7,712735,88,55258000.0,69585007,79.41078460433721
+2019,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,45000,,,,79.41078460433721
+2019,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,6025139,92,538313000.0,677883996,79.41078460433721
+2020,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,4980,1,2500000.0,3109825,80.39038300821143
+2020,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,736802,1,66000000.0,82099372,80.39038300821143
+2020,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,11,10,,,80.39038300821143
+2020,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,6,5374740,190,1044974000.0,1299874389,80.39038300821143
+2021,Philippines,PHL,Natural,Geophysical,Volcanic activity,Volcanic activity (General),1,22433,,,,84.16698295725244
+2021,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,38160,2,25000000.0,29702859,84.16698295725244
+2021,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),4,307196,3,,,84.16698295725244
+2021,Philippines,PHL,Natural,Meteorological,Storm,Severe weather,1,37830,6,,,84.16698295725244
+2021,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,12379433,561,1025235000.0,1218096413,84.16698295725244
+2022,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,2,650278,10,152400000.0,167651791,90.9026974595266
+2022,Philippines,PHL,Natural,Geophysical,Volcanic activity,Volcanic activity (General),1,10415,,,,90.9026974595266
+2022,Philippines,PHL,Natural,Hydrological,Flood,Flash flood,1,1955,3,,,90.9026974595266
+2022,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,600016,70,11000000.0,12100851,90.9026974595266
+2022,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,11712,5,,,90.9026974595266
+2022,Philippines,PHL,Natural,Meteorological,Storm,Storm surge,1,913945,17,56946000.0,62645006,90.9026974595266
+2022,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,5,5740297,504,105125000.0,115645633,90.9026974595266
+2023,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,3,820834,14,48105000.0,50826977,94.64462201038448
+2023,Philippines,PHL,Natural,Geophysical,Volcanic activity,Lava flow,1,39024,,,,94.6446220103845
+2023,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),4,3548610,71,42531000.0,44937577,94.6446220103845
+2023,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,7,6878482,47,317520000.0,335486574,94.64462201038451
+2024,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,24000,,,,97.43617561613397
+2024,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,44053,,,,97.43617561613397
+2024,Philippines,PHL,Natural,Geophysical,Volcanic activity,Lahar,1,29137,,,,97.43617561613397
+2024,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,1228014,21,30000000.0,30789386,97.43617561613397
+2024,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),2,2967382,150,115110000.0,118138873,97.43617561613397
+2024,Philippines,PHL,Natural,Meteorological,Extreme temperature,Heat wave,1,34,,,,97.43617561613397
+2024,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,11,24372752,343,768000000.0,788208276,97.43617561613395
+2025,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,2,1880073,89,100000000.0,100000000,100.0
+2025,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,110000,,,,100.0
+2025,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),2,123192,7,,,100.0
+2025,Philippines,PHL,Natural,Meteorological,Storm,Severe weather,1,233945,,,,100.0
+2025,Philippines,PHL,Natural,Meteorological,Storm,Storm (General),1,7660051,34,,,100.0
+2025,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,9,23517354,491,552000000.0,552000000,100.0
+2026,Philippines,PHL,Natural,Geophysical,Earthquake,Ground movement,1,1681339,112,1400000000.0,,
+2026,Philippines,PHL,Natural,Geophysical,Volcanic activity,Ash fall,1,4000,,,,
+2026,Philippines,PHL,Natural,Hydrological,Flood,Flood (General),1,9600018,49,,,
+2026,Philippines,PHL,Natural,Hydrological,Mass movement (wet),Landslide (wet),1,1139,7,,,
+2026,Philippines,PHL,Natural,Meteorological,Storm,Tropical cyclone,3,1299612,43,33400000.0,,

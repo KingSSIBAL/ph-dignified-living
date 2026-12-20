@@ -1,0 +1,6 @@
+quintile,n_hh_pooled,engel_slope_ln_pcexp,mean_food_share_2021,mean_food_share_2023,mean_food_share_2025,coef_2023_vs_2021,coef_2025_vs_2021,implied_unobs_coli_gap_21_23_pct,implied_unobs_coli_gap_21_25_pct,implied_unobs_coli_gap_23_25_pct,interpretation
+Q1,84706,-0.1243,0.6014,0.5712,0.5597,-0.0118,0.0032,-9.07,2.6,12.83,Pos % = true CoL rose faster than official CPI (food share shifted UP)
+Q2,97006,-0.1303,0.5485,0.5246,0.5182,-0.0053,0.0155,-3.95,12.68,17.31,Pos % = true CoL rose faster than official CPI (food share shifted UP)
+Q3,98370,-0.1344,0.5019,0.4809,0.4778,-0.0105,0.0156,-7.52,12.29,21.42,Pos % = true CoL rose faster than official CPI (food share shifted UP)
+Q4,100072,-0.1388,0.4536,0.4382,0.4304,-0.0111,0.0119,-7.68,8.91,17.97,Pos % = true CoL rose faster than official CPI (food share shifted UP)
+Q5,119059,-0.1468,0.364,0.3468,0.3399,-0.0203,0.0056,-12.92,3.92,19.34,Pos % = true CoL rose faster than official CPI (food share shifted UP)

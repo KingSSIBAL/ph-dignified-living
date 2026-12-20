@@ -1,0 +1,11 @@
+concessionaire,year,tier,resolution,basic_first10_php,basic_next10_php_m3,basic_next20_php_m3,fcda_pct,env_charge_pct,bill_10m3_php,bill_15m3_php,bill_20m3_php,bill_30m3_php,eff_php_per_m3_at_15m3
+Manila Water (East),2025,Standard,Res. 2024-21-CA / 2024-186-RO,195.49,23.82,45.17,1.29,25.0,254.0,407.81,561.62,1144.96,27.19
+Manila Water (East),2025,Enhanced Lifeline,Res. 2024-21-CA / 2024-186-RO,70.07,14.29,45.17,0.0,25.0,90.87,181.97,273.07,848.98,12.13
+Manila Water (East),2026,Standard,Res. 2025-15-CA / 2025-176-RO,210.43,25.54,48.92,-0.7,30.0,278.61,446.75,614.9,1259.04,29.78
+Manila Water (East),2026,Enhanced Lifeline,Res. 2025-15-CA / 2025-176-RO,70.55,14.39,48.92,0.0,30.0,95.08,190.49,285.89,934.57,12.7
+Maynilad (West),2025,Standard,Res. 2024-29-CA / 2024-187-RO,240.39,29.32,55.78,-0.65,25.0,306.04,491.74,677.44,1384.01,32.78
+Maynilad (West),2025,Lifeline,Res. 2024-29-CA / 2024-187-RO,116.51,17.59,55.78,0.0,25.0,150.08,262.22,374.35,1085.55,17.48
+Maynilad (West),2026,Standard,Res. 2025-14-CA / 2025-177-RO,247.24,30.15,57.37,-0.42,25.0,315.44,506.84,698.23,1426.63,33.79
+Maynilad (West),2026,Lifeline,Res. 2025-14-CA / 2025-177-RO,117.3,17.71,57.37,0.0,25.0,151.09,263.99,376.89,1108.36,17.6
+NCR East/West Avg,2025,Standard,Mean of MWCI & Maynilad,217.94,26.57,50.48,0.32,25.0,280.02,449.77,619.53,1264.49,29.98
+NCR East/West Avg,2026,Standard,Mean of MWCI & Maynilad,228.84,27.84,53.14,-0.56,27.5,297.02,476.79,656.57,1342.84,31.79

@@ -1,0 +1,8 @@
+group,n_hh,mean_hh_infl_25_26_pct,p10_pct,p50_pct,p90_pct,iqr_spread_p90_p10_pp
+Philippines (All HHs),170916,5.15,3.62,5.28,7.55,3.93
+Below 0.5x DLF (Deep Sub-Dignity),5354,5.63,3.7,5.83,7.71,4.0
+0.5x-1.0x DLF (Sub-Dignity),57733,5.47,3.69,5.75,7.68,3.99
+DLF to SRL (Exposed Middle),13651,5.22,3.64,5.37,7.58,3.95
+At/Above SRL (Secure Middle+),94178,4.95,3.58,4.97,7.35,3.77
+Urban,83269,4.88,3.42,4.67,7.52,4.1
+Rural,87647,5.49,3.87,5.55,7.57,3.7

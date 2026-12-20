@@ -1,0 +1,11 @@
+indicator_label,wb_indicator_id,apis_2022_pct,jmp_match_year,jmp_match_pct,apis_minus_jmp_pp,wb_latest_year,wb_latest_pct
+Safely Managed Water (National),SH.H2O.SMDW.ZS,91.26,2022,48.01,43.25,2024,48.48
+Safely Managed Water (Urban),SH.H2O.SMDW.UR.ZS,93.77,2022,62.03,31.74,2024,62.22
+Safely Managed Water (Rural),SH.H2O.SMDW.RU.ZS,88.61,2022,35.07,53.54,2024,35.49
+Safely Managed Sanitation (National),SH.STA.SMSS.ZS,76.12,2022,61.02,15.1,2024,62.17
+Safely Managed Sanitation (Urban),SH.STA.SMSS.UR.ZS,75.14,2022,54.25,20.89,2024,54.05
+Safely Managed Sanitation (Rural),SH.STA.SMSS.RU.ZS,77.15,2022,67.27,9.88,2024,69.86
+Basic Hygiene Access (National),SH.STA.HYGN.ZS,76.12,2022,91.89,-15.77,2024,97.29
+Child Stunting Under-5 (Context),SH.STA.STNT.ZS,,2021,26.7,,2021,26.7
+Child Wasting Under-5 (Context),SH.STA.WAST.ZS,,2021,5.4,,2021,5.4
+Anemia Women 15-49 (Context),SH.ANM.ALLW.ZS,,2023,12.0,,2023,12.0

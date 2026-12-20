@@ -1,0 +1,9 @@
+benchmark,our_metric,our_value,external_value,ratio_ours_to_ext,note
+Anker/GLWC Rural Ilocos Sur (June 2026 LI -> 2025 PHP),Region I Rural DLF (4-pax Owner),19887.89,26684.71,0.745,"5-pax DLF=24,166; Anker June 2026 nominal=PHP 28,008 (r25_26=1.0496)"
+Anker/GLWC Rural Ilocos Sur (2025-eq 5-pax vs LI),Region I Rural DLF (5-pax Owner),24166.33,26684.71,0.906,Anker rural family size ~4.5-5.0; close alignment validates bottom-up floor
+BIR Residential Zonal Values (HF BetterGovPH Parquet),National median BIR zonal value (PHP/sqm),1562.5,2611.02,1.671,116 atomic domains; NCR median vs national monthly housing cost anchor
+MWSS-RO CY2025 Signed Tariff (NCR East/West 15m3),"NCR P3 Water Allocation (4-pax, PHP/mo)",700.03,449.77,1.556,Exact signed MWCI (PHP 407.81) & Maynilad (PHP 491.73) avg vs Vol. 2 empirical floor
+"LTFRB Official Fare Guide (10km Trad PUJ, 2025->Sep 2026)","10km PUJ single trip (PHP, Sep 2026 vs 2025)",26.0,23.75,1.095,Hike +9.47%; RA 11314 student/PWD 20% off=PHP 20.75
+"BSP RREPI NCR (All Types, 2021->2024)","RREPI index (Q1 2014=100, 2024 vs 2021)",176.6,148.6,1.188,+18.8% cumulative bank-appraised new-home price growth (2021-2024)
+"BSP RREPI AONCR (All Types, 2021->2024)","RREPI index (Q1 2014=100, 2024 vs 2021)",162.8,132.8,1.226,+22.6% cumulative bank-appraised new-home price growth (2021-2024)
+Sakay.ph NCR GTFS Transit Supply,NCR P5 Transport Allocation vs GTFS Routes,1697.45,1717.0,0.989,"1,717 mapped routes (4,858 stops) across Bus/PUJ/UV/Rail in NCR"

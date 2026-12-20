@@ -1,0 +1,8 @@
+group,n_hh,mean_oop_yr_php,share_medicines_pct,share_outpatient_pct,share_inpatient_pct,share_other_pct,pnha_2023_oop_share_che_pct
+All Households,163268,7630.0,67.29,12.04,17.28,3.39,45.3
+CHE >10% TOTEX HHs,6654,74267.0,43.88,17.46,34.74,3.93,
+Q1 (Poorest 20%),27774,1644.0,81.56,6.4,9.69,2.34,
+Q2,31762,2813.0,77.74,7.34,11.98,2.95,
+Q3,32170,4313.0,75.81,9.12,11.72,3.35,
+Q4,32652,6653.0,73.72,10.63,12.67,2.98,
+Q5 (Richest 20%),38910,17156.0,61.92,13.79,20.67,3.62,

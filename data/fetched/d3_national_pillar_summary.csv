@@ -1,0 +1,14 @@
+pillar_key,pillar_label,national_4pax_mo,urban_4pax_mo,rural_4pax_mo,share_of_dlf_pct
+p1_food_fort,P1. Food (Palatable PDRI-2018 + RA 8976),8642.3,8881.67,8347.23,39.63
+p2_housing_owner,P2. Adequate Housing (RENTVAL Equivalent),2611.02,3286.02,1778.97,11.97
+p3_utilities,P3. Clean Utilities (Elec + Water + LPG),3275.81,3510.38,2986.67,15.02
+p4_health,P4. Preventive Health (Non-Catastrophic OOP),601.44,602.6,600.0,2.76
+p5_transport,P5. Public Transport & Commuting,1442.82,1620.21,1224.15,6.62
+p6_education,P6. Quality Education (2 Children),714.35,807.12,600.0,3.28
+p7_digital,P7. Digital Connectivity & Communication,1364.63,1499.0,1199.0,6.26
+p8_cloth_hygiene,"P8. Clothing, Footwear & Personal Hygiene",1291.05,1344.67,1224.95,5.92
+p9_furn_social,"P9. Furnishings, Maint. & Social Participation",826.45,843.25,805.74,3.79
+p10_anker_5pct,P10. Emergency Margin (5% Anker Baseline),1038.49,1119.75,938.34,4.76
+dlf_4_owner_mo,"TOTAL Dignified Living Floor (4-pax, Owner/RENTVAL)",21808.36,23514.67,19705.04,100.0
+dlf_4_renter_mo,"TOTAL Dignified Living Floor (4-pax, Cash Renter)",21659.93,23354.65,19570.91,99.32
+srl_4_owner_mo,"TOTAL Shock-Resilient Line (4-pax, +Climate/Health/Savings)",24344.92,26232.62,22018.01,111.63

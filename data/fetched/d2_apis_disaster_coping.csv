@@ -1,0 +1,20 @@
+regn,region_short,n_hh,pct_disaster_hit,pct_evacuated,pct_has_go_bag,pct_unrecovered_given_hit,pct_debt_coping_given_hit,pct_savings_coping_given_hit,pct_kin_help_given_hit,pct_govt_aid_given_hit,pct_debt_shock_all_pop,pct_unrec_shock_all_pop,ibtracs_tc_hits_30yr,ibtracs_typhoon_hits_30yr,ibtracs_wind_energy_idx,climate_surcharge_apis22_pct,climate_surcharge_pct,hazard_source
+0,Philippines,43517,20.6,7.6,19.45,35.28,4.35,0.0,0.0,0.0,0.9,7.27,46.6,9.0,21.06,2.39,2.36,IBTrACS_30yr_65pct+APIS22_35pct
+13,NCR,6132,3.1,1.17,19.92,33.43,0.61,0.0,0.0,0.0,0.02,1.04,52.7,14.0,28.2,0.5,2.1,IBTrACS_30yr_65pct+APIS22_35pct
+14,CAR,2506,4.6,1.17,12.34,6.75,3.98,0.0,0.0,0.0,0.18,0.31,78.3,20.7,48.12,0.5,2.92,IBTrACS_30yr_65pct+APIS22_35pct
+1,Ilocos,1591,9.27,1.45,25.49,15.81,0.34,0.0,0.0,0.0,0.03,1.47,79.2,18.0,44.12,0.67,2.81,IBTrACS_30yr_65pct+APIS22_35pct
+2,Cagayan Valley,1745,4.5,0.94,17.07,59.82,5.46,0.0,0.0,0.0,0.25,2.69,81.6,24.0,58.43,0.6,3.38,IBTrACS_30yr_65pct+APIS22_35pct
+3,Central Luzon,3523,6.4,0.93,14.05,41.54,2.6,0.0,0.0,0.0,0.17,2.66,65.2,14.7,34.07,0.67,2.39,IBTrACS_30yr_65pct+APIS22_35pct
+4,CALABARZON,2177,4.26,2.37,14.3,26.95,2.82,0.0,0.0,0.0,0.12,1.15,55.7,13.7,29.62,0.51,2.17,IBTrACS_30yr_65pct+APIS22_35pct
+17,MIMAROPA,2309,33.89,12.53,19.44,62.96,0.7,0.0,0.0,0.0,0.24,21.34,53.2,8.7,19.11,4.5,2.88,IBTrACS_30yr_65pct+APIS22_35pct
+5,Bicol,2326,9.3,3.87,22.25,29.2,3.51,0.0,0.0,0.0,0.33,2.72,70.5,19.0,41.99,1.04,2.83,IBTrACS_30yr_65pct+APIS22_35pct
+6,W. Visayas,2926,67.41,17.48,22.85,25.83,4.9,0.0,0.0,0.0,3.3,17.42,53.0,6.8,14.79,4.5,2.7,IBTrACS_30yr_65pct+APIS22_35pct
+18,NIR,5420,80.1,26.22,27.45,34.1,5.29,0.0,0.0,0.0,4.24,27.31,33.2,3.2,7.08,4.5,2.39,IBTrACS_30yr_65pct+APIS22_35pct
+7,C. Visayas,2494,92.61,34.83,31.98,40.03,5.57,0.0,0.0,0.0,5.16,37.07,47.0,3.8,11.08,4.5,2.55,IBTrACS_30yr_65pct+APIS22_35pct
+8,E. Visayas,2688,40.85,22.59,27.39,34.32,6.99,0.0,0.0,0.0,2.86,14.02,68.3,10.3,27.46,4.5,3.23,IBTrACS_30yr_65pct+APIS22_35pct
+9,Zamboanga,1783,6.5,2.09,24.44,33.98,2.17,0.0,0.0,0.0,0.14,2.21,8.7,0.3,1.0,0.71,1.04,IBTrACS_30yr_65pct+APIS22_35pct
+10,N. Mindanao,2550,11.69,4.02,21.41,40.13,1.52,0.0,0.0,0.0,0.18,4.69,21.3,1.1,2.51,1.37,1.3,IBTrACS_30yr_65pct+APIS22_35pct
+11,Davao,2344,6.72,3.07,11.56,12.13,0.52,0.0,0.0,0.0,0.04,0.82,12.8,0.8,2.49,0.62,1.08,IBTrACS_30yr_65pct+APIS22_35pct
+12,SOCCSKSARGEN,2169,7.37,1.01,9.79,50.63,0.73,0.0,0.0,0.0,0.05,3.73,7.0,0.2,0.53,0.83,1.06,IBTrACS_30yr_65pct+APIS22_35pct
+16,Caraga,2126,51.09,31.87,21.9,29.73,3.39,0.0,0.0,0.0,1.73,15.19,44.0,2.2,7.9,4.5,2.42,IBTrACS_30yr_65pct+APIS22_35pct
+19,BARMM,2128,5.87,3.3,23.8,79.92,0.0,0.0,0.0,0.0,0.0,4.69,7.8,0.2,0.59,1.06,1.13,IBTrACS_30yr_65pct+APIS22_35pct

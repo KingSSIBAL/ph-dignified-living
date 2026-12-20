@@ -1,0 +1,668 @@
+area,housing_type,period_type,period,rrepi_index,yoy_pct
+PHILIPPINES,All types of housing unit,annual,2016,112.4,
+PHILIPPINES,All types of housing unit,annual,2017,116.4,3.6
+PHILIPPINES,All types of housing unit,annual,2018,119.6,2.7
+PHILIPPINES,All types of housing unit,annual,2019,127.0,6.2
+PHILIPPINES,All types of housing unit,annual,2020,138.9,9.4
+PHILIPPINES,All types of housing unit,annual,2021,137.8,-0.8
+PHILIPPINES,All types of housing unit,annual,2022,145.5,5.6
+PHILIPPINES,All types of housing unit,annual,2023,161.4,10.9
+PHILIPPINES,All types of housing unit,annual,2024,166.6,3.2
+PHILIPPINES,All types of housing unit,quarterly,2016Q1,109.4,1.6
+PHILIPPINES,All types of housing unit,quarterly,2016Q2,114.3,5.9
+PHILIPPINES,All types of housing unit,quarterly,2016Q3,112.2,3.9
+PHILIPPINES,All types of housing unit,quarterly,2016Q4,113.8,3.4
+PHILIPPINES,All types of housing unit,quarterly,2017Q1,116.7,6.7
+PHILIPPINES,All types of housing unit,quarterly,2017Q2,114.5,0.2
+PHILIPPINES,All types of housing unit,quarterly,2017Q3,114.2,1.8
+PHILIPPINES,All types of housing unit,quarterly,2017Q4,120.1,5.5
+PHILIPPINES,All types of housing unit,quarterly,2018Q1,118.8,1.8
+PHILIPPINES,All types of housing unit,quarterly,2018Q2,119.7,4.5
+PHILIPPINES,All types of housing unit,quarterly,2018Q3,119.3,4.5
+PHILIPPINES,All types of housing unit,quarterly,2018Q4,120.7,0.5
+PHILIPPINES,All types of housing unit,quarterly,2019Q1,122.6,3.2
+PHILIPPINES,All types of housing unit,quarterly,2019Q2,120.7,0.8
+PHILIPPINES,All types of housing unit,quarterly,2019Q3,131.7,10.4
+PHILIPPINES,All types of housing unit,quarterly,2019Q4,133.3,10.4
+PHILIPPINES,All types of housing unit,quarterly,2020Q1,138.0,12.6
+PHILIPPINES,All types of housing unit,quarterly,2020Q2,152.8,26.6
+PHILIPPINES,All types of housing unit,quarterly,2020Q3,131.2,-0.4
+PHILIPPINES,All types of housing unit,quarterly,2020Q4,134.4,0.8
+PHILIPPINES,All types of housing unit,quarterly,2021Q1,132.2,-4.2
+PHILIPPINES,All types of housing unit,quarterly,2021Q2,138.5,-9.4
+PHILIPPINES,All types of housing unit,quarterly,2021Q3,139.5,6.3
+PHILIPPINES,All types of housing unit,quarterly,2021Q4,141.0,4.9
+PHILIPPINES,All types of housing unit,quarterly,2022Q1,139.8,5.7
+PHILIPPINES,All types of housing unit,quarterly,2022Q2,142.1,2.6
+PHILIPPINES,All types of housing unit,quarterly,2022Q3,148.6,6.5
+PHILIPPINES,All types of housing unit,quarterly,2022Q4,151.9,7.7
+PHILIPPINES,All types of housing unit,quarterly,2023Q1,154.1,10.2
+PHILIPPINES,All types of housing unit,quarterly,2023Q2,162.2,14.1
+PHILIPPINES,All types of housing unit,quarterly,2023Q3,167.7,12.9
+PHILIPPINES,All types of housing unit,quarterly,2023Q4,161.7,6.5
+PHILIPPINES,All types of housing unit,quarterly,2024Q1,163.5,6.1
+PHILIPPINES,All types of housing unit,quarterly,2024Q2,166.5,2.7
+PHILIPPINES,All types of housing unit,quarterly,2024Q3,163.9,-2.3
+PHILIPPINES,All types of housing unit,quarterly,2024Q4,172.6,6.7
+PHILIPPINES,Single detached/attached house,annual,2016,105.2,
+PHILIPPINES,Single detached/attached house,annual,2017,107.0,1.7
+PHILIPPINES,Single detached/attached house,annual,2018,106.8,-0.2
+PHILIPPINES,Single detached/attached house,annual,2019,107.4,0.6
+PHILIPPINES,Single detached/attached house,annual,2020,118.7,10.5
+PHILIPPINES,Single detached/attached house,annual,2021,114.9,-3.2
+PHILIPPINES,Single detached/attached house,annual,2022,120.0,4.4
+PHILIPPINES,Single detached/attached house,annual,2023,138.5,15.4
+PHILIPPINES,Single detached/attached house,annual,2024,146.1,5.5
+PHILIPPINES,Single detached/attached house,quarterly,2016Q1,101.0,-0.9
+PHILIPPINES,Single detached/attached house,quarterly,2016Q2,108.0,8.1
+PHILIPPINES,Single detached/attached house,quarterly,2016Q3,104.7,5.4
+PHILIPPINES,Single detached/attached house,quarterly,2016Q4,107.1,4.3
+PHILIPPINES,Single detached/attached house,quarterly,2017Q1,110.2,9.1
+PHILIPPINES,Single detached/attached house,quarterly,2017Q2,105.7,-2.1
+PHILIPPINES,Single detached/attached house,quarterly,2017Q3,105.6,0.9
+PHILIPPINES,Single detached/attached house,quarterly,2017Q4,106.7,-0.4
+PHILIPPINES,Single detached/attached house,quarterly,2018Q1,109.6,-0.5
+PHILIPPINES,Single detached/attached house,quarterly,2018Q2,107.3,1.5
+PHILIPPINES,Single detached/attached house,quarterly,2018Q3,105.8,0.2
+PHILIPPINES,Single detached/attached house,quarterly,2018Q4,104.7,-1.9
+PHILIPPINES,Single detached/attached house,quarterly,2019Q1,107.5,-1.9
+PHILIPPINES,Single detached/attached house,quarterly,2019Q2,103.3,-3.7
+PHILIPPINES,Single detached/attached house,quarterly,2019Q3,108.3,2.4
+PHILIPPINES,Single detached/attached house,quarterly,2019Q4,110.8,5.8
+PHILIPPINES,Single detached/attached house,quarterly,2020Q1,115.4,7.3
+PHILIPPINES,Single detached/attached house,quarterly,2020Q2,127.5,23.4
+PHILIPPINES,Single detached/attached house,quarterly,2020Q3,116.3,7.4
+PHILIPPINES,Single detached/attached house,quarterly,2020Q4,116.0,4.7
+PHILIPPINES,Single detached/attached house,quarterly,2021Q1,115.6,0.2
+PHILIPPINES,Single detached/attached house,quarterly,2021Q2,118.1,-7.4
+PHILIPPINES,Single detached/attached house,quarterly,2021Q3,111.4,-4.2
+PHILIPPINES,Single detached/attached house,quarterly,2021Q4,114.7,-1.1
+PHILIPPINES,Single detached/attached house,quarterly,2022Q1,112.9,-2.3
+PHILIPPINES,Single detached/attached house,quarterly,2022Q2,119.1,0.8
+PHILIPPINES,Single detached/attached house,quarterly,2022Q3,122.3,9.8
+PHILIPPINES,Single detached/attached house,quarterly,2022Q4,126.2,10.0
+PHILIPPINES,Single detached/attached house,quarterly,2023Q1,132.1,17.0
+PHILIPPINES,Single detached/attached house,quarterly,2023Q2,140.9,18.3
+PHILIPPINES,Single detached/attached house,quarterly,2023Q3,142.9,16.8
+PHILIPPINES,Single detached/attached house,quarterly,2023Q4,138.2,9.5
+PHILIPPINES,Single detached/attached house,quarterly,2024Q1,138.8,5.1
+PHILIPPINES,Single detached/attached house,quarterly,2024Q2,143.3,1.7
+PHILIPPINES,Single detached/attached house,quarterly,2024Q3,147.0,2.9
+PHILIPPINES,Single detached/attached house,quarterly,2024Q4,155.9,12.8
+PHILIPPINES,Duplex,annual,2016,98.9,
+PHILIPPINES,Duplex,annual,2017,96.2,-2.7
+PHILIPPINES,Duplex,annual,2018,110.4,14.8
+PHILIPPINES,Duplex,annual,2019,130.4,18.1
+PHILIPPINES,Duplex,annual,2020,144.9,11.1
+PHILIPPINES,Duplex,annual,2021,141.7,-2.2
+PHILIPPINES,Duplex,annual,2022,176.1,24.3
+PHILIPPINES,Duplex,annual,2023,197.9,12.4
+PHILIPPINES,Duplex,annual,2024,225.0,13.7
+PHILIPPINES,Duplex,quarterly,2016Q1,114.7,10.4
+PHILIPPINES,Duplex,quarterly,2016Q2,98.6,0.7
+PHILIPPINES,Duplex,quarterly,2016Q3,96.7,-5.1
+PHILIPPINES,Duplex,quarterly,2016Q4,87.5,-12.3
+PHILIPPINES,Duplex,quarterly,2017Q1,91.2,-20.5
+PHILIPPINES,Duplex,quarterly,2017Q2,103.6,5.1
+PHILIPPINES,Duplex,quarterly,2017Q3,88.4,-8.6
+PHILIPPINES,Duplex,quarterly,2017Q4,102.6,17.3
+PHILIPPINES,Duplex,quarterly,2018Q1,131.5,44.2
+PHILIPPINES,Duplex,quarterly,2018Q2,99.0,-4.4
+PHILIPPINES,Duplex,quarterly,2018Q3,115.5,30.7
+PHILIPPINES,Duplex,quarterly,2018Q4,98.8,-3.7
+PHILIPPINES,Duplex,quarterly,2019Q1,121.0,-8.0
+PHILIPPINES,Duplex,quarterly,2019Q2,111.4,12.5
+PHILIPPINES,Duplex,quarterly,2019Q3,144.2,24.8
+PHILIPPINES,Duplex,quarterly,2019Q4,148.6,50.4
+PHILIPPINES,Duplex,quarterly,2020Q1,167.3,38.3
+PHILIPPINES,Duplex,quarterly,2020Q2,112.3,0.8
+PHILIPPINES,Duplex,quarterly,2020Q3,131.5,-8.8
+PHILIPPINES,Duplex,quarterly,2020Q4,178.3,20.0
+PHILIPPINES,Duplex,quarterly,2021Q1,132.6,-20.7
+PHILIPPINES,Duplex,quarterly,2021Q2,144.7,28.9
+PHILIPPINES,Duplex,quarterly,2021Q3,131.3,-0.2
+PHILIPPINES,Duplex,quarterly,2021Q4,160.2,-10.2
+PHILIPPINES,Duplex,quarterly,2022Q1,156.8,18.3
+PHILIPPINES,Duplex,quarterly,2022Q2,161.0,11.3
+PHILIPPINES,Duplex,quarterly,2022Q3,166.4,26.7
+PHILIPPINES,Duplex,quarterly,2022Q4,229.0,42.9
+PHILIPPINES,Duplex,quarterly,2023Q1,191.5,22.1
+PHILIPPINES,Duplex,quarterly,2023Q2,200.6,24.6
+PHILIPPINES,Duplex,quarterly,2023Q3,262.4,57.7
+PHILIPPINES,Duplex,quarterly,2023Q4,152.3,-33.5
+PHILIPPINES,Duplex,quarterly,2024Q1,260.8,36.2
+PHILIPPINES,Duplex,quarterly,2024Q2,254.9,27.1
+PHILIPPINES,Duplex,quarterly,2024Q3,136.1,-48.1
+PHILIPPINES,Duplex,quarterly,2024Q4,283.1,85.9
+PHILIPPINES,Townhouse,annual,2016,108.6,
+PHILIPPINES,Townhouse,annual,2017,113.7,4.7
+PHILIPPINES,Townhouse,annual,2018,130.0,14.3
+PHILIPPINES,Townhouse,annual,2019,139.7,7.5
+PHILIPPINES,Townhouse,annual,2020,155.2,11.1
+PHILIPPINES,Townhouse,annual,2021,186.7,20.3
+PHILIPPINES,Townhouse,annual,2022,187.6,0.5
+PHILIPPINES,Townhouse,annual,2023,201.9,7.6
+PHILIPPINES,Townhouse,annual,2024,202.8,0.4
+PHILIPPINES,Townhouse,quarterly,2016Q1,109.8,4.0
+PHILIPPINES,Townhouse,quarterly,2016Q2,111.8,12.8
+PHILIPPINES,Townhouse,quarterly,2016Q3,102.8,3.1
+PHILIPPINES,Townhouse,quarterly,2016Q4,110.2,6.5
+PHILIPPINES,Townhouse,quarterly,2017Q1,110.1,0.3
+PHILIPPINES,Townhouse,quarterly,2017Q2,115.4,3.2
+PHILIPPINES,Townhouse,quarterly,2017Q3,110.2,7.2
+PHILIPPINES,Townhouse,quarterly,2017Q4,119.2,8.2
+PHILIPPINES,Townhouse,quarterly,2018Q1,125.2,13.7
+PHILIPPINES,Townhouse,quarterly,2018Q2,131.3,13.8
+PHILIPPINES,Townhouse,quarterly,2018Q3,130.6,18.5
+PHILIPPINES,Townhouse,quarterly,2018Q4,132.9,11.5
+PHILIPPINES,Townhouse,quarterly,2019Q1,137.4,9.7
+PHILIPPINES,Townhouse,quarterly,2019Q2,137.0,4.3
+PHILIPPINES,Townhouse,quarterly,2019Q3,138.5,6.0
+PHILIPPINES,Townhouse,quarterly,2019Q4,146.2,10.0
+PHILIPPINES,Townhouse,quarterly,2020Q1,145.1,5.6
+PHILIPPINES,Townhouse,quarterly,2020Q2,151.8,10.8
+PHILIPPINES,Townhouse,quarterly,2020Q3,155.1,12.0
+PHILIPPINES,Townhouse,quarterly,2020Q4,169.7,16.1
+PHILIPPINES,Townhouse,quarterly,2021Q1,157.2,8.3
+PHILIPPINES,Townhouse,quarterly,2021Q2,174.7,15.1
+PHILIPPINES,Townhouse,quarterly,2021Q3,212.6,37.1
+PHILIPPINES,Townhouse,quarterly,2021Q4,208.1,22.6
+PHILIPPINES,Townhouse,quarterly,2022Q1,197.6,25.7
+PHILIPPINES,Townhouse,quarterly,2022Q2,181.8,4.1
+PHILIPPINES,Townhouse,quarterly,2022Q3,178.0,-16.3
+PHILIPPINES,Townhouse,quarterly,2022Q4,193.9,-6.8
+PHILIPPINES,Townhouse,quarterly,2023Q1,201.2,1.8
+PHILIPPINES,Townhouse,quarterly,2023Q2,208.6,14.7
+PHILIPPINES,Townhouse,quarterly,2023Q3,194.6,9.3
+PHILIPPINES,Townhouse,quarterly,2023Q4,203.4,4.9
+PHILIPPINES,Townhouse,quarterly,2024Q1,212.4,5.6
+PHILIPPINES,Townhouse,quarterly,2024Q2,206.9,-0.8
+PHILIPPINES,Townhouse,quarterly,2024Q3,196.0,0.7
+PHILIPPINES,Townhouse,quarterly,2024Q4,196.5,-3.4
+PHILIPPINES,Condominium unit,annual,2016,126.9,
+PHILIPPINES,Condominium unit,annual,2017,135.2,6.5
+PHILIPPINES,Condominium unit,annual,2018,140.4,3.8
+PHILIPPINES,Condominium unit,annual,2019,164.1,16.9
+PHILIPPINES,Condominium unit,annual,2020,173.6,5.8
+PHILIPPINES,Condominium unit,annual,2021,171.8,-1.0
+PHILIPPINES,Condominium unit,annual,2022,195.4,13.7
+PHILIPPINES,Condominium unit,annual,2023,204.4,4.6
+PHILIPPINES,Condominium unit,annual,2024,212.2,3.8
+PHILIPPINES,Condominium unit,quarterly,2016Q1,125.3,8.7
+PHILIPPINES,Condominium unit,quarterly,2016Q2,126.1,3.3
+PHILIPPINES,Condominium unit,quarterly,2016Q3,128.6,3.5
+PHILIPPINES,Condominium unit,quarterly,2016Q4,127.7,3.7
+PHILIPPINES,Condominium unit,quarterly,2017Q1,130.5,4.2
+PHILIPPINES,Condominium unit,quarterly,2017Q2,131.6,4.4
+PHILIPPINES,Condominium unit,quarterly,2017Q3,133.3,3.7
+PHILIPPINES,Condominium unit,quarterly,2017Q4,145.8,14.2
+PHILIPPINES,Condominium unit,quarterly,2018Q1,133.3,2.1
+PHILIPPINES,Condominium unit,quarterly,2018Q2,141.0,7.1
+PHILIPPINES,Condominium unit,quarterly,2018Q3,141.0,5.8
+PHILIPPINES,Condominium unit,quarterly,2018Q4,146.8,0.7
+PHILIPPINES,Condominium unit,quarterly,2019Q1,147.8,10.9
+PHILIPPINES,Condominium unit,quarterly,2019Q2,154.5,9.6
+PHILIPPINES,Condominium unit,quarterly,2019Q3,182.1,29.1
+PHILIPPINES,Condominium unit,quarterly,2019Q4,174.6,18.9
+PHILIPPINES,Condominium unit,quarterly,2020Q1,182.7,23.6
+PHILIPPINES,Condominium unit,quarterly,2020Q2,201.0,30.1
+PHILIPPINES,Condominium unit,quarterly,2020Q3,154.7,-15.0
+PHILIPPINES,Condominium unit,quarterly,2020Q4,160.0,-8.4
+PHILIPPINES,Condominium unit,quarterly,2021Q1,163.2,-10.7
+PHILIPPINES,Condominium unit,quarterly,2021Q2,172.2,-14.3
+PHILIPPINES,Condominium unit,quarterly,2021Q3,175.7,13.6
+PHILIPPINES,Condominium unit,quarterly,2021Q4,176.6,10.4
+PHILIPPINES,Condominium unit,quarterly,2022Q1,186.9,14.5
+PHILIPPINES,Condominium unit,quarterly,2022Q2,187.0,8.6
+PHILIPPINES,Condominium unit,quarterly,2022Q3,209.5,19.2
+PHILIPPINES,Condominium unit,quarterly,2022Q4,199.3,12.9
+PHILIPPINES,Condominium unit,quarterly,2023Q1,189.1,1.2
+PHILIPPINES,Condominium unit,quarterly,2023Q2,196.3,5.0
+PHILIPPINES,Condominium unit,quarterly,2023Q3,226.9,8.3
+PHILIPPINES,Condominium unit,quarterly,2023Q4,207.4,4.1
+PHILIPPINES,Condominium unit,quarterly,2024Q1,208.4,10.2
+PHILIPPINES,Condominium unit,quarterly,2024Q2,217.1,10.6
+PHILIPPINES,Condominium unit,quarterly,2024Q3,205.6,-9.4
+PHILIPPINES,Condominium unit,quarterly,2024Q4,217.9,5.1
+NCR,All types of housing unit,annual,2016,117.0,
+NCR,All types of housing unit,annual,2017,122.6,4.8
+NCR,All types of housing unit,annual,2018,127.4,3.9
+NCR,All types of housing unit,annual,2019,143.5,12.6
+NCR,All types of housing unit,annual,2020,154.3,7.5
+NCR,All types of housing unit,annual,2021,148.6,-3.7
+NCR,All types of housing unit,annual,2022,166.9,12.3
+NCR,All types of housing unit,annual,2023,183.1,9.7
+NCR,All types of housing unit,annual,2024,176.6,-3.5
+NCR,All types of housing unit,quarterly,2016Q1,114.8,3.4
+NCR,All types of housing unit,quarterly,2016Q2,117.5,1.9
+NCR,All types of housing unit,quarterly,2016Q3,117.1,0.2
+NCR,All types of housing unit,quarterly,2016Q4,118.8,0.7
+NCR,All types of housing unit,quarterly,2017Q1,119.8,4.4
+NCR,All types of housing unit,quarterly,2017Q2,121.9,3.7
+NCR,All types of housing unit,quarterly,2017Q3,119.6,2.1
+NCR,All types of housing unit,quarterly,2017Q4,129.2,8.8
+NCR,All types of housing unit,quarterly,2018Q1,123.1,2.8
+NCR,All types of housing unit,quarterly,2018Q2,127.2,4.3
+NCR,All types of housing unit,quarterly,2018Q3,128.0,7.0
+NCR,All types of housing unit,quarterly,2018Q4,131.4,1.7
+NCR,All types of housing unit,quarterly,2019Q1,133.5,8.4
+NCR,All types of housing unit,quarterly,2019Q2,134.5,5.7
+NCR,All types of housing unit,quarterly,2019Q3,156.4,22.2
+NCR,All types of housing unit,quarterly,2019Q4,151.2,15.1
+NCR,All types of housing unit,quarterly,2020Q1,158.7,18.9
+NCR,All types of housing unit,quarterly,2020Q2,180.6,34.3
+NCR,All types of housing unit,quarterly,2020Q3,137.3,-12.2
+NCR,All types of housing unit,quarterly,2020Q4,143.9,-4.8
+NCR,All types of housing unit,quarterly,2021Q1,142.8,-10.0
+NCR,All types of housing unit,quarterly,2021Q2,147.6,-18.3
+NCR,All types of housing unit,quarterly,2021Q3,153.0,11.4
+NCR,All types of housing unit,quarterly,2021Q4,151.1,5.0
+NCR,All types of housing unit,quarterly,2022Q1,156.6,9.7
+NCR,All types of housing unit,quarterly,2022Q2,156.9,6.3
+NCR,All types of housing unit,quarterly,2022Q3,179.8,17.5
+NCR,All types of housing unit,quarterly,2022Q4,175.5,16.1
+NCR,All types of housing unit,quarterly,2023Q1,168.0,7.3
+NCR,All types of housing unit,quarterly,2023Q2,181.0,15.4
+NCR,All types of housing unit,quarterly,2023Q3,201.9,12.3
+NCR,All types of housing unit,quarterly,2023Q4,183.0,4.3
+NCR,All types of housing unit,quarterly,2024Q1,172.7,2.8
+NCR,All types of housing unit,quarterly,2024Q2,179.2,-1.0
+NCR,All types of housing unit,quarterly,2024Q3,172.5,-14.6
+NCR,All types of housing unit,quarterly,2024Q4,182.3,-0.4
+NCR,Single detached/attached house,annual,2016,81.0,
+NCR,Single detached/attached house,annual,2017,82.1,1.4
+NCR,Single detached/attached house,annual,2018,82.0,-0.1
+NCR,Single detached/attached house,annual,2019,80.0,-2.4
+NCR,Single detached/attached house,annual,2020,98.2,22.8
+NCR,Single detached/attached house,annual,2021,91.6,-6.7
+NCR,Single detached/attached house,annual,2022,96.0,4.8
+NCR,Single detached/attached house,annual,2023,124.5,29.7
+NCR,Single detached/attached house,annual,2024,101.0,-18.9
+NCR,Single detached/attached house,quarterly,2016Q1,76.1,-23.9
+NCR,Single detached/attached house,quarterly,2016Q2,83.0,-7.6
+NCR,Single detached/attached house,quarterly,2016Q3,79.8,-10.3
+NCR,Single detached/attached house,quarterly,2016Q4,85.2,-10.1
+NCR,Single detached/attached house,quarterly,2017Q1,91.3,20.0
+NCR,Single detached/attached house,quarterly,2017Q2,85.6,3.1
+NCR,Single detached/attached house,quarterly,2017Q3,76.0,-4.8
+NCR,Single detached/attached house,quarterly,2017Q4,76.5,-10.2
+NCR,Single detached/attached house,quarterly,2018Q1,86.4,-5.4
+NCR,Single detached/attached house,quarterly,2018Q2,82.2,-4.0
+NCR,Single detached/attached house,quarterly,2018Q3,80.0,5.3
+NCR,Single detached/attached house,quarterly,2018Q4,79.5,3.9
+NCR,Single detached/attached house,quarterly,2019Q1,84.7,-2.0
+NCR,Single detached/attached house,quarterly,2019Q2,75.1,-8.6
+NCR,Single detached/attached house,quarterly,2019Q3,78.1,-2.4
+NCR,Single detached/attached house,quarterly,2019Q4,82.3,3.5
+NCR,Single detached/attached house,quarterly,2020Q1,81.6,-3.7
+NCR,Single detached/attached house,quarterly,2020Q2,123.8,64.8
+NCR,Single detached/attached house,quarterly,2020Q3,96.3,23.3
+NCR,Single detached/attached house,quarterly,2020Q4,95.4,15.9
+NCR,Single detached/attached house,quarterly,2021Q1,91.7,12.4
+NCR,Single detached/attached house,quarterly,2021Q2,95.9,-22.5
+NCR,Single detached/attached house,quarterly,2021Q3,87.8,-8.8
+NCR,Single detached/attached house,quarterly,2021Q4,91.3,-4.3
+NCR,Single detached/attached house,quarterly,2022Q1,86.1,-6.1
+NCR,Single detached/attached house,quarterly,2022Q2,88.4,-7.8
+NCR,Single detached/attached house,quarterly,2022Q3,103.5,17.9
+NCR,Single detached/attached house,quarterly,2022Q4,107.7,18.0
+NCR,Single detached/attached house,quarterly,2023Q1,108.7,26.2
+NCR,Single detached/attached house,quarterly,2023Q2,136.2,54.1
+NCR,Single detached/attached house,quarterly,2023Q3,134.1,29.6
+NCR,Single detached/attached house,quarterly,2023Q4,121.1,12.4
+NCR,Single detached/attached house,quarterly,2024Q1,92.8,-14.6
+NCR,Single detached/attached house,quarterly,2024Q2,85.6,-37.2
+NCR,Single detached/attached house,quarterly,2024Q3,103.4,-22.9
+NCR,Single detached/attached house,quarterly,2024Q4,126.9,4.8
+NCR,Duplex,annual,2016,77.9,
+NCR,Duplex,annual,2017,98.8,26.8
+NCR,Duplex,annual,2018,122.7,24.2
+NCR,Duplex,annual,2019,131.4,7.1
+NCR,Duplex,annual,2020,129.8,-1.2
+NCR,Duplex,annual,2021,138.2,6.5
+NCR,Duplex,annual,2022,143.9,4.1
+NCR,Duplex,annual,2023,221.9,54.2
+NCR,Duplex,annual,2024,174.0,-21.6
+NCR,Duplex,quarterly,2016Q1,56.0,-52.7
+NCR,Duplex,quarterly,2016Q2,81.7,-22.5
+NCR,Duplex,quarterly,2016Q3,89.1,7.3
+NCR,Duplex,quarterly,2016Q4,90.2,-8.8
+NCR,Duplex,quarterly,2017Q1,63.1,12.7
+NCR,Duplex,quarterly,2017Q2,91.4,11.9
+NCR,Duplex,quarterly,2017Q3,77.0,-13.6
+NCR,Duplex,quarterly,2017Q4,214.8,138.1
+NCR,Duplex,quarterly,2018Q1,357.0,465.8
+NCR,Duplex,quarterly,2018Q2,72.2,-21.0
+NCR,Duplex,quarterly,2018Q3,120.2,56.1
+NCR,Duplex,quarterly,2018Q4,73.1,-66.0
+NCR,Duplex,quarterly,2019Q1,121.7,-65.9
+NCR,Duplex,quarterly,2019Q2,101.0,39.9
+NCR,Duplex,quarterly,2019Q3,172.0,43.1
+NCR,Duplex,quarterly,2019Q4,141.1,93.0
+NCR,Duplex,quarterly,2020Q1,78.8,-35.3
+NCR,Duplex,quarterly,2020Q3,151.7,-11.8
+NCR,Duplex,quarterly,2020Q4,182.8,29.6
+NCR,Duplex,quarterly,2021Q1,109.7,39.2
+NCR,Duplex,quarterly,2021Q4,174.2,-4.7
+NCR,Duplex,quarterly,2022Q1,103.6,-5.6
+NCR,Duplex,quarterly,2022Q2,131.0,
+NCR,Duplex,quarterly,2022Q4,219.4,25.9
+NCR,Duplex,quarterly,2023Q1,176.9,70.8
+NCR,Duplex,quarterly,2023Q3,278.3,
+NCR,Duplex,quarterly,2024Q3,173.6,-37.6
+NCR,Duplex,quarterly,2024Q4,174.4,
+NCR,Townhouse,annual,2016,103.6,
+NCR,Townhouse,annual,2017,104.7,1.1
+NCR,Townhouse,annual,2018,117.4,12.1
+NCR,Townhouse,annual,2019,108.4,-7.7
+NCR,Townhouse,annual,2020,116.0,7.0
+NCR,Townhouse,annual,2021,124.2,7.1
+NCR,Townhouse,annual,2022,130.7,5.2
+NCR,Townhouse,annual,2023,147.8,13.1
+NCR,Townhouse,annual,2024,161.6,9.3
+NCR,Townhouse,quarterly,2016Q1,103.1,3.7
+NCR,Townhouse,quarterly,2016Q2,108.6,7.5
+NCR,Townhouse,quarterly,2016Q3,93.9,-9.2
+NCR,Townhouse,quarterly,2016Q4,109.7,0.8
+NCR,Townhouse,quarterly,2017Q1,104.9,1.7
+NCR,Townhouse,quarterly,2017Q2,108.6,0.0
+NCR,Townhouse,quarterly,2017Q3,104.8,11.6
+NCR,Townhouse,quarterly,2017Q4,100.7,-8.2
+NCR,Townhouse,quarterly,2018Q1,114.4,9.1
+NCR,Townhouse,quarterly,2018Q2,117.6,8.3
+NCR,Townhouse,quarterly,2018Q3,117.8,12.4
+NCR,Townhouse,quarterly,2018Q4,119.8,19.0
+NCR,Townhouse,quarterly,2019Q1,116.5,1.8
+NCR,Townhouse,quarterly,2019Q2,106.8,-9.2
+NCR,Townhouse,quarterly,2019Q3,103.8,-11.9
+NCR,Townhouse,quarterly,2019Q4,107.0,-10.7
+NCR,Townhouse,quarterly,2020Q1,110.5,-5.2
+NCR,Townhouse,quarterly,2020Q2,112.1,5.0
+NCR,Townhouse,quarterly,2020Q3,115.4,11.2
+NCR,Townhouse,quarterly,2020Q4,126.6,18.3
+NCR,Townhouse,quarterly,2021Q1,116.9,5.8
+NCR,Townhouse,quarterly,2021Q2,108.2,-3.5
+NCR,Townhouse,quarterly,2021Q3,145.9,26.4
+NCR,Townhouse,quarterly,2021Q4,129.0,1.9
+NCR,Townhouse,quarterly,2022Q1,124.5,6.5
+NCR,Townhouse,quarterly,2022Q2,124.6,15.2
+NCR,Townhouse,quarterly,2022Q3,134.5,-7.8
+NCR,Townhouse,quarterly,2022Q4,140.0,8.5
+NCR,Townhouse,quarterly,2023Q1,140.8,13.1
+NCR,Townhouse,quarterly,2023Q2,151.1,21.3
+NCR,Townhouse,quarterly,2023Q3,135.1,0.4
+NCR,Townhouse,quarterly,2023Q4,166.2,18.7
+NCR,Townhouse,quarterly,2024Q1,164.3,16.7
+NCR,Townhouse,quarterly,2024Q2,170.8,13.0
+NCR,Townhouse,quarterly,2024Q3,153.9,13.9
+NCR,Townhouse,quarterly,2024Q4,158.0,-4.9
+NCR,Condominium unit,annual,2016,128.1,
+NCR,Condominium unit,annual,2017,135.8,6.0
+NCR,Condominium unit,annual,2018,141.2,4.0
+NCR,Condominium unit,annual,2019,167.9,18.9
+NCR,Condominium unit,annual,2020,179.5,6.9
+NCR,Condominium unit,annual,2021,173.6,-3.3
+NCR,Condominium unit,annual,2022,200.9,15.7
+NCR,Condominium unit,annual,2023,206.3,2.7
+NCR,Condominium unit,annual,2024,209.7,1.6
+NCR,Condominium unit,quarterly,2016Q1,126.6,9.4
+NCR,Condominium unit,quarterly,2016Q2,126.9,2.9
+NCR,Condominium unit,quarterly,2016Q3,130.4,4.0
+NCR,Condominium unit,quarterly,2016Q4,128.6,3.0
+NCR,Condominium unit,quarterly,2017Q1,129.3,2.1
+NCR,Condominium unit,quarterly,2017Q2,133.1,4.9
+NCR,Condominium unit,quarterly,2017Q3,133.6,2.5
+NCR,Condominium unit,quarterly,2017Q4,148.1,15.2
+NCR,Condominium unit,quarterly,2018Q1,133.5,3.2
+NCR,Condominium unit,quarterly,2018Q2,141.5,6.3
+NCR,Condominium unit,quarterly,2018Q3,142.1,6.4
+NCR,Condominium unit,quarterly,2018Q4,148.1,0.0
+NCR,Condominium unit,quarterly,2019Q1,149.0,11.6
+NCR,Condominium unit,quarterly,2019Q2,156.3,10.5
+NCR,Condominium unit,quarterly,2019Q3,190.2,33.8
+NCR,Condominium unit,quarterly,2019Q4,179.2,21.0
+NCR,Condominium unit,quarterly,2020Q1,190.7,28.0
+NCR,Condominium unit,quarterly,2020Q2,213.2,36.4
+NCR,Condominium unit,quarterly,2020Q3,156.1,-17.9
+NCR,Condominium unit,quarterly,2020Q4,163.5,-8.8
+NCR,Condominium unit,quarterly,2021Q1,166.2,-12.8
+NCR,Condominium unit,quarterly,2021Q2,175.2,-17.8
+NCR,Condominium unit,quarterly,2021Q3,177.0,13.4
+NCR,Condominium unit,quarterly,2021Q4,176.2,7.8
+NCR,Condominium unit,quarterly,2022Q1,191.3,15.1
+NCR,Condominium unit,quarterly,2022Q2,189.9,8.4
+NCR,Condominium unit,quarterly,2022Q3,219.4,24.0
+NCR,Condominium unit,quarterly,2022Q4,204.3,15.9
+NCR,Condominium unit,quarterly,2023Q1,189.8,-0.8
+NCR,Condominium unit,quarterly,2023Q2,196.9,3.7
+NCR,Condominium unit,quarterly,2023Q3,238.2,8.6
+NCR,Condominium unit,quarterly,2023Q4,203.6,-0.3
+NCR,Condominium unit,quarterly,2024Q1,204.3,7.6
+NCR,Condominium unit,quarterly,2024Q2,218.4,10.9
+NCR,Condominium unit,quarterly,2024Q3,204.2,-14.3
+NCR,Condominium unit,quarterly,2024Q4,212.4,4.3
+AONCR,All types of housing unit,annual,2016,109.9,
+AONCR,All types of housing unit,annual,2017,112.8,2.6
+AONCR,All types of housing unit,annual,2018,114.6,1.6
+AONCR,All types of housing unit,annual,2019,118.2,3.1
+AONCR,All types of housing unit,annual,2020,129.5,9.6
+AONCR,All types of housing unit,annual,2021,132.8,2.5
+AONCR,All types of housing unit,annual,2022,137.5,3.5
+AONCR,All types of housing unit,annual,2023,153.7,11.8
+AONCR,All types of housing unit,annual,2024,162.8,5.9
+AONCR,All types of housing unit,quarterly,2016Q1,106.4,1.7
+AONCR,All types of housing unit,quarterly,2016Q2,112.6,9.6
+AONCR,All types of housing unit,quarterly,2016Q3,109.4,6.9
+AONCR,All types of housing unit,quarterly,2016Q4,111.2,6.0
+AONCR,All types of housing unit,quarterly,2017Q1,115.0,8.1
+AONCR,All types of housing unit,quarterly,2017Q2,110.7,-1.7
+AONCR,All types of housing unit,quarterly,2017Q3,111.3,1.7
+AONCR,All types of housing unit,quarterly,2017Q4,114.4,2.9
+AONCR,All types of housing unit,quarterly,2018Q1,115.9,0.8
+AONCR,All types of housing unit,quarterly,2018Q2,115.4,4.2
+AONCR,All types of housing unit,quarterly,2018Q3,113.8,2.2
+AONCR,All types of housing unit,quarterly,2018Q4,113.5,-0.8
+AONCR,All types of housing unit,quarterly,2019Q1,116.5,0.5
+AONCR,All types of housing unit,quarterly,2019Q2,114.3,-1.0
+AONCR,All types of housing unit,quarterly,2019Q3,119.4,4.9
+AONCR,All types of housing unit,quarterly,2019Q4,122.9,8.3
+AONCR,All types of housing unit,quarterly,2020Q1,126.4,8.5
+AONCR,All types of housing unit,quarterly,2020Q2,134.7,17.8
+AONCR,All types of housing unit,quarterly,2020Q3,127.1,6.4
+AONCR,All types of housing unit,quarterly,2020Q4,130.1,5.9
+AONCR,All types of housing unit,quarterly,2021Q1,127.4,0.8
+AONCR,All types of housing unit,quarterly,2021Q2,133.9,-0.6
+AONCR,All types of housing unit,quarterly,2021Q3,133.3,4.9
+AONCR,All types of housing unit,quarterly,2021Q4,136.7,5.1
+AONCR,All types of housing unit,quarterly,2022Q1,133.9,5.1
+AONCR,All types of housing unit,quarterly,2022Q2,136.9,2.2
+AONCR,All types of housing unit,quarterly,2022Q3,136.4,2.3
+AONCR,All types of housing unit,quarterly,2022Q4,142.9,4.5
+AONCR,All types of housing unit,quarterly,2023Q1,149.2,11.4
+AONCR,All types of housing unit,quarterly,2023Q2,155.8,13.8
+AONCR,All types of housing unit,quarterly,2023Q3,155.9,14.3
+AONCR,All types of housing unit,quarterly,2023Q4,154.0,7.8
+AONCR,All types of housing unit,quarterly,2024Q1,160.3,7.4
+AONCR,All types of housing unit,quarterly,2024Q2,162.3,4.2
+AONCR,All types of housing unit,quarterly,2024Q3,160.6,3.0
+AONCR,All types of housing unit,quarterly,2024Q4,168.3,9.3
+AONCR,Single detached/attached house,annual,2016,108.1,
+AONCR,Single detached/attached house,annual,2017,110.3,2.0
+AONCR,Single detached/attached house,annual,2018,109.8,-0.5
+AONCR,Single detached/attached house,annual,2019,110.7,0.8
+AONCR,Single detached/attached house,annual,2020,121.5,9.8
+AONCR,Single detached/attached house,annual,2021,118.2,-2.7
+AONCR,Single detached/attached house,annual,2022,123.2,4.2
+AONCR,Single detached/attached house,annual,2023,140.2,13.8
+AONCR,Single detached/attached house,annual,2024,153.1,9.2
+AONCR,Single detached/attached house,quarterly,2016Q1,104.0,1.6
+AONCR,Single detached/attached house,quarterly,2016Q2,111.0,9.5
+AONCR,Single detached/attached house,quarterly,2016Q3,107.8,6.9
+AONCR,Single detached/attached house,quarterly,2016Q4,109.8,5.7
+AONCR,Single detached/attached house,quarterly,2017Q1,112.7,8.4
+AONCR,Single detached/attached house,quarterly,2017Q2,108.3,-2.4
+AONCR,Single detached/attached house,quarterly,2017Q3,109.4,1.5
+AONCR,Single detached/attached house,quarterly,2017Q4,110.7,0.8
+AONCR,Single detached/attached house,quarterly,2018Q1,112.2,-0.4
+AONCR,Single detached/attached house,quarterly,2018Q2,110.3,1.8
+AONCR,Single detached/attached house,quarterly,2018Q3,108.9,-0.5
+AONCR,Single detached/attached house,quarterly,2018Q4,107.7,-2.7
+AONCR,Single detached/attached house,quarterly,2019Q1,110.2,-1.8
+AONCR,Single detached/attached house,quarterly,2019Q2,106.6,-3.4
+AONCR,Single detached/attached house,quarterly,2019Q3,111.9,2.8
+AONCR,Single detached/attached house,quarterly,2019Q4,114.1,5.9
+AONCR,Single detached/attached house,quarterly,2020Q1,119.5,8.4
+AONCR,Single detached/attached house,quarterly,2020Q2,128.8,20.8
+AONCR,Single detached/attached house,quarterly,2020Q3,119.2,6.5
+AONCR,Single detached/attached house,quarterly,2020Q4,118.9,4.2
+AONCR,Single detached/attached house,quarterly,2021Q1,118.9,-0.5
+AONCR,Single detached/attached house,quarterly,2021Q2,121.1,-6.0
+AONCR,Single detached/attached house,quarterly,2021Q3,114.7,-3.8
+AONCR,Single detached/attached house,quarterly,2021Q4,118.0,-0.8
+AONCR,Single detached/attached house,quarterly,2022Q1,116.7,-1.9
+AONCR,Single detached/attached house,quarterly,2022Q2,123.5,2.0
+AONCR,Single detached/attached house,quarterly,2022Q3,124.5,8.5
+AONCR,Single detached/attached house,quarterly,2022Q4,128.4,8.8
+AONCR,Single detached/attached house,quarterly,2023Q1,134.9,15.6
+AONCR,Single detached/attached house,quarterly,2023Q2,141.7,14.7
+AONCR,Single detached/attached house,quarterly,2023Q3,144.1,15.7
+AONCR,Single detached/attached house,quarterly,2023Q4,140.4,9.3
+AONCR,Single detached/attached house,quarterly,2024Q1,145.8,8.1
+AONCR,Single detached/attached house,quarterly,2024Q2,152.2,7.4
+AONCR,Single detached/attached house,quarterly,2024Q3,153.8,6.7
+AONCR,Single detached/attached house,quarterly,2024Q4,161.0,14.7
+AONCR,Duplex,annual,2016,128.4,
+AONCR,Duplex,annual,2017,120.8,-5.9
+AONCR,Duplex,annual,2018,133.1,10.2
+AONCR,Duplex,annual,2019,155.5,16.8
+AONCR,Duplex,annual,2020,179.5,15.4
+AONCR,Duplex,annual,2021,177.3,-1.2
+AONCR,Duplex,annual,2022,226.2,27.6
+AONCR,Duplex,annual,2023,247.1,9.2
+AONCR,Duplex,annual,2024,270.3,9.4
+AONCR,Duplex,quarterly,2016Q1,161.9,56.4
+AONCR,Duplex,quarterly,2016Q2,125.8,24.7
+AONCR,Duplex,quarterly,2016Q3,122.1,3.0
+AONCR,Duplex,quarterly,2016Q4,109.4,5.5
+AONCR,Duplex,quarterly,2017Q1,125.0,-22.8
+AONCR,Duplex,quarterly,2017Q2,134.9,7.2
+AONCR,Duplex,quarterly,2017Q3,115.2,-5.7
+AONCR,Duplex,quarterly,2017Q4,109.7,0.3
+AONCR,Duplex,quarterly,2018Q1,132.6,6.1
+AONCR,Duplex,quarterly,2018Q2,137.8,2.1
+AONCR,Duplex,quarterly,2018Q3,127.5,10.7
+AONCR,Duplex,quarterly,2018Q4,134.9,23.0
+AONCR,Duplex,quarterly,2019Q1,142.9,7.8
+AONCR,Duplex,quarterly,2019Q2,138.9,0.8
+AONCR,Duplex,quarterly,2019Q3,166.9,30.9
+AONCR,Duplex,quarterly,2019Q4,176.5,30.8
+AONCR,Duplex,quarterly,2020Q1,230.3,61.2
+AONCR,Duplex,quarterly,2020Q2,146.1,5.2
+AONCR,Duplex,quarterly,2020Q3,144.7,-13.3
+AONCR,Duplex,quarterly,2020Q4,213.2,20.8
+AONCR,Duplex,quarterly,2021Q1,166.1,-27.9
+AONCR,Duplex,quarterly,2021Q2,181.6,24.3
+AONCR,Duplex,quarterly,2021Q3,164.7,13.8
+AONCR,Duplex,quarterly,2021Q4,198.9,-6.7
+AONCR,Duplex,quarterly,2022Q1,204.7,23.2
+AONCR,Duplex,quarterly,2022Q2,206.0,13.4
+AONCR,Duplex,quarterly,2022Q3,213.1,29.4
+AONCR,Duplex,quarterly,2022Q4,291.2,46.4
+AONCR,Duplex,quarterly,2023Q1,244.4,19.4
+AONCR,Duplex,quarterly,2023Q2,256.5,24.5
+AONCR,Duplex,quarterly,2023Q3,329.2,54.5
+AONCR,Duplex,quarterly,2023Q4,180.7,-37.9
+AONCR,Duplex,quarterly,2024Q1,309.4,26.6
+AONCR,Duplex,quarterly,2024Q2,302.4,17.9
+AONCR,Duplex,quarterly,2024Q3,159.5,-51.5
+AONCR,Duplex,quarterly,2024Q4,357.9,98.1
+AONCR,Townhouse,annual,2016,116.8,
+AONCR,Townhouse,annual,2017,124.1,6.3
+AONCR,Townhouse,annual,2018,142.5,14.8
+AONCR,Townhouse,annual,2019,163.3,14.6
+AONCR,Townhouse,annual,2020,183.3,12.2
+AONCR,Townhouse,annual,2021,235.8,28.6
+AONCR,Townhouse,annual,2022,233.1,-1.1
+AONCR,Townhouse,annual,2023,246.2,5.6
+AONCR,Townhouse,annual,2024,242.3,-1.6
+AONCR,Townhouse,quarterly,2016Q1,120.3,6.1
+AONCR,Townhouse,quarterly,2016Q2,118.4,22.2
+AONCR,Townhouse,quarterly,2016Q3,115.3,20.4
+AONCR,Townhouse,quarterly,2016Q4,113.5,16.3
+AONCR,Townhouse,quarterly,2017Q1,117.8,-2.1
+AONCR,Townhouse,quarterly,2017Q2,124.9,5.5
+AONCR,Townhouse,quarterly,2017Q3,118.3,2.6
+AONCR,Townhouse,quarterly,2017Q4,136.4,20.2
+AONCR,Townhouse,quarterly,2018Q1,136.2,15.6
+AONCR,Townhouse,quarterly,2018Q2,144.6,15.8
+AONCR,Townhouse,quarterly,2018Q3,143.4,21.2
+AONCR,Townhouse,quarterly,2018Q4,145.9,7.0
+AONCR,Townhouse,quarterly,2019Q1,155.1,13.9
+AONCR,Townhouse,quarterly,2019Q2,159.3,10.2
+AONCR,Townhouse,quarterly,2019Q3,164.0,14.4
+AONCR,Townhouse,quarterly,2019Q4,175.6,20.4
+AONCR,Townhouse,quarterly,2020Q1,169.8,9.5
+AONCR,Townhouse,quarterly,2020Q2,180.4,13.2
+AONCR,Townhouse,quarterly,2020Q3,183.6,12.0
+AONCR,Townhouse,quarterly,2020Q4,200.7,14.3
+AONCR,Townhouse,quarterly,2021Q1,186.1,9.6
+AONCR,Townhouse,quarterly,2021Q2,229.4,27.2
+AONCR,Townhouse,quarterly,2021Q3,268.4,46.2
+AONCR,Townhouse,quarterly,2021Q4,269.7,34.4
+AONCR,Townhouse,quarterly,2022Q1,255.0,37.0
+AONCR,Townhouse,quarterly,2022Q2,228.1,-0.6
+AONCR,Townhouse,quarterly,2022Q3,214.2,-20.2
+AONCR,Townhouse,quarterly,2022Q4,237.1,-12.1
+AONCR,Townhouse,quarterly,2023Q1,248.0,-2.7
+AONCR,Townhouse,quarterly,2023Q2,255.0,11.8
+AONCR,Townhouse,quarterly,2023Q3,240.6,12.3
+AONCR,Townhouse,quarterly,2023Q4,241.6,1.9
+AONCR,Townhouse,quarterly,2024Q1,255.0,2.8
+AONCR,Townhouse,quarterly,2024Q2,245.2,-3.8
+AONCR,Townhouse,quarterly,2024Q3,235.1,-2.3
+AONCR,Townhouse,quarterly,2024Q4,234.3,-3.0
+AONCR,Condominium unit,annual,2016,116.5,
+AONCR,Condominium unit,annual,2017,128.8,10.6
+AONCR,Condominium unit,annual,2018,134.3,4.3
+AONCR,Condominium unit,annual,2019,144.4,7.5
+AONCR,Condominium unit,annual,2020,147.9,2.4
+AONCR,Condominium unit,annual,2021,165.0,11.6
+AONCR,Condominium unit,annual,2022,178.8,8.4
+AONCR,Condominium unit,annual,2023,195.7,9.5
+AONCR,Condominium unit,annual,2024,210.7,7.7
+AONCR,Condominium unit,quarterly,2016Q1,114.1,1.7
+AONCR,Condominium unit,quarterly,2016Q2,117.7,5.2
+AONCR,Condominium unit,quarterly,2016Q3,115.1,0.4
+AONCR,Condominium unit,quarterly,2016Q4,119.3,8.0
+AONCR,Condominium unit,quarterly,2017Q1,134.3,17.7
+AONCR,Condominium unit,quarterly,2017Q2,121.9,3.6
+AONCR,Condominium unit,quarterly,2017Q3,130.1,13.0
+AONCR,Condominium unit,quarterly,2017Q4,129.4,8.5
+AONCR,Condominium unit,quarterly,2018Q1,130.1,-3.1
+AONCR,Condominium unit,quarterly,2018Q2,136.6,12.1
+AONCR,Condominium unit,quarterly,2018Q3,133.6,2.7
+AONCR,Condominium unit,quarterly,2018Q4,137.2,6.0
+AONCR,Condominium unit,quarterly,2019Q1,138.9,6.8
+AONCR,Condominium unit,quarterly,2019Q2,143.0,4.7
+AONCR,Condominium unit,quarterly,2019Q3,145.2,8.7
+AONCR,Condominium unit,quarterly,2019Q4,150.6,9.8
+AONCR,Condominium unit,quarterly,2020Q1,146.5,5.5
+AONCR,Condominium unit,quarterly,2020Q2,147.5,3.1
+AONCR,Condominium unit,quarterly,2020Q3,150.4,3.6
+AONCR,Condominium unit,quarterly,2020Q4,147.4,-2.1
+AONCR,Condominium unit,quarterly,2021Q1,152.6,4.2
+AONCR,Condominium unit,quarterly,2021Q2,161.7,9.6
+AONCR,Condominium unit,quarterly,2021Q3,170.2,13.2
+AONCR,Condominium unit,quarterly,2021Q4,176.7,19.9
+AONCR,Condominium unit,quarterly,2022Q1,174.1,14.1
+AONCR,Condominium unit,quarterly,2022Q2,178.0,10.1
+AONCR,Condominium unit,quarterly,2022Q3,179.7,5.6
+AONCR,Condominium unit,quarterly,2022Q4,183.6,3.9
+AONCR,Condominium unit,quarterly,2023Q1,185.6,6.6
+AONCR,Condominium unit,quarterly,2023Q2,193.3,8.6
+AONCR,Condominium unit,quarterly,2023Q3,195.3,8.7
+AONCR,Condominium unit,quarterly,2023Q4,209.3,14.0
+AONCR,Condominium unit,quarterly,2024Q1,210.7,13.5
+AONCR,Condominium unit,quarterly,2024Q2,206.8,7.0
+AONCR,Condominium unit,quarterly,2024Q3,202.4,3.6
+AONCR,Condominium unit,quarterly,2024Q4,223.4,6.7
