@@ -473,7 +473,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   <h2>6. Key Limitations &amp; Manual Datasets</h2>
   <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); only 5 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA compliance.</p>
 
-  <h2>7. References (APA 7, Crossref-Verified)</h2>
+  <h2>7. References</h2>
   <div class="refs">{refs_html}</div>
 </div></main>
 <footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Companion pages: <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</div></footer>
