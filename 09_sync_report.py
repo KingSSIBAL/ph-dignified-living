@@ -382,7 +382,7 @@ def _build_calculator_html(out_dir: Path) -> str:
 <header><div class="wrap">
   <div class="kicker">Interactive Client-Side Tool &middot; Zero Server Calls</div>
   <h1>Philippine Dignified Living Cost &amp; Living Wage Calculator</h1>
-  <p class="subtitle">Compute customized 10-pillar household budgets and exact 2025 RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across all 18 regions, urban/rural strata, household compositions, disability status, and policy what-if scenarios.</p>
+  <p class="subtitle">Estimate 10-pillar household budgets and 2025 RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
   <div class="meta"><a href="index.html">&larr; Main Report</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a></div>
 </div></header>
 <main><div class="wrap">
@@ -697,7 +697,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     lpw_all = pd.read_csv(out_dir / "d6b_intrahousehold_resource_shares.csv").iloc[:3]
     dml_all = pd.read_csv(out_dir / "d6b_pwd_dml_dr_cate.csv").iloc[0]
     m26 = pd.read_csv(out_dir / "d7_2026_col_crisis_microsim.csv").iloc[0]
-    wd_top = pd.read_csv(out_dir / "d7_wdro_optimal_policy_frontier.csv")
+    wd_top = pd.read_csv(out_dir / "d7_wdro_optimal_policy_portfolio.csv")
     wd_150 = wd_top[(wd_top["budget_php_b"] == 150.0) & (wd_top["mode"] == "WDRO_Robust")].iloc[0]
 
     dlf4 = float(ns.loc[ns["pillar_key"] == "dlf_4_owner_mo", "national_4pax_mo"].iloc[0])
@@ -767,11 +767,11 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
         ("fig8_household_archetypes_and_pwd.png", "Figure 8. 7 Benchmark Household Archetypes &amp; Dual-Track Washington Group PWD Extra-Cost Estimates."),
         ("fig9_sae_112_provinces.png", "Figure 9. Spatial SAR Fay-Herriot Arcsin-REML Small-Area Estimation across 112 Atomic Provinces &amp; HUCs (2025)."),
         ("fig10_dls_inflation_2021_2026.png", "Figure 10. 71-Month Dignified-Basket CPI vs. Headline &amp; Bottom-30% CPI (2021-2026) and Real Minimum-Wage Coverage."),
-        ("fig11_policy_counterfactual_frontier.png", "Figure 11. Policy Counterfactual Frontier: Individual Levers, Wage Hikes &amp; Integrated Dignity Package."),
+        ("fig11_policy_counterfactuals.png", "Figure 11. Policy Counterfactuals: Individual Levers, Wage Hikes &amp; Integrated Dignity Package."),
         ("fig12_multiverse_sensitivity.png", "Figure 12. 128-Fork Methodological Sensitivity Specification Curve (2025 Dignified Living Cost)."),
         ("fig13_sae_choropleth_map.png", "Figure 13. Sub-Dignity Geography of the Philippines (2025): 112 Atomic Provinces &amp; HUCs with NCR Inset (Spatial SAR EBLUP)."),
-        ("fig14_fusion_synthetic_panel_intrahousehold.png", "Figure 14. Frontier Extensions: Brunckhorst (2026) HiGHS LP Fusion, Dang-Lanjouw Synthetic Panel Mobility &amp; LPW/Calvi Intrahousehold Shares."),
-        ("fig15_mvpf_wdro_policy_frontier.png", "Figure 15. Frontier Welfare Economics: Hendren-Sprung-Keyser MVPF Ranking &amp; Mohajerin Esfahani-Kuhn WDRO Optimal Policy Portfolio."),
+        ("fig14_fusion_synthetic_panel_intrahousehold.png", "Figure 14. Cross-Survey Fusion (Brunckhorst 2026 HiGHS LP), Synthetic Panel Mobility (Dang &amp; Lanjouw 2023) &amp; Intrahousehold Shares (LPW/Calvi)."),
+        ("fig15_mvpf_wdro_policy_portfolio.png", "Figure 15. Policy Welfare Analysis: Hendren-Sprung-Keyser MVPF Ranking &amp; Mohajerin Esfahani-Kuhn WDRO Budget Allocation."),
         ("fig16_spec_curve_128forks_and_pwd_cate.png", "Figure 16. Orthogonal ANOVA of 128-Fork Spec Curve &amp; Heterogeneous 5-Fold PSU-Grouped DML/DR-Learner PWD Extra Costs."),
     ]
     figs_html = "\n".join(
@@ -788,9 +788,9 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
 <style>{BASE_CSS}</style></head>
 <body>
 <header><div class="wrap">
-  <div class="kicker">v2.0 Classical-to-Frontier Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds</div>
+  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds</div>
   <h1>The Cost of a Dignified Life in the Philippines (2021-2026)</h1>
-  <p class="subtitle">A hybrid normative-empirical Decent Living Standards (Rao &amp; Min, 2018), Anker Living Income, and 2020-2026 frontier econometrics benchmark across 18 regions, 112 provinces/HUCs, 7 household archetypes, Dual-Track PWD + DML/DR-Learner, LPW intrahousehold equity, Spatial SAR SAE, MVPF, and WDRO optimal policy portfolios.</p>
+  <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces/HUCs, combining Rao &amp; Min (2018) Decent Living Standards, Anker living-income costing, spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <div class="meta">
     <span>Updated {html_mod.escape(date_str)}</span>
     <a href="calculator.html" class="btn-cta">Open Interactive Calculator</a>
@@ -813,16 +813,16 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </div>
 
   <div class="callout teal">
-    <div><strong>Try the Interactive Household Budget &amp; Living Wage Calculator:</strong> Customize region, urban/rural, household members, tenure, diet standard, PWD status, and policy subsidies to compute exact 2025/2026 budgets and RA 11199 / 11223 / HDMF / TRAIN take-home pay.</div>
+    <div><strong>Interactive Household Budget &amp; Living Wage Calculator:</strong> Adjust region, urban/rural setting, household members, tenure, diet standard, disability track, and policy options to calculate 2025/2026 budgets and RA 11199 / 11223 / HDMF / TRAIN take-home pay.</div>
     <a href="calculator.html" class="btn-cta">Launch Calculator &rarr;</a>
   </div>
 
   <h2>1. Executive Summary &amp; Headline Findings</h2>
-  <p>Official Philippine poverty statistics anchor on a minimum survival bundle: in 2025, exactly <strong>9.73%</strong> of the population falls below PSA <code>tab16</code> poverty thresholds (exact replication using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong>, 2021-2025). Yet a dignified life requires far more than bare calorie survival. Combining Rao &amp; Min (2018) Decent Living Standards, palatable PDRI-2018 diets fortified under RA 8976, live 2025 DOE regional LPG prices, FIES Vol. 1-2 housing/utility/commute data, APIS 2019-2022 material deprivation indicators, and 2025 statutory tax/contribution schedules reveals a stark <strong>sub-dignity majority</strong>:</p>
+  <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>9.73%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds (replicated exactly using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong>, 2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) with palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules puts nearly two in five Filipinos below a dignified living floor:</p>
   <ul>
     <li><strong>5-Rung Living Standards Ladder (2025, PCINC, theta = 0.73):</strong> {inc25['cum_p0_psa_pct']:.2f}% official poor, <strong>{inc25['p0_dlf_eoscale_pct'] - inc25['cum_p0_psa_pct']:.2f} pp</strong> above PSA PT yet below the Dignified Living Floor, and <strong>{100.0 - inc25['p0_srl_pct']:.2f}%</strong> achieving shock-resilient security (aggregate dignity deficit: <strong>PHP {inc25['national_dignity_deficit_php_b']:,.1f}B/yr</strong>).</li>
     <li><strong>Non-Monetary Material Deprivation (APIS 2022, N = 43,517):</strong> Only <strong>{core_ok:.2f}%</strong> meet all 4 core physical pillars (durable shelter, safe water, private sanitation, electricity) and just <strong>{all10:.2f}%</strong> achieve all 10 DLS indicators simultaneously.</li>
-    <li><strong>Omitted Vulnerability Gaps Closed:</strong> Excluding imputed rent raises official poverty by <strong>+{hph['imputed_rent_illusion_psa_pp']:.2f} pp</strong> and sub-dignity share by <strong>+{hph['imputed_rent_illusion_dlf_pp']:.2f} pp</strong>. Stone/Ballesteros Residual Income Shelter Poverty hits <strong>{hph['renter_rim_shelter_poor_pct']:.1f}%</strong> of renters (all HHs <strong>{hph['all_rim_shelter_poor_pct']:.1f}%</strong>). Out-of-pocket health shocks push <strong>{che25['dropped_below_dlf_pp']:.2f} pp</strong> below the Dignified Floor (revised 2025 SDG 3.8.2: <strong>{che25['sdg382_2025_pop_pct']:.2f}%</strong>; CHE &gt;10%: <strong>{che25['che10_pop_pct']:.2f}%</strong>).</li>
+    <li><strong>Housing and Health Pressures:</strong> Excluding imputed rent raises official poverty by <strong>+{hph['imputed_rent_illusion_psa_pp']:.2f} pp</strong> and sub-dignity share by <strong>+{hph['imputed_rent_illusion_dlf_pp']:.2f} pp</strong>. Stone/Ballesteros Residual Income Shelter Poverty hits <strong>{hph['renter_rim_shelter_poor_pct']:.1f}%</strong> of renters (all HHs <strong>{hph['all_rim_shelter_poor_pct']:.1f}%</strong>). Out-of-pocket health shocks push <strong>{che25['dropped_below_dlf_pp']:.2f} pp</strong> below the Dignified Floor (revised 2025 SDG 3.8.2: <strong>{che25['sdg382_2025_pop_pct']:.2f}%</strong>; CHE &gt;10%: <strong>{che25['che10_pop_pct']:.2f}%</strong>).</li>
     <li><strong>Spatial SAR Small-Area Estimation (112 Atomic Provinces/HUCs):</strong> Using zero-error external covariates (<code>PO_2024</code>, Meta RWI, BIR zonal values), Spatial SAR Fay-Herriot Arcsin-REML (<code>rho={sae_d['spatial_rho']:.3f}</code>, LRT <code>p={sae_d['spatial_lrt_p']:.5f}</code>, <code>LORO R2={sae_d['loro_r2_external']:.3f}</code>) shrinks SEs in <strong>{int(sae_s['n_se_reduced'])}/{int(sae_s['n_domains'])}</strong> domains (median CV {sae_s['median_cv_direct_pct']:.2f}% &rarr; {sae_s['median_cv_eblup_pct']:.2f}%).</li>
     <li><strong>128-Fork Specification Curve (Simonsohn 2020):</strong> Across all 2<sup>7</sup> = 128 combinations (incl. Mastrucci cooling), 2025 sub-dignity spans <strong>{mv['p0_pct'].min():.2f}% to {mv['p0_pct'].max():.2f}%</strong> (median <strong>{scj['obs_median_p0_pct']:.2f}%</strong>, <code>{int(scj['n_distinct'])}/128</code> distinct, joint <code>p={scj['joint_p_median']:.4f}</code>).</li>
     <li><strong>Cross-Survey Fusion, Dynamics &amp; Intrahousehold Equity:</strong> Brunckhorst (2026) HiGHS LP fusion bounds joint sub-DLF &amp; 2+ DLS deprivations at <strong>[{fus_nat['joint_lb_pct']:.1f}%, {fus_nat['joint_ub_pct']:.1f}%]</strong>. Dang-Lanjouw (2023) synthetic panels (<code>2023-&gt;2025</code>) find <strong>{syn_nat['chronic_sub_dlf_pct']:.1f}%</strong> chronic, <strong>{syn_nat['upward_escape_pct']:.1f}%</strong> escape, <strong>{syn_nat['downward_slippage_pct']:.1f}%</strong> slippage. LPW/Calvi assignable clothing (100% Vol. 2 join) estimates shares M <strong>{lpw_all.iloc[0]['lpw_resource_share']:.3f}</strong> / W <strong>{lpw_all.iloc[1]['lpw_resource_share']:.3f}</strong> / C <strong>{lpw_all.iloc[2]['lpw_resource_share']:.3f}</strong>.</li>
@@ -838,17 +838,17 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <tbody>{"".join(lw_rows)}</tbody>
   </table></div>
 
-  <h2>4. Policy Counterfactual Frontier &amp; MVPF Ranking (FIES-LFS 2025)</h2>
+  <h2>4. Policy Counterfactuals &amp; MVPF Ranking (FIES-LFS 2025)</h2>
   <div class="table-wrap"><table>
     <caption>Table 2. Simulated 2025 National Impact of Individual Policy Levers, Minimum Wage Hikes, Integrated Dignity Package, and Social-Welfare MVPF (gamma = 1, MEM_RFACT-weighted).</caption>
     <thead><tr><th>Policy Lever</th><th>Est. Fiscal Cost/yr</th><th>P0_DLF After</th><th>Change</th><th>Persons Lifted</th><th>Deficit Cut/yr</th><th>SW-MVPF (&gamma;=1)</th></tr></thead>
     <tbody>{"".join(pol_rows)}</tbody>
   </table></div>
 
-  <h2>5. v2.0 Frontier Econometrics Scorecard</h2>
+  <h2>5. Extended Econometric Diagnostics</h2>
   <div class="table-wrap"><table>
-    <caption>Table 3. Key diagnostics from v2.0 frontier modules (Stages 04b, 06b, 07).</caption>
-    <thead><tr><th>Frontier Module</th><th>Primary Metric</th><th>Key Diagnostic / Robustness</th></tr></thead>
+    <caption>Table 3. Key diagnostics from Stages 04b, 06b, and 07.</caption>
+    <thead><tr><th>Module</th><th>Primary Metric</th><th>Key Diagnostic / Robustness</th></tr></thead>
     <tbody>
       <tr><td>Spatial SAR Fay-Herriot SAE (112 dom.)</td><td>rho = {sae_d['spatial_rho']:.3f} (p = {sae_d['spatial_lrt_p']:.5f})</td><td>LORO R2 = {sae_d['loro_r2_external']:.3f}; cal. slope = {sae_d['calibration_slope_dir_on_eblup']:.3f}; {int(sae_s['n_se_reduced'])}/112 SEs cut</td></tr>
       <tr><td>Brunckhorst (2026) HiGHS LP Fusion</td><td>Joint [{fus_nat['joint_lb_pct']:.2f}%, {fus_nat['joint_ub_pct']:.2f}%]</td><td>CI point = {fus_nat['joint_ci_point_pct']:.2f}%; Union [{fus_nat['union_lb_pct']:.2f}%, {fus_nat['union_ub_pct']:.2f}%]</td></tr>
@@ -891,11 +891,11 @@ def main() -> None:
     atomic_write_text(_build_calculator_html(out_dir), docs_dir / "calculator.html", encoding="ascii")
 
     for md_name, html_name, title, subtitle, is_pre in [
-        ("LITERATURE_AND_DATA_ROADMAP.md", "roadmap.html", "Literature & Open Data Roadmap", "Classical to 2020-2026 frontier literature matrix (Crossref-verified DOIs) and 3-tier Philippine open data inventory.", False),
-        ("MANUAL_DATASETS_NEEDED.md", "manual-datasets.html", "Manual Datasets Needed", "Clickable links to HTTP 403 WAF Philippine portals and registration/PSADA-gated datasets that cannot be fetched automatically.", False),
-        ("METHODOLOGY.md", "methodology.html", "Methodology & Equations", "Hybrid normative-empirical DLS + Anker living income equations, v2.0 frontier econometrics, statutory tax inversion, PWD SoL equivalence, Spatial SAR SAE, MVPF, and WDRO.", False),
-        ("DATA_POLICY.md", "data-policy.html", "Data Provenance & Policy", "PSA PSADA compliance ledger, non-bypass policy, Tier-1 live feed provenance, and gitignored cache/manual folders.", False),
-        ("bugs.md", "bugs.html", "Verification & Audit Log", "Multi-pass v1.0 & v2.0 code, schema, statistical anchor, tax parity, and Crossref DOI audit log.", False),
+        ("LITERATURE_AND_DATA_ROADMAP.md", "roadmap.html", "Literature & Open Data Roadmap", "Literature matrix from early foundations to 2020-2026 methods (Crossref-verified DOIs) and Philippine open data inventory.", False),
+        ("MANUAL_DATASETS_NEEDED.md", "manual-datasets.html", "Manual Datasets Needed", "Links to HTTP 403 Philippine portals and registration- or PSADA-gated datasets that must be downloaded manually.", False),
+        ("METHODOLOGY.md", "methodology.html", "Methodology & Equations", "Equations for the DLS and Anker budgets, statutory tax inversion, disability extra-cost models, spatial small-area estimation, MVPF, and WDRO.", False),
+        ("DATA_POLICY.md", "data-policy.html", "Data Provenance & Policy", "PSA PSADA compliance rules, non-bypass policy, live external feed provenance, and gitignored cache/manual folders.", False),
+        ("bugs.md", "bugs.html", "Verification & Audit Log", "Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.", False),
         ("LICENSE", "license.html", "License", "MIT License for code and CC-BY-4.0 for report content and figures.", True),
     ]:
         mp = ROOT / md_name

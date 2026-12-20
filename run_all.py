@@ -56,7 +56,7 @@ def main() -> None:
     _run("02_apis_dls_deprivation.py", common)
     _run("03_bottom_up_dignified_basket.py", common)
     _run("04_living_standards_ladder.py", common)
-    _run("04b_frontier_spatial_fusion_and_dynamics.py", common)
+    _run("04b_spatial_fusion_and_dynamics.py", common)
     _run("05_housing_health_climate_shocks.py", common)
     _run("06_living_wage_and_archetypes.py", common)
     _run("06b_intrahousehold_dml_and_rif_wages.py", common)
@@ -146,7 +146,7 @@ def main() -> None:
         "d7_2026_col_crisis_microsim.csv",
         "d7_policy_counterfactuals.csv",
         "d7_policy_mvpf_ranking.csv",
-        "d7_wdro_optimal_policy_frontier.csv",
+        "d7_wdro_optimal_policy_portfolio.csv",
         "verified_dois.csv",
     ]:
         _preview(out / fname)

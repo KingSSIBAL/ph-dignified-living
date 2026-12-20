@@ -2,7 +2,7 @@
 
 ## 1. Conceptual Framework
 
-This project operationalizes a **Hybrid Normative-Empirical Decent Living Framework** combining three peer-reviewed pillars:
+This audit combines three frameworks:
 1. **Rao & Min (2018) Decent Living Standards (DLS):** Universal physical capabilities across nutrition, shelter, living space, safe water, sanitation, clean cooking energy, electricity/cold storage, mobility, digital connectivity, education, health care, and shock resilience.
 2. **Anker & Anker (2017) Living Wage / Living Income Methodology:** Bottom-up family budget costing anchored to a realistic reference family size, explicit non-food/non-housing (NFNH) verification, a 5% emergency/unforeseen margin, empirical regional FTE earners per family, and exact statutory tax/contribution gross-up.
 3. **Econometric Capability & Equity Extensions:** Monotone Pool Adjacent Violators Algorithm (PAVA) deprivation-free curves on APIS 2022, WHO/Wagstaff catastrophic health expenditure (CHE), Zaidi & Burchardt (2005) / Mitra et al. (2017) Standard-of-Living disability extra-cost equivalence, Fay & Herriot (1979) Arcsin-REML small-area estimation, and partial-equilibrium policy counterfactuals.
@@ -15,7 +15,7 @@ All survey waves (FIES 2021/2023/2025, FIES-LFS 2025, APIS 2019/2020/2022) are h
 - BARMM maps to **`regn_18=19`** (consolidating legacy code `15`).
 - In PSA OpenSTAT `cpi_all_income.csv`, NIR is constructed as the arithmetic mean of `Negros Occidental`, `Negros Oriental`, and `Siquijor`.
 
-Population statistics use PSA calibrated person weights (`MEM_RFACT`) and domain-level ultimate-cluster Taylor linearization SEs (`RPROV` x `RPSU`). Exact PSA `tab16` replication serves as a hard regression gate in Stage 04 (`17.88%` in 2021, `15.54%` in 2023, `9.73%` in 2025).
+Population statistics use PSA calibrated person weights (`MEM_RFACT`) and domain-level ultimate-cluster Taylor linearization SEs (`RPROV` x `RPSU`). Exact PSA `tab16` replication is a hard regression gate in Stage 04 (`17.88%` in 2021, `15.54%` in 2023, `9.73%` in 2025).
 
 ## 3. APIS 2022 Rao-Min 10-Indicator DLS & PAVA Capability Curves (Stage 02)
 
@@ -37,7 +37,7 @@ For each of the **35 real strata** (`18 regions x Urban/Rural`; NCR is 100% urba
 - **P9. Furnishings & Social Participation:** DLS-reference `FURNISHING` + modest `RECREATION` (excl. alcohol/tobacco).
 - **P10. Emergency & Resilience Buffer:** **Dignified Living Floor (DLF)** adds `5%` Anker margin. **Shock-Resilient Line (SRL)** adds `5% + regional_climate_surcharge + 4% health_tail_reserve + 6% asset/savings`.
 
-**Strict Anker Cross-Check:** Independently computes `Anker_DLF = (Food + Housing/Utilities + NFNH_ratio * Food) * 1.05` using 30th-50th percentile NFNH ratios. National divergence is `+6.49%` (`PHP 21,553` bottom-up vs. `PHP 20,240` Anker), confirming internal consistency well within `+/- 25%`.
+**Strict Anker Cross-Check:** Computes `Anker_DLF = (Food + Housing/Utilities + NFNH_ratio * Food) * 1.05` independently using 30th-50th percentile NFNH ratios. National divergence is `+6.54%` (`PHP 21,808` bottom-up vs. `PHP 20,469` Anker), within `+/- 25%`.
 
 ## 5. Living Standards Ladder, Shapley Decomposition & Multiverse (Stage 04)
 
@@ -65,31 +65,31 @@ Using FIES-LFS 2025 Washington Group Short Set items (`C47_SEEING`-`C52_UNDERSTA
 
 `SoL_i = alpha + beta_y * ln(PCINC_i) + beta_d * PWD_i + gamma' X_i + FE_region + eps_i`
 
-where `SoL_i` **strictly excludes `HEALTH` spending** (3 proxies: composite non-health index, inverse non-health food share, discretionary non-health share) and `X_i` controls for `ln(FSIZE)`, child shares (`<6`, `6-17`), **elderly 65+ share**, head age/sex/years of schooling, and urbanicity. Extra cost is `(exp(-beta_d / beta_y) - 1) * 100%` with delta-method SEs.
+where `SoL_i` excludes `HEALTH` spending (3 proxies: composite non-health index, inverse non-health food share, discretionary non-health share) and `X_i` controls for `ln(FSIZE)`, child shares (`<6`, `6-17`), elderly 65+ share, head age/sex/years of schooling, and urbanicity. Extra cost is `(exp(-beta_d / beta_y) - 1) * 100%` with delta-method SEs.
 
 ## 9. Fay-Herriot Arcsin-REML SAE, DLS-CPI & Policy Counterfactuals (Stage 07)
 
-- **SAE v2.0 (Spatial SAR + External Covariates + Bootstrap MSE):** Uses **zero-error external covariates** (`PO_2024` Census urbanization/density/HH-size, Meta `Relative Wealth Index` mean & SD, and log BIR residential zonal values across 116 atomic domains), Corral (2022) GVF variance smoothing, Pratesi & Salvati (2008) Spatial SAR Fay-Herriot REML (`kNN-4 W`, `rho = 0.449`, LRT `p = 0.00057`), Harmening et al. (2023) 25-node Gauss-Hermite exact arcsin back-transformation, Gonzalez-Manteiga et al. (2008) `B = 250` parametric bootstrap probability-scale MSE, and Yeh et al. (2020) leave-one-region-out (LORO) spatial CV (`LORO R2 = 0.372`, calibration slope `1.010`, `60/112` SEs reduced).
-- **DLS-CPI & Prais Democratic/Plutocratic Indices:** Fixed-weight Laspeyres index combining the 10-pillar dignified basket shares with monthly PSA OpenSTAT COICOP CPI (`Jan 2021 - Nov 2026`, `71` months), reporting regional-weighted `2025->2026` inflation (`+5.78%`), HH-specific CoL microsimulation (`+3.78 pp` `P0_DLF` vs. uniform `+4.16 pp`), and TRAIN `PHP 250,000` bracket-creep exposure (`3.46%` of HHs).
+- **SAE v2.0 (Spatial SAR + External Covariates + Bootstrap MSE):** Uses external covariates (`PO_2024` Census urbanization/density/HH-size, Meta `Relative Wealth Index` mean & SD, and log BIR residential zonal values across 116 atomic domains), Corral (2022) GVF variance smoothing, Pratesi & Salvati (2008) Spatial SAR Fay-Herriot REML (`kNN-4 W`, `rho = 0.450`, LRT `p = 0.00056`), Harmening et al. (2023) 25-node Gauss-Hermite exact arcsin back-transformation, Gonzalez-Manteiga et al. (2008) `B = 250` parametric bootstrap probability-scale MSE, and Yeh et al. (2020) leave-one-region-out (LORO) spatial CV (`LORO R2 = 0.370`, calibration slope `1.009`, `59/112` SEs reduced).
+- **DLS-CPI & Prais Democratic/Plutocratic Indices:** Fixed-weight Laspeyres index combining the 10-pillar dignified basket shares with monthly PSA OpenSTAT COICOP CPI (`Jan 2021 - Nov 2026`, `71` months), reporting regional-weighted `2025->2026` inflation (`+5.78%`), HH-specific CoL microsimulation (`+3.75 pp` `P0_DLF` vs. uniform `+4.15 pp`), post-Sept 28, 2026 statutory shock (`P0_DLF = 42.62%`, `+4.04 pp` vs. 2025), and TRAIN `PHP 250,000` bracket-creep exposure (`3.46%` of HHs).
 - **Unified MVPF & WDRO Optimal Policy Portfolio:** Microsimulated on FIES-LFS 2025 (`N = 170,916`), adding Hendren & Sprung-Keyser (2020) Marginal Value of Public Funds (CRRA insurance WTP + 12% VAT & payroll fiscal externalities, zero `NaN`s on minimum wage via private-incidence welfare ratio `0.872` unweighted / `1.341` SW `gamma=1`) and Mohajerin Esfahani & Kuhn (2018) Wasserstein Distributionally Robust Optimization (`eps = 0.05`) via HiGHS LP across `180` region x decile cells.
 
-## 10. v2.0 Frontier Econometric Extensions (Stages 02-06b)
+## 10. Extended Econometric Modules (Stages 02-06b)
 
 - **Alkire-Foster `M0` & 30-Year IBTrACS Climate Surcharge (Stage 02):** Supplements Rao-Min DLS with censored headcount/intensity `M0` (`k=2`: `20.17%`, `k=3`: `16.08%`) and blends 65% 30-year NOAA IBTrACS wind-energy exposure (`531` Western North Pacific storms, 1995-2025, 150 km buffer) with 35% APIS 2022 coping fragility (national mean surcharge `2.36%`).
 - **Diewert Superlative Indices, 128-Fork Spec Curve & RSD (Stage 04):** Computes chained Tornqvist/Fisher vs. Laspeyres across 35 strata (`+0.193 pp` 2021->2025 Laspeyres-Tornqvist bias), 2021-PPP `$3.00/$4.20/$8.30`, WB SPL (`PHP 41,407/pc/yr`), Prosperity Gap (`3.87`), full `2^7 = 128`-fork Simonsohn (2020) Spec Curve with PSU-cluster bootstrap (`B=200`, joint `p=0.0050`) and orthogonal ANOVA variance decomposition, and Davidson & Duclos (2013) Restricted Stochastic Dominance tests.
 - **Spatial PPPs, WARP, Engel Audit, Cross-Survey Fusion & Dynamics (Stage 04b):**
-  - *Spatial Parities:* Weighted CPD (`[0.873, 1.202]`), GEKS-Fisher, Deaton-Dupriez, and Amendola SPI (nominal Gini `0.4043` -> real `0.3900`).
-  - *Arndt & Simler (2010) WARP:* Checks all `1,190` ordered stratum pairs (`26` strict violations; rank stability `rho = 1.0000`).
+  - *Spatial Parities:* Weighted CPD (`[0.876, 1.189]`), GEKS-Fisher, Deaton-Dupriez, and Amendola SPI (nominal Gini `0.4043` -> real `0.3906`).
+  - *Arndt & Simler (2010) WARP:* Checks all `1,190` ordered stratum pairs (`24` strict violations; rank stability `rho = 1.0000`).
   - *Atkin et al. (2024 QJE) / Hamilton (2001) Pooled Quadratic Engel Audit:* Uses total food share (`w_food = FOOD/TOTEX`) with region FEs and quintile-by-year shifts (monotone slopes `-0.1243` Q1 to `-0.1468` Q5; implied unobserved CoL gap `2021->2025`: Q1 `+2.60%`, Q5 `+3.92%`).
-  - *Brunckhorst et al. (2026) HiGHS LP Fusion:* Exact Frechet-Hoeffding bounds fusing `APIS 2022` (`>=2` DLS dep) and `FIES-LFS 2025` (sub-DLF) over 36 covariate cells (Joint `[9.85%, 38.73%]`, Union `[59.39%, 88.26%]`).
-  - *Dang & Lanjouw (2023) Synthetic Panels (`2023->2025`, `rho=0.679`):* Chronic `32.98%`, upward escape `16.50%`, downward slippage `5.76%`, persistently dignified `44.76%`.
-  - *Firpo, Fortin & Lemieux (2018) RIF-OLS Decomposition (`2023->2025`):* `P0_DLF` `-10.17 pp` (`-0.26 pp` composition, `-9.91 pp` structure).
-- **Housing RIM, Revised 2025 SDG 3.8.2 & Vol. 2 Health OOP (Stage 05):** Adds Stone/Ballesteros Residual Income Shelter Poverty (`22.0%` renters / `29.0%` all HHs), Kutty housing-induced poverty (`0.04%`), Balcazar hedonic imputed-rent ratio (`2.316`), JMC 2025-001 4PH + `PHP 1,750/mo` HOA fees, Cylus normative CTP (`25.52%`), revised 2025 SDG 3.8.2 (`28.65%`), and FIES 2023 Vol. 2 OOP decomposition (`TOTAL_61*–64*`: CHE>10% `43.9%` medicines / `34.7%` inpatient).
+  - *Brunckhorst et al. (2026) HiGHS LP Fusion:* Frechet-Hoeffding bounds fusing `APIS 2022` (`>=2` DLS dep) and `FIES-LFS 2025` (sub-DLF) over 36 covariate cells (Joint `[9.77%, 38.58%]`, Union `[59.39%, 88.20%]`).
+  - *Dang & Lanjouw (2023) Synthetic Panels (`2023->2025`, `rho=0.680`):* Chronic `33.05%`, upward escape `16.55%`, downward slippage `5.76%`, persistently dignified `44.65%`.
+  - *Firpo, Fortin & Lemieux (2018) RIF-OLS Decomposition (`2023->2025`):* `P0_DLF` `-10.13 pp` (`-0.26 pp` composition, `-9.86 pp` structure).
+- **Housing RIM, Revised 2025 SDG 3.8.2 & Vol. 2 Health OOP (Stage 05):** Adds Stone/Ballesteros Residual Income Shelter Poverty (`22.01%` renters / `29.02%` all HHs), Kutty housing-induced poverty (`0.04%`), Balcazar hedonic imputed-rent ratio (`2.316`), JMC 2025-001 4PH + `PHP 1,750/mo` HOA fees, Cylus normative CTP (`25.36%`), revised 2025 SDG 3.8.2 (`28.65%`), and FIES 2023 Vol. 2 OOP decomposition (`TOTAL_61*-64*`: CHE>10% `43.9%` medicines / `34.7%` inpatient).
 - **Dual-Track PWD, LPW/Calvi Intrahousehold Shares & DML/DR-Learner (Stages 06 & 06b):**
   - *Dual-Track PWD:* Track 1 asset/housing SoL (`+8.13%`), moderate (`+8.51%`), severe (`+5.83%`), elderly (`+9.78%`), and Track 2 GSR adequacy (`+25%` mod, `+45%` sev, `+55%` child).
-  - *LPW (2022 JPE) / Calvi (2020) Intrahousehold Shares:* Exact `100.00%` Vol. 2 join (`163,268/163,268` HHs) using assignable clothing incl. `TOTAL_3124` (infants). SAT-normalized predicted shares: Men `0.447`, Women `0.357`, Children `0.196` (Calvi `50+` women HHs: `-2.80 pp` female gap). Raw 2SLS children's slope (`-0.000354`) is reported transparently.
-  - *Chernozhukov (2018) DML & Kennedy (2023) DR-Learner (5-fold PSU-grouped):* PWD Asset/Housing SoL `+7.76%` (`SE=1.78`, Q1 `+4.05%` to Q5 `+14.36%`); ECCD child `<6y` 2nd-earner effect `-1.29 pp` (`SE=0.24`).
-  - *FFL (2018) RIF-OLS Wage Gaps:* Informal vs. formal median pay `-0.249` log pts (`-1.7%` unexplained).
+  - *LPW (2022 JPE) / Calvi (2020) Intrahousehold Shares:* `100.00%` Vol. 2 join (`163,268/163,268` HHs) using assignable clothing incl. `TOTAL_3124` (infants). SAT-normalized predicted shares: Men `0.447`, Women `0.357`, Children `0.196` (Calvi `50+` women HHs: `-2.80 pp` female gap). Raw 2SLS children's slope (`-0.000354`) is reported as well.
+  - *Chernozhukov (2018) DML & Kennedy (2023) DR-Learner (5-fold PSU-grouped):* PWD Asset/Housing SoL `+7.82%` (`SE=1.80`, Q1 `+4.07%` to Q5 `+14.14%`); ECCD child `<6y` 2nd-earner effect `-1.19 pp` (`SE=0.24`).
+  - *FFL (2018) RIF-OLS Wage Gaps:* Informal vs. formal median pay `-0.249` log pts (`-2.1%` unexplained).
 
 ## References
 

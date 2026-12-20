@@ -78,11 +78,11 @@ def test_all_expected_csvs_nonempty() -> None:
         assert n >= 1, f"Empty expected CSV: {fn}"
 
 
-def test_zero_nans_in_frontier_tables() -> None:
+def test_zero_nans_in_model_tables() -> None:
     """Verify zero NaNs in MVPF, WDRO, Spatial SAR SAE diagnostics, and 2026 statutory-shock microsim."""
     for fn in [
         "d7_policy_mvpf_ranking.csv",
-        "d7_wdro_optimal_policy_frontier.csv",
+        "d7_wdro_optimal_policy_portfolio.csv",
         "d7_sae_diagnostics.csv",
         "d7_2026_col_crisis_microsim.csv",
     ]:

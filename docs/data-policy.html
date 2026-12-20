@@ -46,18 +46,18 @@
 <header><div class="wrap">
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>Data Provenance &amp; Policy</h1>
-  <p class="subtitle">PSA PSADA compliance ledger, non-bypass policy, Tier-1 live feed provenance, and gitignored cache/manual folders.</p>
+  <p class="subtitle">PSA PSADA compliance rules, non-bypass policy, live external feed provenance, and gitignored cache/manual folders.</p>
   <div class="meta"><a href="index.html">&larr; Main Report</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
 </div></header>
 <main><div class="wrap"><h2>Excluded Microdata (PSA PSADA Compliance)</h2>
-<p>Raw household and individual microdata from the <strong>2021, 2023, and 2025 Family Income and Expenditure Survey (FIES Vol. 1 &amp; Vol. 2)</strong>, <strong>2023 and 2025 Merged FIES-Labor Force Survey (FIES-LFS)</strong>, and <strong>2019, 2020, and 2022 Annual Poverty Indicators Survey (APIS)</strong> are <strong>strictly excluded</strong> from version control in compliance with the Philippine Statistics Authority (PSA) PSADA Public Use File Terms of Use.</p>
+<p>Raw household and individual microdata from the 2021, 2023, and 2025 Family Income and Expenditure Survey (FIES Vol. 1 &amp; Vol. 2), 2023 and 2025 Merged FIES-Labor Force Survey (FIES-LFS), and 2019, 2020, and 2022 Annual Poverty Indicators Survey (APIS) are excluded from version control under the Philippine Statistics Authority (PSA) PSADA Public Use File Terms of Use.</p>
 <p>To replicate microdata stages (<code>02</code> through <code>07</code>) locally, request PUFs from:</p>
 <ul>
 <li>PSA PSADA Portal: <a href="https://psada.psa.gov.ph/" target="_blank" rel="noopener">https://psada.psa.gov.ph/</a></li>
 </ul>
 <p>Only non-identifying, aggregated summary CSVs (<code>data/fetched/d1_*.csv</code> through <code>data/fetched/d7_*.csv</code>, <code>data/fetched/d4b_*.csv</code>, <code>data/fetched/d6b_*.csv</code>, <code>data/fetched/e1_*.csv</code>, <code>data/fetched/verified_dois.csv</code>, and small public benchmark tables) are committed. Large raw caches (<code>cpi_all_income.csv</code>, <code>cpi_bottom30.csv</code>, <code>retail_prices_agri.parquet</code>, <code>psa_2025_poverty.xlsx</code>), downloaded external raw files (<code>data/external_cache/</code>), and manually placed downloads (<code>data/manual/</code>) are ignored via <code>.gitignore</code>.</p>
 <h2>Non-Bypass Compliance (WAF / Login / PSADA Portals)</h2>
-<p>No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized credential access is used on any portal (<code>ro.mwss.gov.ph</code>, <code>www.erc.gov.ph</code>, <code>ltfrb.gov.ph</code>, <code>www.bsp.gov.ph</code>, DHS Program, PSA PSADA, CBMS, or DOST-FNRI). Blocked or registration-gated datasets are documented explicitly in [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) and logged with <code>status=MANUAL</code> in <code>data/fetched/e1_external_fetch_status.csv</code>.</p>
+<p>No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized credential access is used on any portal (<code>ro.mwss.gov.ph</code>, <code>www.erc.gov.ph</code>, <code>ltfrb.gov.ph</code>, <code>www.bsp.gov.ph</code>, DHS Program, PSA PSADA, CBMS, or DOST-FNRI). Blocked or registration-gated datasets are listed in [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) and logged with <code>status=MANUAL</code> in <code>data/fetched/e1_external_fetch_status.csv</code>.</p>
 <h2>Live Automated Tier-1 External Feeds (Stage 01, v2.0)</h2>
 <ul>
 <li><strong>PSA OpenSTAT PXWeb API:</strong> <code>PO_2024</code> Census (1,531 rows, 116 atomic domain matches across Tables 019/020/022/024), <code>OWS 2024</code> regional &amp; industry wage rates (37 rows), <code>PNHA</code> 2014-2024 health financing schemes (8 rows), <code>CMRPI</code> NCR construction materials (8 rows).</li>

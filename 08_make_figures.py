@@ -6,7 +6,7 @@
 #   "matplotlib>=3.8",
 # ]
 # ///
-"""Stage 8 (v2.0): Render all 16 publication-grade 300-DPI figures directly from data/fetched/*.csv & simplified GeoJSON."""
+"""Stage 8 (v2.0): Render all 16 300-DPI figures directly from data/fetched/*.csv & simplified GeoJSON."""
 from __future__ import annotations
 
 import json
@@ -85,8 +85,8 @@ def fig1_ladder(d: Path, fd: Path) -> None:
     ax2.set_title("B. 2025 Regional Dignity Shortfall vs Official Poverty", loc="left", fontsize=10.8, fontweight="bold", pad=10)
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, frameon=False, fontsize=7.6)
 
-    fig.suptitle("Philippine Living Standards Ladder (v2.0): Official Poverty Hides the Sub-Dignity Majority", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.965, "FIES 2021-2025 (N = 499,213 HHs, MEM_RFACT-weighted, theta = 0.73). Exact PSA tab16 anchor: 9.73% (2025). MWSS/ERC tariffs updated.", fontsize=8.4, color=SLATE)
+    fig.suptitle("Philippine Living Standards Ladder (v2.0): Official Poverty vs. Dignified Living Shortfalls", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.text(0.02, 0.965, "FIES 2021-2025 (N = 499,213 HHs, MEM_RFACT-weighted, theta = 0.73). Exact PSA tab16 anchor: 9.73% (2025). Includes MWSS-RO 2025 tariffs.", fontsize=8.4, color=SLATE)
     fig.tight_layout(rect=[0, 0.04, 1, 0.95])
     _save(fig, fd, "fig1_living_standards_ladder.png")
 
@@ -122,8 +122,8 @@ def fig2_pillars(d: Path, fd: Path) -> None:
     ax2.legend(loc="lower right", frameon=False, fontsize=8.0)
 
     nat_tot = float(ns.loc[ns["pillar_key"] == "dlf_4_owner_mo", "national_4pax_mo"].iloc[0])
-    fig.suptitle(f"Anatomy of a Dignified Monthly Budget: PHP {nat_tot:,.0f}/mo Nationally (4-Person Family, 2025)", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.965, "True 2025 ERC/Meralco/EC kWh & MWSS-RO/LWUA water tariffs + LTFRB multimodal/RA 11314 discount + RA 8976 PDRI-2018.", fontsize=8.4, color=SLATE)
+    fig.suptitle(f"Monthly Dignified Budget Breakdown: PHP {nat_tot:,.0f}/mo Nationally (4-Person Family, 2025)", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.text(0.02, 0.965, "2025 regional utility & signed MWSS-RO water tariffs, LTFRB multimodal/RA 11314 fares, and RA 8976 PDRI-2018 food costs.", fontsize=8.4, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
     _save(fig, fd, "fig2_dignified_basket_10pillars.png")
 
@@ -153,8 +153,8 @@ def fig3_apis_dls(d: Path, fd: Path) -> None:
     ax2.set_title("B. Monotone PAVA Deprivation-Free Capability Curve", loc="left", fontsize=10.8, fontweight="bold", pad=10)
     ax2.legend(loc="lower right", frameon=False, fontsize=8.0)
 
-    fig.suptitle("Non-Monetary Material Dignity: Only 16.7% Achieve Zero DLS Deprivations in APIS 2022", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.965, "APIS 2022 (N = 43,517 HHs). Now accompanied by Alkire-Foster (2011) multidimensional M0 headcount-intensity indices.", fontsize=8.4, color=SLATE)
+    fig.suptitle("Material Deprivation in APIS 2022: Only 16.7% Meet All 10 DLS Indicators", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.text(0.02, 0.965, "APIS 2022 (N = 43,517 HHs). Companion outputs include Alkire-Foster (2011) multidimensional M0 headcount-intensity indices.", fontsize=8.4, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
     _save(fig, fd, "fig3_apis_dls_capability_curves.png")
 
@@ -284,7 +284,7 @@ def fig7_health_climate(d: Path, fd: Path) -> None:
     ax2.legend(loc="lower right", frameon=False, fontsize=7.5)
 
     fig.suptitle("Health Financial Hardship (2025 SDG 3.8.2) & 30-Year Typhoon Corridor Surcharges", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.965, "WHO/World Bank (2025) SDG 3.8.2 + NOAA IBTrACS v04r01 (1995-2025 WP tracks, 150km buffer) eliminating single-year Odette bias.", fontsize=8.4, color=SLATE)
+    fig.text(0.02, 0.965, "WHO/World Bank (2025) SDG 3.8.2 + NOAA IBTrACS v04r01 (1995-2025 WP tracks, 150km buffer) smoothing single-year Typhoon Odette spikes.", fontsize=8.4, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
     _save(fig, fd, "fig7_catastrophic_health_and_climate.png")
 
@@ -317,7 +317,7 @@ def fig8_archetypes_pwd(d: Path, fd: Path) -> None:
     ax2.set_xlabel("Disability Extra Cost (% of Income)", fontweight="bold")
     ax2.set_title("B. Dual-Track PWD: Observed SoL vs GSR Adequacy", loc="left", fontsize=10.6, fontweight="bold", pad=10)
 
-    fig.suptitle("Who Needs More to Live with Dignity? Archetypes, Childcare & Dual-Track PWD Costs", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.suptitle("Household Archetypes, Childcare Costs & Dual-Track PWD Extra Costs (2025)", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
     fig.text(0.02, 0.965, "Purple = Track 1 empirical SoL lower bounds (FIES-LFS 2025); Amber = Track 2 normative GSR adequacy (UNICEF/DSWD 2022; Carraro 2023).", fontsize=8.3, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
     _save(fig, fd, "fig8_household_archetypes_and_pwd.png")
@@ -346,7 +346,7 @@ def fig9_sae(d: Path, fd: Path) -> None:
     ax2.set_title("B. Top 20 Highest-Shortfall Provinces / HUCs", loc="left", fontsize=10.6, fontweight="bold", pad=10)
     ax2.legend(loc="lower right", frameon=False, fontsize=7.8)
 
-    fig.suptitle("Frontier Small-Area Estimation (112 Atomic Provinces & HUCs, 2025)", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.suptitle("Small-Area Estimation Across 112 Atomic Provinces & HUCs (2025)", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
     fig.text(0.02, 0.965, f"{ssum['model_selected']}: external Census 2024 + Meta RWI + BIR Zonal covariates, GVF smoothing, Gauss-Hermite + Bootstrap MSE. Med CV {ssum['median_cv_direct_pct']:.2f}% -> {ssum['median_cv_eblup_pct']:.2f}%.", fontsize=8.2, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
     _save(fig, fd, "fig9_sae_112_provinces.png")
@@ -409,10 +409,10 @@ def fig11_policy(d: Path, fd: Path) -> None:
     ax2.set_xlabel("Persons Lifted Above DLF per PHP 1B (Thousands)", fontweight="bold")
     ax2.set_title("B. Fiscal Headcount Efficiency (see Fig 15 for MVPF)", loc="left", fontsize=10.6, fontweight="bold", pad=10)
 
-    fig.suptitle("Policy Counterfactual Frontier (v2.0): Fixed ECCD Rule & Kaitz-Indexed Minimum Wages", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
-    fig.text(0.02, 0.965, "FIES-LFS 2025 microsimulation (N = 170,916 HHs). Lever 3 solo-parent bug fixed; DR-Learner ECCD elasticity applied.", fontsize=8.4, color=SLATE)
+    fig.suptitle("Simulated Policy Counterfactuals (v2.0): Subsidies, ECCD Relief & Minimum Wages", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.text(0.02, 0.965, "FIES-LFS 2025 microsimulation (N = 170,916 HHs), using DR-Learner ECCD care elasticity and Kaitz-indexed minimum-wage rules.", fontsize=8.4, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
-    _save(fig, fd, "fig11_policy_counterfactual_frontier.png")
+    _save(fig, fd, "fig11_policy_counterfactuals.png")
 
 
 def fig12_multiverse(d: Path, fd: Path) -> None:
@@ -445,7 +445,7 @@ def fig12_multiverse(d: Path, fd: Path) -> None:
 
 
 # =============================================================================
-# 4 NEW v2.0 FRONTIER FIGURES (fig13 - fig16)
+# 4 ADDITIONAL v2.0 FIGURES (fig13 - fig16)
 # =============================================================================
 def fig13_sae_choropleth(d: Path, fd: Path) -> None:
     gj_path = external_cache_dir() / "phl_adm2_simplified.geojson"
@@ -567,7 +567,7 @@ def fig14_fusion_panel_intrahh(d: Path, fd: Path) -> None:
     ax3.set_title("C. LPW (2022 JPE) Intrahousehold Shares", loc="left", fontsize=9.8, fontweight="bold", pad=8)
     ax3.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, frameon=False, fontsize=7.1)
 
-    fig.suptitle("Frontier Extensions: Cross-Survey Fusion, Mobility Dynamics & Intrahousehold Equity", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.suptitle("Cross-Survey Fusion, Synthetic Panel Mobility & Intrahousehold Resource Shares", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
     fig.text(0.02, 0.965, "HiGHS LP partial identification (Brunckhorst 2026), synthetic panels (Dang & Lanjouw 2023), and FIES 2023 Vol. 2 assignable clothing (LPW 2022 JPE).", fontsize=8.3, color=SLATE)
     fig.tight_layout(rect=[0, 0.05, 1, 0.94])
     _save(fig, fd, "fig14_fusion_synthetic_panel_intrahousehold.png")
@@ -575,7 +575,7 @@ def fig14_fusion_panel_intrahh(d: Path, fd: Path) -> None:
 
 def fig15_mvpf_wdro(d: Path, fd: Path) -> None:
     mv_p = d / "d7_policy_mvpf_ranking.csv"
-    wd_p = d / "d7_wdro_optimal_policy_frontier.csv"
+    wd_p = d / "d7_wdro_optimal_policy_portfolio.csv"
     if not (mv_p.exists() and wd_p.exists()):
         print("  [08] SKIP fig15: missing MVPF/WDRO CSVs")
         return
@@ -608,13 +608,13 @@ def fig15_mvpf_wdro(d: Path, fd: Path) -> None:
     ax2.plot(rob["budget_php_b"], rob["deficit_2026_oos_php_b"], marker="^", color=TEAL, linewidth=2.1, label="2026 OOS Shock (WDRO, eps=0.05)")
     ax2.set_xlabel("Annual Treasury Budget Envelope (PHP Billions)", fontweight="bold")
     ax2.set_ylabel("Remaining Aggregate Dignity Deficit (PHP B/yr)", fontweight="bold")
-    ax2.set_title("B. WDRO Optimal Policy Portfolio Frontier (HiGHS LP)", loc="left", fontsize=10.4, fontweight="bold", pad=10)
+    ax2.set_title("B. WDRO Optimal Policy Allocation by Budget (HiGHS LP)", loc="left", fontsize=10.4, fontweight="bold", pad=10)
     ax2.legend(loc="upper right", frameon=False, fontsize=7.6)
 
-    fig.suptitle("Frontier Welfare Economics: MVPF Policy Ranking & Distributionally Robust Allocation", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
+    fig.suptitle("Policy Welfare Ranking (MVPF) & Distributionally Robust Budget Allocation", x=0.02, y=1.02, ha="left", fontsize=12.4, fontweight="bold", color=NAVY)
     fig.text(0.02, 0.965, "Incorporates CRRA insurance WTP (PhilHealth/Rent Cap), 12% VAT & payroll fiscal externalities, and Mohajerin Esfahani & Kuhn (2018) WDRO.", fontsize=8.2, color=SLATE)
     fig.tight_layout(rect=[0, 0.02, 1, 0.95])
-    _save(fig, fd, "fig15_mvpf_wdro_policy_frontier.png")
+    _save(fig, fd, "fig15_mvpf_wdro_policy_portfolio.png")
 
 
 def fig16_spec_var_and_pwd_cate(d: Path, fd: Path) -> None:
@@ -654,7 +654,7 @@ def fig16_spec_var_and_pwd_cate(d: Path, fd: Path) -> None:
 
 def main() -> None:
     args = parse_cli(
-        "Stage 8 (v2.0): Render 16 publication-grade 300-DPI figures from frozen CSVs.",
+        "Stage 8 (v2.0): Render 16 300-DPI figures from frozen CSVs.",
         extra_flags=[(["--fig-dir"], {"default": None, "help": "Output directory for PNGs (default: docs/figures)"})],
     )
     _, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)

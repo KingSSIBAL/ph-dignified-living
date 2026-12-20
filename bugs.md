@@ -56,7 +56,7 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
 13. **Crossref DOI Verification (`10/10` HTTP 200):**
     - Fixed regex truncation of parenthesized Elsevier DOI `10.1016/0304-3878(92)90001-P` and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). All 10 DOIs verified HTTP 200 in `data/fetched/verified_dois.csv`.
 
-## v2.0 Classical-to-Frontier Audit & Fixes
+## v2.0 Audit and Fixes
 
 14. **Stage 01 NOAA IBTrACS Basin Filter (`0 storms` -> `531 storms`):**
     - *Issue:* HDX's `ibtracs_all_list_v04r01.csv` encodes `BASIN` as `'Western North Pacific'` (not `'WP'`) and contains a units header row (`degrees_north`, `kts`).
@@ -79,7 +79,7 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
     - *Fix:* Added `TOTAL_3124` (`69.1%` non-zero coverage), switched to SAT-normalized predicted household shares at the weighted mean, and exported `lpw_2sls_slope_lnx` transparently. Verified `100.00%` Vol. 2 join (`163,268/163,268`), Men `0.447`, Women `0.357`, Children `0.196` (sum `1.000`, bootstrap SE `0.0012-0.0013`).
 
 19. **Stage 07 Regional 2025->2026 Weights, Solo-Parent Lever 3 & Lever 8 MVPF Zero-NaN:**
-    - Verified regional-weighted `2025->2026` DLS-CPI `+5.78%`, HH-specific microsimulation `+3.78 pp`, Spatial SAR FH SAE (`60/112` SEs cut, `rho=0.449`, `LORO R2=0.372`, `cal_slope=1.010`), and **0 NaNs** in `d7_policy_mvpf_ranking.csv` and `d7_wdro_optimal_policy_frontier.csv`.
+    - Verified regional-weighted `2025->2026` DLS-CPI `+5.78%`, HH-specific microsimulation `+3.75 pp`, Spatial SAR FH SAE (`59/112` SEs cut, `rho=0.450`, `LORO R2=0.370`, `cal_slope=1.009`), and 0 NaNs in `d7_policy_mvpf_ranking.csv` and `d7_wdro_optimal_policy_portfolio.csv`.
 
 20. **Stage 08 Figure 15 Label Truncation:**
     - *Issue:* `"9. Integrated Package (Levers 2-7)"` clipped to `"Levers 2-"` at `n[:32]`.

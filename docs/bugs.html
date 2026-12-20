@@ -46,7 +46,7 @@
 <header><div class="wrap">
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>Verification &amp; Audit Log</h1>
-  <p class="subtitle">Multi-pass v1.0 &amp; v2.0 code, schema, statistical anchor, tax parity, and Crossref DOI audit log.</p>
+  <p class="subtitle">Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.</p>
   <div class="meta"><a href="index.html">&larr; Main Report</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
 </div></header>
 <main><div class="wrap"><p>All pipeline, schema, statistical, numerical, and documentation issues detected and resolved during build:</p>
@@ -117,7 +117,7 @@
 <ul>
 <li>Fixed regex truncation of parenthesized Elsevier DOI <code>10.1016/0304-3878(92)90001-P</code> and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). All 10 DOIs verified HTTP 200 in <code>data/fetched/verified_dois.csv</code>.</li>
 </ul>
-<h2>v2.0 Classical-to-Frontier Audit &amp; Fixes</h2>
+<h2>v2.0 Audit and Fixes</h2>
 <p>14. <strong>Stage 01 NOAA IBTrACS Basin Filter (<code>0 storms</code> -&gt; <code>531 storms</code>):</strong></p>
 <ul>
 <li><em>Issue:</em> HDX's <code>ibtracs_all_list_v04r01.csv</code> encodes <code>BASIN</code> as <code>'Western North Pacific'</code> (not <code>'WP'</code>) and contains a units header row (<code>degrees_north</code>, <code>kts</code>).</li>
@@ -145,7 +145,7 @@
 </ul>
 <p>19. <strong>Stage 07 Regional 2025-&gt;2026 Weights, Solo-Parent Lever 3 &amp; Lever 8 MVPF Zero-NaN:</strong></p>
 <ul>
-<li>Verified regional-weighted <code>2025-&gt;2026</code> DLS-CPI <code>+5.78%</code>, HH-specific microsimulation <code>+3.78 pp</code>, Spatial SAR FH SAE (<code>60/112</code> SEs cut, <code>rho=0.449</code>, <code>LORO R2=0.372</code>, <code>cal_slope=1.010</code>), and <strong>0 NaNs</strong> in <code>d7_policy_mvpf_ranking.csv</code> and <code>d7_wdro_optimal_policy_frontier.csv</code>.</li>
+<li>Verified regional-weighted <code>2025-&gt;2026</code> DLS-CPI <code>+5.78%</code>, HH-specific microsimulation <code>+3.75 pp</code>, Spatial SAR FH SAE (<code>59/112</code> SEs cut, <code>rho=0.450</code>, <code>LORO R2=0.370</code>, <code>cal_slope=1.009</code>), and 0 NaNs in <code>d7_policy_mvpf_ranking.csv</code> and <code>d7_wdro_optimal_policy_portfolio.csv</code>.</li>
 </ul>
 <p>20. <strong>Stage 08 Figure 15 Label Truncation:</strong></p>
 <ul>

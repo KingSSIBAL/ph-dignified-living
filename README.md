@@ -1,15 +1,15 @@
 # Philippine Dignified Living Cost & Living Wage Audit (2021-2026, v2.0)
 
-A standalone, reproducible econometric, mathematical costing, causal ML, small-area estimation, and welfare-policy microsimulation project estimating the **Cost of a Dignified Life in the Philippines (2021-2026)**, built on top of the data and replication standards of [KingSSIBAL/ph-poverty-audit](https://github.com/KingSSIBAL/ph-poverty-audit).
+A reproducible analysis estimating the cost of a dignified life in the Philippines (2021-2026), built on the data and replication structure of [KingSSIBAL/ph-poverty-audit](https://github.com/KingSSIBAL/ph-poverty-audit).
 
-Uses **499,213 FIES households** (2021, 2023, 2025), **163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households** (100.00% join), **170,916 merged FIES-LFS 2025 households / 685,830 individuals**, **124,671 APIS households** (2019, 2020, 2022), **13 live Tier-1 open data feeds** (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, **WB/JMP WASH & Nutrition**, Sakay `GTFS`), live 2025 DOE regional LPG prices, official DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs are verified HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
+The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 3 local official agency datasets (MWSS-RO CY 2023-2026 tariffs, 18 LTFRB fare guides, BSP RREPI), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
 
 **Published Report & Interactive Calculator:**
 - **Main Report (16 figures):** [https://kingssibal.github.io/ph-dignified-living/](https://kingssibal.github.io/ph-dignified-living/)
 - **Interactive Calculator:** [https://kingssibal.github.io/ph-dignified-living/calculator.html](https://kingssibal.github.io/ph-dignified-living/calculator.html) (Dual-Track PWD, cooling, childcare, and Sept 2026 statutory hike toggles; zero server calls)
 - Served from `docs/` via GitHub Pages alongside `roadmap.html`, `manual-datasets.html`, `methodology.html`, `data-policy.html`, `bugs.html`, and `license.html`.
 
-- **Literature & Open Data Roadmap:** [LITERATURE_AND_DATA_ROADMAP.md](LITERATURE_AND_DATA_ROADMAP.md) (Classical -> Modern -> 2020-2026 Frontier)
+- **Literature & Open Data Roadmap:** [LITERATURE_AND_DATA_ROADMAP.md](LITERATURE_AND_DATA_ROADMAP.md) (1959-2026 literature matrix & open data inventory)
 - **Manual Datasets Needed (Blocked/Restricted Portals):** [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) (clickable links for all WAF/403 & PSADA/registration datasets)
 
 ## Headline Results (v2.0 Build, 2025-2026)
@@ -43,19 +43,19 @@ Uses **499,213 FIES households** (2021, 2023, 2025), **163,268 FIES 2023 Vol. 2 
 |-- 02_apis_dls_deprivation.py               # APIS 2019-2022 DLS, Alkire-Foster M0, PAVA curves & 30-yr IBTrACS climate
 |-- 03_bottom_up_dignified_basket.py         # 10-pillar basket (35 strata), Vol. 2 items, cooling add-on, Anker/GLWC check
 |-- 04_living_standards_ladder.py            # 5-rung ladder, Diewert superlative indices, 128-fork Spec Curve, RSD
-|-- 04b_frontier_spatial_fusion_and_dynamics.py # CPD/GEKS/Amendola PPPs, WARP, Atkin Engel, LP fusion, synth panel, RIF
+|-- 04b_spatial_fusion_and_dynamics.py       # CPD/GEKS/Amendola PPPs, WARP, Atkin Engel, LP fusion, synth panel, RIF
 |-- 05_housing_health_climate_shocks.py      # Stone/Ballesteros RIM, Kutty, 4PH+HOA, SDG 3.8.2 CHE, Vol. 2 OOP, resilience
 |-- 06_living_wage_and_archetypes.py         # 18-reg LW & tax wedge, OWS check, indiv LIMTIP, 7 archetypes, Dual-Track PWD
 |-- 06b_intrahousehold_dml_and_rif_wages.py  # LPW/Calvi resource shares, DML/DR-Learner PWD & ECCD, RIF-OLS wage gaps
 |-- 07_sae_inflation_and_policy.py           # Spatial SAR FH SAE (GH-25, boot MSE), Prais CPI, MVPF & WDRO HiGHS LP
-|-- 08_make_figures.py                       # Renders 16 publication-grade 300-DPI PNGs (incl. PH 112-domain choropleth)
+|-- 08_make_figures.py                       # Renders 16 300-DPI PNGs (incl. PH 112-domain choropleth)
 |-- 09_sync_report.py                        # Verifies Crossref DOIs & builds pure-ASCII docs/*.html + calculator.html
 |-- run_all.py                               # End-to-end orchestrator (Stages 01-09 incl. 04b & 06b)
 |-- data/fetched/                            # Frozen summary CSVs (d1..d7_*, d4b_*, d6b_*, e1_*, verified_dois.csv)
 |-- data/external_cache/                     # Gitignored raw external downloads (>1 MB)
 |-- data/manual/                             # Gitignored drop-in folder for WAF/403 & PSADA manual downloads
 |-- docs/                                    # GitHub Pages report, calculator.html, roadmap/manual pages, 16 figures
-|-- LITERATURE_AND_DATA_ROADMAP.md           # Classical -> Modern -> Frontier literature & 3-tier open data matrix
+|-- LITERATURE_AND_DATA_ROADMAP.md           # Literature & 3-tier open data matrix
 |-- MANUAL_DATASETS_NEEDED.md                # Clickable links for every blocked/restricted dataset
 |-- METHODOLOGY.md                           # Full v2.0 equations, statutory schedules & references
 |-- DATA_POLICY.md                           # PSA PSADA compliance, non-bypass policy & Tier-1 provenance

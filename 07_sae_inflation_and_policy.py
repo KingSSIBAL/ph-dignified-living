@@ -170,7 +170,7 @@ def _load_fies_lfs_2025_policy(con: duckdb.DuckDBPyConnection, depdev_dir: Path,
 
 
 # =============================================================================
-# 1. Frontier Spatial GVF + External-Covariate Arcsin-REML SAE (Corral 2022, Pratesi-Salvati 2008, Harmening 2023)
+# 1. Spatial GVF + External-Covariate Arcsin-REML SAE (Corral 2022, Pratesi-Salvati 2008, Harmening 2023)
 # =============================================================================
 def _fit_fh_core(y: np.ndarray, X: np.ndarray, D: np.ndarray, W: np.ndarray | None = None, rho_fixed: float | None = 0.0) -> dict:
     m = len(y)
@@ -1076,7 +1076,7 @@ def _run_policy_counterfactuals(hdf: pd.DataFrame, wdf: pd.DataFrame, out_dir: P
             for j, lnm in enumerate(lever_names):
                 row[f"share_{lnm}"] = round(float(x_opt[j]), 3)
             wdro_rows.append(row)
-    atomic_to_csv(pd.DataFrame(wdro_rows), out_dir / "d7_wdro_optimal_policy_frontier.csv", index=False)
+    atomic_to_csv(pd.DataFrame(wdro_rows), out_dir / "d7_wdro_optimal_policy_portfolio.csv", index=False)
 
     print(f"[07] Policy v2.0 (base P0={base_p0:.2f}%, def=PHP {base_def_b:,.1f}B) | MVPF ranking & WDRO ({len(wdro_rows)} pts) written")
     for r in rows[1:]:

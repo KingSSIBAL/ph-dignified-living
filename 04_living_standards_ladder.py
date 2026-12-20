@@ -228,7 +228,7 @@ def _run_ladder(dfs: dict[int, pd.DataFrame], basket: pd.DataFrame, ratios: dict
         print(f"  [04] PSA tab16 anchor check {yr}: {psa_p0:.2f}% (expected {expected_psa[yr]:.2f}%, diff={psa_p0 - expected_psa[yr]:+.2f} pp) | Subs={psa_subs:.2f}%")
         assert err_psa <= 0.05, f"PSA tab16 anchor failed for {yr}: got {psa_p0:.2f}%, expected {expected_psa[yr]:.2f}%"
 
-        # Frontier 2021-PPP lines (Foster et al. 2025 WB PRWP 11137), SPL (Jolliffe & Prydz 2021), Prosperity Gap (Kraay et al. 2023)
+        # 2021-PPP lines (Foster et al. 2025 WB PRWP 11137), SPL (Jolliffe & Prydz 2021), Prosperity Gap (Kraay et al. 2023)
         cpi_ratio_yr = float(all_ph[f"cpi_{yr}"]) / float(all_ph["cpi_2021"])
         ppp_day_yr = ppp_2021 * cpi_ratio_yr
         wb_ext_300 = 3.00 * 365.0 * ppp_day_yr

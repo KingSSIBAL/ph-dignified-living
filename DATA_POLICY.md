@@ -2,7 +2,7 @@
 
 ## Excluded Microdata (PSA PSADA Compliance)
 
-Raw household and individual microdata from the **2021, 2023, and 2025 Family Income and Expenditure Survey (FIES Vol. 1 & Vol. 2)**, **2023 and 2025 Merged FIES-Labor Force Survey (FIES-LFS)**, and **2019, 2020, and 2022 Annual Poverty Indicators Survey (APIS)** are **strictly excluded** from version control in compliance with the Philippine Statistics Authority (PSA) PSADA Public Use File Terms of Use.
+Raw household and individual microdata from the 2021, 2023, and 2025 Family Income and Expenditure Survey (FIES Vol. 1 & Vol. 2), 2023 and 2025 Merged FIES-Labor Force Survey (FIES-LFS), and 2019, 2020, and 2022 Annual Poverty Indicators Survey (APIS) are excluded from version control under the Philippine Statistics Authority (PSA) PSADA Public Use File Terms of Use.
 
 To replicate microdata stages (`02` through `07`) locally, request PUFs from:
 - PSA PSADA Portal: https://psada.psa.gov.ph/
@@ -11,7 +11,7 @@ Only non-identifying, aggregated summary CSVs (`data/fetched/d1_*.csv` through `
 
 ## Non-Bypass Compliance (WAF / Login / PSADA Portals)
 
-No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized credential access is used on any portal (`ro.mwss.gov.ph`, `www.erc.gov.ph`, `ltfrb.gov.ph`, `www.bsp.gov.ph`, DHS Program, PSA PSADA, CBMS, or DOST-FNRI). Blocked or registration-gated datasets are documented explicitly in [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) and logged with `status=MANUAL` in `data/fetched/e1_external_fetch_status.csv`.
+No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized credential access is used on any portal (`ro.mwss.gov.ph`, `www.erc.gov.ph`, `ltfrb.gov.ph`, `www.bsp.gov.ph`, DHS Program, PSA PSADA, CBMS, or DOST-FNRI). Blocked or registration-gated datasets are listed in [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) and logged with `status=MANUAL` in `data/fetched/e1_external_fetch_status.csv`.
 
 ## Live Automated Tier-1 External Feeds (Stage 01, v2.0)
 
