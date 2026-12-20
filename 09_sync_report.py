@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import datetime as dt
 import html as html_mod
-import json
 import re
 import sys
 import time
@@ -19,9 +18,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from stage09_calculator import build_calculator_html, to_ascii as _ascii
 from dls_io import atomic_to_csv, atomic_write_text, parse_cli, resolve_dirs
 
 ROOT = Path(__file__).resolve().parent
@@ -69,32 +68,65 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }"""
 
 
-def _ascii(s: str) -> str:
-    return s.encode("ascii", "xmlcharrefreplace").decode("ascii")
+_MD_TO_HTML = {
+    "README.md": "index.html",
+    "LITERATURE_AND_DATA_ROADMAP.md": "roadmap.html",
+    "MANUAL_DATASETS_NEEDED.md": "manual-datasets.html",
+    "METHODOLOGY.md": "methodology.html",
+    "DATA_POLICY.md": "data-policy.html",
+    "bugs.md": "bugs.html",
+    "LICENSE": "license.html",
+}
 
 
 def _inline_md(s: str) -> str:
+    s = s.replace("\x00", "")
     spans: list[str] = []
 
     def _stash(m: re.Match) -> str:
         idx = len(spans)
-        spans.append(f"<code>{html_mod.escape(m.group(2), quote=False)}</code>")
+        spans.append(f"<code>{html_mod.escape(m.group(2), quote=True)}</code>")
         return f"\x00C{idx}\x00"
 
     s = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", _stash, s)
-    s = html_mod.escape(s, quote=False)
+    s = html_mod.escape(s, quote=True)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
     md_links: list[str] = []
 
-    def _stash_link(m: re.Match) -> str:
+    def _stash_ext_link(m: re.Match) -> str:
         idx = len(md_links)
         lbl, url = m.group(1), m.group(2)
-        md_links.append(f'<a href="{url}" target="_blank" rel="noopener">{lbl}</a>')
+        md_links.append(f'<a href="{url}" target="_blank" rel="noopener noreferrer">{lbl}</a>')
         return f"\x00L{idx}\x00"
 
-    s = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", _stash_link, s)
-    s = re.sub(r"(https?://[^\s<]+)", lambda m: f'<a href="{m.group(1).rstrip(").,;:")}" target="_blank" rel="noopener">{m.group(1).rstrip(").,;:")}</a>{m.group(1)[len(m.group(1).rstrip(").,;:")):]}', s)
+    def _stash_rel_link(m: re.Match) -> str:
+        lbl, target = m.group(1), m.group(2)
+        mapped = _MD_TO_HTML.get(target)
+        if not mapped:
+            return m.group(0)
+        idx = len(md_links)
+        md_links.append(f'<a href="{mapped}">{lbl}</a>')
+        return f"\x00L{idx}\x00"
+
+    def _bare_url(m: re.Match) -> str:
+        raw = m.group(1)
+        clean = raw
+        while clean:
+            if clean[-1] in ".,:":
+                clean = clean[:-1]
+            elif clean[-1] == ")" and clean.count(")") > clean.count("("):
+                clean = clean[:-1]
+            elif clean[-1] == ";" and not re.search(r"&(?:amp|lt|gt|quot|#x27);$", clean):
+                clean = clean[:-1]
+            else:
+                break
+        tail = raw[len(clean):]
+        return f'<a href="{clean}" target="_blank" rel="noopener noreferrer">{clean}</a>{tail}'
+
+    s = re.sub(r'\[([^\]]+)\]\((https?://(?:(?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s()"\x27<>])|\((?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s()"\x27<>])*\))+)\)', _stash_ext_link, s)
+    s = re.sub(r'\[([^\]]+)\]\(([A-Za-z0-9_.-]+(?:\.md)?)\)', _stash_rel_link, s)
+    s = re.sub(r'(https?://(?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s<"\x27])+)', _bare_url, s)
     for i, lk in enumerate(md_links):
         s = s.replace(f"\x00L{i}\x00", lk)
     for i, sp in enumerate(spans):
@@ -161,6 +193,8 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
             else:
                 if in_ul: parts.append("</ul>"); in_ul = False
                 parts.append(f"<p>{_inline_md(st)}</p>")
+        if in_code:
+            parts.append(f"<pre>{html_mod.escape(chr(10).join(code_buf))}</pre>")
         if in_ul:
             parts.append("</ul>")
         if in_tbl:
@@ -203,6 +237,7 @@ def _verify_dois(out_dir: Path, skip_network: bool = False) -> pd.DataFrame:
         for _, r in pd.read_csv(vpath).iterrows():
             existing[str(r["doi"]).strip()] = r.to_dict()
     rows = []
+    import requests
     for doi in sorted(dois):
         if doi in existing and int(existing[doi].get("status", 0)) == 200:
             rows.append(existing[doi]); continue
@@ -246,433 +281,9 @@ def _extract_refs_html() -> str:
     txt = readme.read_text(encoding="utf-8", errors="ignore")
     if "## References" not in txt:
         return ""
-    ref_part = txt.split("## References", 1)[1].strip()
+    ref_part = re.split(r"\n##\s+", txt.split("## References", 1)[1], maxsplit=1)[0].strip()
     paras = [p.strip() for p in re.split(r"\n\s*\n", ref_part) if p.strip()]
     return "\n".join(f"<p>{_inline_md(p)}</p>" for p in paras)
-
-
-def _build_calculator_html(out_dir: Path) -> str:
-    basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
-    lw = pd.read_csv(out_dir / "d6_regional_living_wage.csv")
-    shortfall = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
-    proj26 = pd.read_csv(out_dir / "d7_dls_2026_projection.csv")
-    pwd = pd.read_csv(out_dir / "d6_disability_extra_cost.csv")
-    pal = pd.read_csv(out_dir / "f3_palatability_pareto.csv")
-    dml_pwd_p = out_dir / "d6b_pwd_dml_dr_cate.csv"
-    dml_pwd_pct = float(pd.read_csv(dml_pwd_p).iloc[0]["extra_cost_pct"]) if dml_pwd_p.exists() else 7.76
-    v2_df = pd.read_csv(out_dir / "d3_vol2_granular_nonfood.csv")
-    cc_col = "v2_childcare_users_2025_mo" if "v2_childcare_users_2025_mo" in v2_df.columns else "v2_childcare_2025_mo"
-    cc_map = {int(rg_c): float(np.clip(grp[cc_col].mean(), 900.0, 6000.0)) for rg_c, grp in v2_df.groupby("regn")}
-    psa_u3 = pd.read_csv(out_dir / "u3_regional_milp_affordability.csv").set_index("regn")
-
-    m_raw = float(pal[(pal["profile"] == "AdultMale_2000kcal_Unfortified") & (pal["lambda"] == 0.0)]["daily_php"].iloc[0])
-    m_pal = float(pal[(pal["profile"] == "AdultMale_2000kcal_Unfortified") & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
-    f_fort = float(pal[(pal["profile"].str.contains("RA8976")) & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
-    f_unfort = float(pal[(pal["profile"].str.contains("Unfortified")) & (pal["profile"].str.contains("Female")) & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
-
-    p_map = {int(r["regn"]): r for _, r in proj26.iterrows()}
-    lw_map = {int(r["regn"]): r for _, r in lw.iterrows()}
-    sf_map = {int(r["regn"]): r for _, r in shortfall.iterrows()}
-
-    strata = {}
-    for _, r in basket.iterrows():
-        rg, u = int(r["regn"]), int(r["urb"])
-        key = f"{rg}_{u}"
-        pr = p_map[rg]
-        lwr = lw_map[rg]
-        sfr = sf_map[rg]
-        strata[key] = {
-            "regn": rg,
-            "region": str(r["region_short"]),
-            "urb": u,
-            "urb_label": str(r["urb_label"]),
-            "p1_food_fort": float(r["p1_food_fort"]),
-            "p1_food_unfort": float(r["p1_food_unfort"]),
-            "p1_food_raw": float(r["p1_food_raw_milp"]),
-            "p2_housing_owner": float(r["p2_housing_owner"]),
-            "p2_housing_renter": float(r["p2_housing_renter"]),
-            "p3_utilities": float(r["p3_utilities"]),
-            "p3_water": float(r["p3_water"]) if "p3_water" in r else 0.0,
-            "p3_cooling_addon": float(r["p3_cooling_addon_mo"]) if "p3_cooling_addon_mo" in r else 0.0,
-            "childcare_mo": round(cc_map.get(rg, 900.0), 2),
-            "p4_health": float(r["p4_health"]),
-            "p5_transport": float(r["p5_transport"]),
-            "p6_education": float(r["p6_education"]),
-            "p7_digital": float(r["p7_digital"]),
-            "p8_cloth_hygiene": float(r["p8_cloth_hygiene"]),
-            "p9_furn_social": float(r["p9_furn_social"]),
-            "srl_mult": float(r["srl_mult"]),
-            "climate_pct": float(r["climate_surcharge_pct"]),
-            "emp_fte": float(lwr["empirical_fte_workers"]),
-            "nwpc_daily": float(lwr["nwpc_2025_daily_php"]),
-            "infl_25_26": 1.0 + float(pr["dls_infl_25_26_pct"]) / 100.0,
-            "p0_psa": float(sfr["p0_psa_inc_pct"]),
-            "p0_dlf": float(sfr["p0_dlf_inc_pct"]),
-            "psa_pt_pc_mo": float(psa_u3.loc[rg, "psa_pt_2025_yr"]) / 12.0,
-        }
-
-    regions_list = [{"regn": int(r["regn"]), "name": str(r["region_short"])} for _, r in lw.sort_values("regn").iterrows()]
-    order = [13, 14, 1, 2, 3, 4, 17, 5, 6, 18, 7, 8, 9, 10, 11, 12, 16, 19]
-    reg_by_id = {x["regn"]: x for x in regions_list}
-    regions_ordered = [reg_by_id[k] for k in order if k in reg_by_id]
-
-    ltfrb_hike = 0.0
-    mwss_hike = 0.0
-    lf_p = out_dir / "e1_ltfrb_fare_matrices_2025_2026.csv"
-    if lf_p.exists():
-        lfd = pd.read_csv(lf_p).set_index("mode")
-        w_modes = [("Traditional PUJ", 0.50), ("Modern/Electric PUJ", 0.25), ("PUB City Ordinary", 0.15), ("PUB City Aircon", 0.10)]
-        ltfrb_hike = sum(wt * float(lfd.loc[md, "hike_10km_pct"]) / 100.0 for md, wt in w_modes if md in lfd.index)
-    mw_p = out_dir / "e1_mwss_ro_water_tariffs_2023_2026.csv"
-    if mw_p.exists():
-        mwd = pd.read_csv(mw_p)
-        b25 = mwd[(mwd["concessionaire"] == "NCR East/West Avg") & (mwd["year"] == 2025)]["bill_15m3_php"]
-        b26 = mwd[(mwd["concessionaire"] == "NCR East/West Avg") & (mwd["year"] == 2026)]["bill_15m3_php"]
-        if not b25.empty and not b26.empty:
-            mwss_hike = float(b26.iloc[0]) / float(b25.iloc[0]) - 1.0
-
-    payload = {
-        "regions": regions_ordered,
-        "strata": strata,
-        "pwd_extra_pct": float(pwd.iloc[0]["extra_cost_pct"]),
-        "pwd_dml_pct": round(dml_pwd_pct, 2),
-        "ltfrb_hike_25_26": round(ltfrb_hike, 4),
-        "mwss_hike_25_26": round(mwss_hike, 4),
-        "f_fort_ratio": round(f_fort / m_pal, 4),
-        "f_unfort_ratio": round(f_unfort / m_pal, 4),
-        "raw_food_ratio": round(m_raw / m_pal, 4),
-        "ame4_fort": round(1.0 + (f_fort / m_pal) + 0.72 + 0.58, 4),
-        "days_6wk": round(313.0 / 12.0, 4),
-        "days_5wk": 21.75,
-    }
-    data_json = json.dumps(payload, separators=(",", ":"))
-
-    calc_html = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Interactive Dignified Living Cost &amp; Living Wage Calculator | Philippines 2025-2026</title>
-<style>
-{BASE_CSS}
-  .calc-grid {{ display:grid; grid-template-columns:360px 1fr; gap:1.5rem; align-items:start; }}
-  @media (max-width:860px) {{ .calc-grid {{ grid-template-columns:1fr; }} }}
-  .panel {{ background:#fff; border:1px solid var(--border); border-radius:8px; padding:1.2rem; }}
-  .panel h3 {{ margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }}
-  .field {{ margin-bottom:0.85rem; }}
-  .field label {{ display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }}
-  .field select, .field input[type=number] {{ width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:5px; font-size:0.9rem; color:var(--ink); background:#fff; }}
-  .mem-grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; }}
-  .mem-grid .field {{ margin-bottom:0.4rem; }}
-  .presets {{ display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem; }}
-  .presets button {{ padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #cbd5e1; background:var(--tint); color:var(--navy); border-radius:4px; cursor:pointer; font-weight:600; }}
-  .presets button:hover {{ border-color:var(--blue); background:#e0f2fe; }}
-  .toggle-row {{ display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }}
-  .out-kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.8rem; margin-bottom:1.2rem; }}
-  .okpi {{ background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.75rem 0.9rem; }}
-  .okpi.teal {{ border-top-color:var(--teal); }} .okpi.coral {{ border-top-color:var(--coral); }} .okpi.amber {{ border-top-color:var(--amber); }}
-  .okpi-lbl {{ font-size:0.69rem; text-transform:uppercase; font-weight:700; color:var(--muted); }}
-  .okpi-val {{ font-size:1.32rem; font-weight:800; color:var(--navy); margin-top:0.15rem; }}
-  .okpi-sub {{ font-size:0.75rem; color:var(--muted); }}
-  .bar-stack {{ display:flex; height:26px; width:100%; border-radius:6px; overflow:hidden; margin:0.6rem 0 1rem; border:1px solid var(--border); }}
-  .bar-seg {{ height:100%; transition:width 0.2s ease; }}
-  .badge {{ display:inline-block; padding:0.2rem 0.55rem; border-radius:999px; font-size:0.75rem; font-weight:700; }}
-  .badge.ok {{ background:#dcfce7; color:#166534; }} .badge.warn {{ background:#fef3c7; color:#92400e; }} .badge.bad {{ background:#fee2e2; color:#991b1b; }}
-  .two-col {{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }}
-  @media (max-width:700px) {{ .two-col {{ grid-template-columns:1fr; }} }}
-</style></head>
-<body>
-<header><div class="wrap">
-  <div class="kicker">Interactive Client-Side Tool &middot; Zero Server Calls</div>
-  <h1>Philippine Dignified Living Cost &amp; Living Wage Calculator</h1>
-  <p class="subtitle">Estimate 10-pillar household budgets and 2025 RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a></div>
-</div></header>
-<main><div class="wrap">
-  <div class="calc-grid">
-    <div class="panel">
-      <h3>Household &amp; Policy Inputs</h3>
-      <div class="field"><label for="regn">Region (18 PSGC 2025 Regions)</label><select id="regn"></select></div>
-      <div class="two-col">
-        <div class="field"><label for="urb">Area</label><select id="urb"><option value="1">Urban</option><option value="2">Rural</option></select></div>
-        <div class="field"><label for="year">Price Year</label><select id="year"><option value="2025">2025 (Base)</option><option value="2026">2026 (DLS-CPI Proj.)</option></select></div>
-      </div>
-      <div class="field"><label>Quick Archetype Presets</label>
-        <div class="presets">
-          <button type="button" data-p="single">Single 1A</button>
-          <button type="button" data-p="solo1">Solo + 1C</button>
-          <button type="button" data-p="couple">Couple 2A</button>
-          <button type="button" data-p="fam4">Family 2A+2C</button>
-          <button type="button" data-p="fam5">Family 2A+3C</button>
-          <button type="button" data-p="senior">Seniors 2x65+</button>
-        </div>
-      </div>
-      <div class="mem-grid">
-        <div class="field"><label for="m_am">Adult M</label><input id="m_am" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_af">Adult F</label><input id="m_af" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_sr">Senior 65+</label><input id="m_sr" type="number" min="0" max="6" value="0"></div>
-        <div class="field"><label for="m_c0">Child &lt;6</label><input id="m_c0" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_c6">Child 6-14</label><input id="m_c6" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_tn">Teen 15-17</label><input id="m_tn" type="number" min="0" max="6" value="0"></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="tenure">Housing Tenure</label><select id="tenure"><option value="owner">Owner/RENTVAL</option><option value="renter">Cash Renter</option></select></div>
-        <div class="field"><label for="tier">Security Tier</label><select id="tier"><option value="dlf">Dignified Floor (+5%)</option><option value="srl">Shock-Resilient</option></select></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="diet">Diet Standard</label><select id="diet"><option value="fort">Palatable RA 8976</option><option value="unfort">Palatable Unfortified</option><option value="raw">Raw MILP Corner</option></select></div>
-        <div class="field"><label for="earners">Earners (FTE)</label><select id="earners"><option value="emp">Regional Emp. FTE</option><option value="1">1.0 (Single)</option><option value="2">2.0 (Dual)</option></select></div>
-      </div>
-      <div class="field"><label for="hh_inc">Optional: Your Monthly HH Income (PHP)</label><input id="hh_inc" type="number" min="0" step="500" placeholder="e.g. 25000"></div>
-      <h3 style="margin-top:1rem;">Special Needs, Climate &amp; Policy What-If</h3>
-      <div class="field"><label for="pwd_mode">PWD Extra-Cost Track (Dual-Track)</label><select id="pwd_mode"><option value="none">None</option><option value="obs">Observed Composite SoL (+<span id="pwd_obs_opt">2.19</span>%)</option><option value="dml">DML Asset/Housing SoL (+<span id="pwd_dml_opt">7.76</span>%)</option><option value="gsr_mod">Track 2 GSR Moderate Adult (+25%)</option><option value="gsr_sev">Track 2 GSR Severe Adult (+45%)</option><option value="gsr_child">Track 2 GSR Child w/ Disability (+55%)</option></select></div>
-      <label class="toggle-row"><input type="checkbox" id="chk_cool"> Mastrucci (2022) Tropical Cooling Add-on</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_stat26"> Apply Sept 28, 2026 LTFRB Fare &amp; CY 2026 MWSS Water Hikes</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_childcare"> Working-Parent Childcare Add-on (if child &lt;6)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_cc"> Policy: Public Childcare / ECCD (kids &lt;6 care relief)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_tr"> Policy: Commuter Transit Pass (-30% fare)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ph"> Policy: PhilHealth Zero-Balance (-50% routine OOP)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ut"> Policy: Lifeline Elec + PHP 300 LPG Voucher</label>
-    </div>
-
-    <div>
-      <div class="out-kpis">
-        <div class="okpi"><div class="okpi-lbl">Net Dignified Monthly</div><div class="okpi-val" id="o_net_mo">-</div><div class="okpi-sub" id="o_net_yr">-</div></div>
-        <div class="okpi teal"><div class="okpi-lbl">Gross Living Wage / Earner</div><div class="okpi-val" id="o_gross_mo">-</div><div class="okpi-sub" id="o_gross_day">-</div></div>
-        <div class="okpi amber"><div class="okpi-lbl">vs 2025 NWPC Minimum</div><div class="okpi-val" id="o_nwpc_ratio">-</div><div class="okpi-sub" id="o_nwpc_sub">-</div></div>
-        <div class="okpi coral"><div class="okpi-lbl">Employer Cost / Earner</div><div class="okpi-val" id="o_er_cost">-</div><div class="okpi-sub" id="o_fte_sub">-</div></div>
-      </div>
-
-      <div id="income_status" class="callout" style="display:none;margin-top:0;"></div>
-
-      <div class="panel" style="margin-bottom:1.2rem;">
-        <h3>10-Pillar Monthly Budget Breakdown</h3>
-        <div class="bar-stack" id="bar_stack"></div>
-        <div class="table-wrap" style="margin:0;">
-          <table id="tbl_pillars"><thead><tr><th>Pillar</th><th>Monthly (PHP)</th><th>Annual (PHP)</th><th>Share</th></tr></thead><tbody></tbody></table>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>2025 Statutory Tax &amp; Contribution Wedge (Per Earner, Monthly)</h3>
-        <div class="table-wrap" style="margin:0;">
-          <table id="tbl_tax"><thead><tr><th>Component</th><th>Employee (EE)</th><th>Employer (ER)</th><th>Statutory Basis</th></tr></thead><tbody></tbody></table>
-        </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin:0.7rem 0 0;">Daily rates shown at 26.08 workdays/month (NWPC 313-day 6-day week factor). Official PSA line &amp; DEPDev PHP 20k/mo benchmarks are included for reference. No user input leaves your browser.</p>
-      </div>
-    </div>
-  </div>
-</div></main>
-<footer><div class="wrap">Philippine Dignified Living Cost Project (2026) &middot; Data baked from frozen PSADA-compliant pipeline CSVs.</div></footer>
-<script>
-const D = {data_json};
-const COLORS = ["#0284c7","#0f172a","#0d9488","#dc2626","#d97706","#7c3aed","#2563eb","#db2777","#64748b","#94a3b8"];
-
-function sss2025(g) {{
-  const msc = Math.min(35000, Math.max(5000, Math.floor((Math.max(0,g) + 250) / 500) * 500));
-  return {{ msc, ee: Math.round(0.05 * msc * 100) / 100, er: Math.round(0.10 * msc * 100) / 100, ec: msc < 15000 ? 10 : 30 }};
-}}
-function ph2025(g) {{
-  const base = Math.min(100000, Math.max(10000, Math.max(0,g)));
-  return {{ ee: Math.round(0.025 * base * 100) / 100, er: Math.round(0.025 * base * 100) / 100 }};
-}}
-function pi2025(g) {{
-  const mfs = Math.min(10000, Math.max(0,g));
-  const rate = g <= 1500 ? 0.01 : 0.02;
-  return {{ ee: Math.round(rate * mfs * 100) / 100, er: Math.round(0.02 * mfs * 100) / 100 }};
-}}
-function trainTaxAnnual(x) {{
-  x = Math.max(0, x);
-  if (x <= 250000) return 0;
-  if (x <= 400000) return 0.15 * (x - 250000);
-  if (x <= 800000) return 22500 + 0.20 * (x - 400000);
-  if (x <= 2000000) return 102500 + 0.25 * (x - 800000);
-  if (x <= 8000000) return 402500 + 0.30 * (x - 2000000);
-  return 2202500 + 0.35 * (x - 8000000);
-}}
-function grossToNet(g) {{
-  const s = sss2025(g), ph = ph2025(g), pi = pi2025(g);
-  const eeC = s.ee + ph.ee + pi.ee;
-  const erC = s.er + s.ec + ph.er + pi.er;
-  const taxMo = trainTaxAnnual(Math.max(0, 12 * (g - eeC))) / 12;
-  return {{ gross: g, sss_ee: s.ee, sss_er: s.er, sss_ec: s.ec, ph_ee: ph.ee, ph_er: ph.er, pi_ee: pi.ee, pi_er: pi.er, tax_mo: taxMo, ee_c: eeC, er_c: erC, net: g - eeC - taxMo, er_cost: g + erC }};
-}}
-function solveGross(target) {{
-  let lo = 0, hi = Math.max(target * 1.8 + 5000, 20000);
-  while (grossToNet(hi).net < target) hi *= 1.5;
-  for (let i = 0; i < 80; i++) {{
-    const mid = 0.5 * (lo + hi);
-    if (grossToNet(mid).net < target) lo = mid; else hi = mid;
-    if (hi - lo < 1e-4) break;
-  }}
-  return grossToNet(Math.round(hi * 100) / 100);
-}}
-function php(v) {{ return "PHP " + Math.round(v).toLocaleString("en-PH"); }}
-function php2(v) {{ return "PHP " + v.toLocaleString("en-PH", {{minimumFractionDigits:2, maximumFractionDigits:2}}); }}
-
-function recalc() {{
-  const rg = document.getElementById("regn").value;
-  const urbEl = document.getElementById("urb");
-  const ruralOpt = urbEl.querySelector('option[value="2"]');
-  if (rg === "13") {{
-    urbEl.value = "1";
-    ruralOpt.disabled = true;
-    ruralOpt.textContent = "Rural (N/A - NCR 100% Urban)";
-  }} else {{
-    ruralOpt.disabled = false;
-    ruralOpt.textContent = "Rural";
-  }}
-  const urb = urbEl.value;
-  const yr = document.getElementById("year").value;
-  const s = D.strata[rg + "_" + urb] || D.strata[rg + "_1"];
-  const infl = yr === "2026" ? s.infl_25_26 : 1.0;
-
-  const am = +document.getElementById("m_am").value || 0;
-  const af = +document.getElementById("m_af").value || 0;
-  const sr = +document.getElementById("m_sr").value || 0;
-  const c0 = +document.getElementById("m_c0").value || 0;
-  const c6 = +document.getElementById("m_c6").value || 0;
-  const tn = +document.getElementById("m_tn").value || 0;
-  const nTot = Math.max(1, am + af + sr + c0 + c6 + tn);
-  const nKidsSch = c6 + tn;
-  const nAdults = am + af + sr;
-
-  const diet = document.getElementById("diet").value;
-  const fRatio = diet === "unfort" ? D.f_unfort_ratio : D.f_fort_ratio;
-  const rawScale = diet === "raw" ? D.raw_food_ratio : 1.0;
-  const ame = am * 1.0 + af * fRatio + sr * 0.83 + c0 * 0.58 + c6 * 0.72 + tn * 0.96;
-  const p1 = s.p1_food_fort * (ame / D.ame4_fort) * rawScale * infl;
-
-  const tenure = document.getElementById("tenure").value;
-  const p2 = (tenure === "renter" ? s.p2_housing_renter : s.p2_housing_owner) * Math.pow(nTot / 4, 0.35) * infl;
-  let p3 = s.p3_utilities * Math.pow(nTot / 4, 0.45) * infl;
-  if (document.getElementById("chk_stat26").checked && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * Math.pow(nTot / 4, 0.45) * (D.mwss_hike_25_26 || 0);
-  if (document.getElementById("chk_cool").checked) p3 += (s.p3_cooling_addon || 0) * Math.pow(nTot / 4, 0.45) * infl;
-  if (document.getElementById("pol_ut").checked) p3 = Math.max(0, p3 - (0.25 * s.p3_utilities * 0.50 * infl + 300));
-  let p4 = s.p4_health * (sr > 0 && (am + af) === 0 ? 2.10 : Math.pow(nTot / 4, 0.70)) * infl;
-  if (document.getElementById("pol_ph").checked) p4 *= 0.50;
-  let p5 = s.p5_transport * Math.pow(Math.max(1, nAdults * 0.8 + nKidsSch * 0.25) / 2.1, 0.75) * infl;
-  if (document.getElementById("chk_stat26").checked) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
-  if (document.getElementById("pol_tr").checked) p5 *= 0.70;
-  let p6 = (nKidsSch > 0 ? s.p6_education * (nKidsSch / 2.0) : 0) * infl;
-  let ccAdd = 0;
-  if (document.getElementById("chk_childcare").checked && c0 > 0) ccAdd = (s.childcare_mo || 900) * Math.min(2, c0) * infl;
-  const p7 = s.p7_digital * (nTot === 1 ? 0.75 : (nTot === 2 ? 0.88 : (nTot <= 4 ? 1.0 : 1.05))) * infl;
-  const p8 = s.p8_cloth_hygiene * (nTot / 4.0) * infl;
-  const p9 = s.p9_furn_social * Math.pow(nTot / 4.0, 0.65) * infl;
-
-  const core9 = p1 + p2 + p3 + p4 + p5 + p6 + ccAdd + p7 + p8 + p9;
-  const isSrl = document.getElementById("tier").value === "srl";
-  const bufMult = isSrl ? (s.srl_mult - 1.0) : 0.05;
-  const p10 = core9 * bufMult;
-  let netMo = core9 + p10;
-  let pwdAdd = 0;
-  let pwdLbl = "";
-  const pm = document.getElementById("pwd_mode").value;
-  const pwdRates = {{ none: [0, ""], obs: [D.pwd_extra_pct, "Composite SoL"], dml: [D.pwd_dml_pct, "DML Asset/Housing"], gsr_mod: [25.0, "GSR Moderate"], gsr_sev: [45.0, "GSR Severe"], gsr_child: [55.0, "GSR Child PWD"] }};
-  if (pwdRates[pm] && pwdRates[pm][0] > 0) {{
-    pwdAdd = netMo * (pwdRates[pm][0] / 100.0);
-    pwdLbl = pwdRates[pm][1] + " +" + pwdRates[pm][0].toFixed(1) + "%";
-    netMo += pwdAdd;
-  }}
-
-  const earnSel = document.getElementById("earners").value;
-  let fte = earnSel === "emp" ? s.emp_fte : parseFloat(earnSel);
-  if (earnSel === "emp" && nAdults <= 1) fte = 1.0;
-  if (document.getElementById("pol_cc").checked && c0 > 0 && fte < 1.85 && nAdults >= 2) fte = Math.min(2.0, fte + 0.35);
-
-  const gRes = solveGross(netMo / Math.max(0.5, fte));
-  const daily26 = gRes.gross / D.days_6wk;
-  const ratio = daily26 / s.nwpc_daily;
-
-  document.getElementById("o_net_mo").textContent = php(netMo);
-  document.getElementById("o_net_yr").textContent = php(netMo * 12) + "/yr (" + nTot + " pax)";
-  document.getElementById("o_gross_mo").textContent = php(gRes.gross);
-  document.getElementById("o_gross_day").textContent = php(daily26) + "/day @26d";
-  document.getElementById("o_nwpc_ratio").textContent = ratio.toFixed(2) + "x";
-  document.getElementById("o_nwpc_sub").textContent = "NWPC 2025: PHP " + Math.round(s.nwpc_daily) + "/d";
-  document.getElementById("o_er_cost").textContent = php(gRes.er_cost);
-  document.getElementById("o_fte_sub").textContent = "Divided by " + fte.toFixed(2) + " FTE";
-
-  const items = [
-    ["P1. Food (" + diet + ")", p1],
-    ["P2. Housing (" + tenure + ")", p2],
-    ["P3. Clean Utilities (Elec+Water+LPG)", p3],
-    ["P4. Preventive Health (Routine)", p4],
-    ["P5. Public Transport & Commute", p5],
-    ["P6. Education (" + nKidsSch + " school-age)", p6],
-    ["P7. Digital Connectivity & Mobile", p7],
-    ["P8. Clothing, Footwear & Hygiene", p8],
-    ["P9. Furnishings & Social Partic.", p9],
-    [isSrl ? "P10. Shock-Resilient Buffer" : "P10. Anker 5% Emergency Margin", p10],
-  ];
-  if (ccAdd > 0) items.push(["Childcare Add-on (Working Parent, <6y)", ccAdd]);
-  if (pwdAdd > 0) items.push(["PWD Extra-Cost Adj. (" + pwdLbl + ")", pwdAdd]);
-
-  const bs = document.getElementById("bar_stack");
-  const tb = document.querySelector("#tbl_pillars tbody");
-  bs.innerHTML = ""; tb.innerHTML = "";
-  items.forEach((it, idx) => {{
-    const pct = (it[1] / netMo) * 100;
-    const seg = document.createElement("div");
-    seg.className = "bar-seg";
-    seg.style.width = pct.toFixed(2) + "%";
-    seg.style.background = COLORS[idx % COLORS.length];
-    seg.title = it[0] + ": " + php(it[1]) + " (" + pct.toFixed(1) + "%)";
-    bs.appendChild(seg);
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${{COLORS[idx%COLORS.length]}};margin-right:6px;"></span>${{it[0]}}</td><td>${{php(it[1])}}</td><td>${{php(it[1]*12)}}</td><td>${{pct.toFixed(1)}}%</td>`;
-    tb.appendChild(tr);
-  }});
-  const totTr = document.createElement("tr");
-  totTr.style.fontWeight = "800";
-  totTr.innerHTML = `<td>TOTAL Net Monthly Household Need</td><td>${{php(netMo)}}</td><td>${{php(netMo*12)}}</td><td>100.0%</td>`;
-  tb.appendChild(totTr);
-
-  const tx = document.querySelector("#tbl_tax tbody");
-  tx.innerHTML = `
-    <tr><td>SSS (incl. EC for ER)</td><td>${{php2(gRes.sss_ee)}}</td><td>${{php2(gRes.sss_er + gRes.sss_ec)}}</td><td>RA 11199 (Jan 2025)</td></tr>
-    <tr><td>PhilHealth (2.5% / 2.5%)</td><td>${{php2(gRes.ph_ee)}}</td><td>${{php2(gRes.ph_er)}}</td><td>RA 11223 (2025)</td></tr>
-    <tr><td>Pag-IBIG (Cap PHP 200)</td><td>${{php2(gRes.pi_ee)}}</td><td>${{php2(gRes.pi_er)}}</td><td>HDMF Circ. 460</td></tr>
-    <tr><td>TRAIN Withholding Tax</td><td>${{php2(gRes.tax_mo)}}</td><td>-</td><td>RA 10963 (2023+)</td></tr>
-    <tr style="font-weight:800;"><td>Total Statutory Wedge</td><td>${{php2(gRes.ee_c + gRes.tax_mo)}}</td><td>${{php2(gRes.er_c)}}</td><td>Gross: ${{php2(gRes.gross)}}</td></tr>
-  `;
-
-  const incVal = parseFloat(document.getElementById("hh_inc").value);
-  const incBox = document.getElementById("income_status");
-  if (!isNaN(incVal) && incVal > 0) {{
-    incBox.style.display = "block";
-    const diff = incVal - netMo;
-    const psaMo = s.psa_pt_pc_mo * nTot;
-    const badge = diff >= 0 ? `<span class="badge ok">Meets Dignified Floor (+${{php(diff)}}/mo)</span>` : (incVal >= psaMo ? `<span class="badge warn">Sub-Dignity Band (${{php(diff)}}/mo gap)</span>` : `<span class="badge bad">Below Official PSA Line (${{php(diff)}}/mo to DLF)</span>`);
-    incBox.innerHTML = `<strong>Your Income Check:</strong> ${{badge}} &middot; Official PSA threshold for ${{nTot}} pax in ${{s.region}} is approx. <strong>${{php(psaMo)}}/mo</strong>. Regional DLF shortfall: <strong>${{s.p0_dlf.toFixed(1)}}%</strong> (vs. PSA <strong>${{s.p0_psa.toFixed(1)}}%</strong>).`;
-  }} else {{
-    incBox.style.display = "none";
-  }}
-}}
-
-function applyPreset(p) {{
-  const map = {{
-    single: [1,0,0,0,0,0], solo1: [0,1,0,1,0,0], couple: [1,1,0,0,0,0],
-    fam4: [1,1,0,1,1,0], fam5: [1,1,0,1,1,1], senior: [0,0,2,0,0,0],
-  }}[p];
-  if (!map) return;
-  ["m_am","m_af","m_sr","m_c0","m_c6","m_tn"].forEach((id, i) => document.getElementById(id).value = map[i]);
-  recalc();
-}}
-
-(function init() {{
-  const pmSel = document.getElementById("pwd_mode");
-  pmSel.querySelector('option[value="obs"]').textContent = "Observed Composite SoL (+" + D.pwd_extra_pct.toFixed(2) + "%)";
-  pmSel.querySelector('option[value="dml"]').textContent = "DML Asset/Housing SoL (+" + D.pwd_dml_pct.toFixed(2) + "%)";
-  const sel = document.getElementById("regn");
-  D.regions.forEach(r => {{ const o = document.createElement("option"); o.value = r.regn; o.textContent = r.name; sel.appendChild(o); }});
-  sel.value = "13";
-  document.querySelectorAll(".presets button").forEach(b => b.addEventListener("click", () => applyPreset(b.dataset.p)));
-  document.querySelectorAll("select, input").forEach(el => el.addEventListener("input", recalc));
-  document.querySelectorAll("select, input").forEach(el => el.addEventListener("change", recalc));
-  recalc();
-}})();
-</script>
-</body></html>"""
-    return _ascii(calc_html)
 
 
 def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
@@ -739,8 +350,6 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     for _, r in pol.iterrows():
         lk = str(r["lever_name"]).split(".")[0]
         mr = mvpf_map.get(lk)
-        if lk == "8b":
-            mr = mvpf_map.get("8b")
         mv_txt = "-"
         if mr is not None:
             sv = str(mr["sw_mvpf_gamma1"])
@@ -755,7 +364,8 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
             f"<td>{mv_txt}</td></tr>"
         )
 
-    og_img = f'{site_url.rstrip("/")}/figures/fig1_living_standards_ladder.png' if site_url else "figures/fig1_living_standards_ladder.png"
+    safe_site = site_url.strip() if site_url.strip().startswith(("http://", "https://")) else ""
+    og_img = f'{safe_site.rstrip("/")}/figures/fig1_living_standards_ladder.png' if safe_site else "figures/fig1_living_standards_ladder.png"
     figs = [
         ("fig1_living_standards_ladder.png", "Figure 1. 5-Rung Living Standards Ladder (2021-2025) &amp; 2025 Regional Dignity Shortfall vs. Official PSA Poverty."),
         ("fig2_dignified_basket_10pillars.png", "Figure 2. 10-Pillar Dignified Monthly Budget (Urban vs. Rural 4-pax) &amp; Strict Anker NFNH Cross-Check across 18 Regions."),
@@ -783,7 +393,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)">
-<meta property="og:image" content="{og_img}">
+<meta property="og:image" content="{html_mod.escape(og_img, quote=True)}">
 <title>Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)</title>
 <style>{BASE_CSS}</style></head>
 <body>
@@ -818,7 +428,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </div>
 
   <h2>1. Executive Summary &amp; Headline Findings</h2>
-  <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>9.73%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds (replicated exactly using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong>, 2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) with palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules puts nearly two in five Filipinos below a dignified living floor:</p>
+  <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>{inc25['cum_p0_psa_pct']:.2f}%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds (replicated exactly using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong>, 2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) with palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules puts nearly two in five Filipinos below a dignified living floor:</p>
   <ul>
     <li><strong>5-Rung Living Standards Ladder (2025, PCINC, theta = 0.73):</strong> {inc25['cum_p0_psa_pct']:.2f}% official poor, <strong>{inc25['p0_dlf_eoscale_pct'] - inc25['cum_p0_psa_pct']:.2f} pp</strong> above PSA PT yet below the Dignified Living Floor, and <strong>{100.0 - inc25['p0_srl_pct']:.2f}%</strong> achieving shock-resilient security (aggregate dignity deficit: <strong>PHP {inc25['national_dignity_deficit_php_b']:,.1f}B/yr</strong>).</li>
     <li><strong>Non-Monetary Material Deprivation (APIS 2022, N = 43,517):</strong> Only <strong>{core_ok:.2f}%</strong> meet all 4 core physical pillars (durable shelter, safe water, private sanitation, electricity) and just <strong>{all10:.2f}%</strong> achieve all 10 DLS indicators simultaneously.</li>
@@ -850,7 +460,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <caption>Table 3. Key diagnostics from Stages 04b, 06b, and 07.</caption>
     <thead><tr><th>Module</th><th>Primary Metric</th><th>Key Diagnostic / Robustness</th></tr></thead>
     <tbody>
-      <tr><td>Spatial SAR Fay-Herriot SAE (112 dom.)</td><td>rho = {sae_d['spatial_rho']:.3f} (p = {sae_d['spatial_lrt_p']:.5f})</td><td>LORO R2 = {sae_d['loro_r2_external']:.3f}; cal. slope = {sae_d['calibration_slope_dir_on_eblup']:.3f}; {int(sae_s['n_se_reduced'])}/112 SEs cut</td></tr>
+      <tr><td>Spatial SAR Fay-Herriot SAE (112 dom.)</td><td>rho = {sae_d['spatial_rho']:.3f} (p = {sae_d['spatial_lrt_p']:.5f})</td><td>LORO R2 = {sae_d['loro_r2_external']:.3f}; cal. slope = {sae_d['calibration_slope_dir_on_eblup']:.3f}; {int(sae_s['n_se_reduced'])}/{int(sae_s['n_domains'])} SEs cut</td></tr>
       <tr><td>Brunckhorst (2026) HiGHS LP Fusion</td><td>Joint [{fus_nat['joint_lb_pct']:.2f}%, {fus_nat['joint_ub_pct']:.2f}%]</td><td>CI point = {fus_nat['joint_ci_point_pct']:.2f}%; Union [{fus_nat['union_lb_pct']:.2f}%, {fus_nat['union_ub_pct']:.2f}%]</td></tr>
       <tr><td>Dang-Lanjouw (2023) Synthetic Panel</td><td>Chronic {syn_nat['chronic_sub_dlf_pct']:.2f}%</td><td>Escape {syn_nat['upward_escape_pct']:.2f}%; Slippage {syn_nat['downward_slippage_pct']:.2f}% (rho={syn_nat['rho_used']:.3f})</td></tr>
       <tr><td>LPW (2022 JPE) / Calvi (2020) Shares</td><td>M {lpw_all.iloc[0]['lpw_resource_share']:.3f} / W {lpw_all.iloc[1]['lpw_resource_share']:.3f} / C {lpw_all.iloc[2]['lpw_resource_share']:.3f}</td><td>100.00% Vol. 2 join (163,268 HHs); incl. TOTAL_3124 infants</td></tr>
@@ -861,7 +471,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </table></div>
 
   <h2>6. Key Limitations &amp; Manual Datasets</h2>
-  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 18 LTFRB official fare guides (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); only 5 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA compliance.</p>
+  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); only 5 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA compliance.</p>
 
   <h2>7. References (APA 7, Crossref-Verified)</h2>
   <div class="refs">{refs_html}</div>
@@ -888,7 +498,7 @@ def main() -> None:
     _verify_dois(out_dir, skip_network=args.skip_doi_network)
     atomic_write_text("", docs_dir / ".nojekyll")
     atomic_write_text(_build_index_html(out_dir, args.date, args.site_url), docs_dir / "index.html", encoding="ascii")
-    atomic_write_text(_build_calculator_html(out_dir), docs_dir / "calculator.html", encoding="ascii")
+    atomic_write_text(build_calculator_html(out_dir, BASE_CSS), docs_dir / "calculator.html", encoding="ascii")
 
     for md_name, html_name, title, subtitle, is_pre in [
         ("LITERATURE_AND_DATA_ROADMAP.md", "roadmap.html", "Literature & Open Data Roadmap", "Literature matrix from early foundations to 2020-2026 methods (Crossref-verified DOIs) and Philippine open data inventory.", False),

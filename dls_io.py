@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import warnings
 import json
 import os
 import re
@@ -13,6 +15,8 @@ import numpy as np
 import pandas as pd
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+DEFAULT_EQUIV_ELASTICITY = 0.73
+DAYS_6WK = 313.0 / 12.0
 
 # Official PSA national per-capita annual thresholds (FT, PT) in PHP
 # Source: PSA 2025 Full Year Official Poverty Statistics (tab1 & tab3, PHILIPPINES row)
@@ -148,14 +152,21 @@ def external_cache_dir() -> Path:
     return d
 
 
-def atomic_write_json(obj, path: Path, indent: int = 2) -> None:
+@contextlib.contextmanager
+def atomic_path(path: Path):
+    """Yield a same-directory temp path and atomically replace `path` on clean exit."""
     tmp = _atomic_tmp(path)
     try:
-        tmp.write_text(json.dumps(obj, indent=indent), encoding="utf-8")
+        yield tmp
         os.replace(tmp, path)
     except Exception:
         tmp.unlink(missing_ok=True)
         raise
+
+
+def atomic_write_json(obj, path: Path, indent: int = 2) -> None:
+    with atomic_path(path) as tmp:
+        tmp.write_text(json.dumps(obj, indent=indent), encoding="utf-8")
 
 
 def haversine_km(lat1, lon1, lat2, lon2) -> np.ndarray:
@@ -193,23 +204,13 @@ def _atomic_tmp(path: Path) -> Path:
 
 
 def atomic_to_csv(df: pd.DataFrame, path: Path, **kwargs) -> None:
-    tmp = _atomic_tmp(path)
-    try:
+    with atomic_path(path) as tmp:
         df.to_csv(tmp, **kwargs)
-        os.replace(tmp, path)
-    except Exception:
-        tmp.unlink(missing_ok=True)
-        raise
 
 
 def atomic_write_text(text: str, path: Path, encoding: str = "utf-8") -> None:
-    tmp = _atomic_tmp(path)
-    try:
+    with atomic_path(path) as tmp:
         tmp.write_text(text, encoding=encoding)
-        os.replace(tmp, path)
-    except Exception:
-        tmp.unlink(missing_ok=True)
-        raise
 
 
 def sql_ident(name: str) -> str:
@@ -253,18 +254,6 @@ def find_vol1(depdev_dir: Path, year: int) -> Path:
         if yr_s in u and "FIES" in u and any(tok in u for tok in ("VOL1", "VOL_1", "VOL 1", "VOLUME1", "VOLUME 1")):
             return p
     raise FileNotFoundError(f"FIES {year} Vol. 1 CSV not found under {depdev_dir}")
-
-
-def find_vol2(depdev_dir: Path, year: int) -> list[Path]:
-    yr_s = str(year)
-    hits: list[Path] = []
-    for p in _all_csv_files(depdev_dir):
-        u = p.name.upper()
-        if "DICT" in u or "METADATA" in u or yr_s not in u:
-            continue
-        if any(tok in u for tok in ("VOL2", "VOL_2", "VOL 2", "VOLUME2", "VOLUME 2", "FOOD_EX", "NONFOOD")) and ("FIES" in u or year == 2021):
-            hits.append(p)
-    return sorted(set(hits))
 
 
 def find_fies_lfs(depdev_dir: Path, year: int) -> tuple[Path, Path]:
@@ -388,8 +377,8 @@ def load_wb_ppp(out_dir: Path, year: int = 2021, fallback: float = 19.63) -> flo
                 return float(hit[vcol].iloc[0])
             if len(sub):
                 return float(sub.sort_values(ycol)[vcol].iloc[-1])
-    except Exception:
-        pass
+    except (OSError, ValueError, TypeError, pd.errors.ParserError) as exc:
+        warnings.warn(f"[dls_io] Failed to parse {f.name} ({exc}); falling back to PPP={fallback}")
     return fallback
 
 
@@ -470,7 +459,7 @@ def load_fies_coicop(con, depdev_dir: Path, year: int) -> pd.DataFrame:
 
     df = con.execute(f"SELECT {', '.join(sel)} FROM read_csv_auto('{sp}', all_varchar=true, sample_size=20000)").df()
     mask = (df["fsize"] > 0) & (df["rfact"] > 0) & df["totex"].notna() & df["toinc"].notna() & (df["totex"] >= 0) & (df["toinc"] >= 0)
-    df = df.loc[mask].copy()
+    df = df.loc[mask].reset_index(drop=True)
     df["pop_w"] = df["rfact"] * df["fsize"]
     df["mem_w"] = np.where(np.isfinite(df["mem_w_raw"]) & (df["mem_w_raw"] > 0), df["mem_w_raw"], df["pop_w"])
     df["pcinc"] = np.where(np.isfinite(df["pcinc_raw"]), df["pcinc_raw"], df["toinc"] / df["fsize"])
@@ -562,15 +551,52 @@ def load_apis_2022_bundle(depdev_dir: Path) -> pd.DataFrame:
         hh_n_elderly65=("is_elderly_65", "sum"),
     )
 
-    df = hh.merge(rti, on=["REG", "HHID"], how="left") \
-           .merge(rtj, on=["REG", "HHID"], how="left") \
-           .merge(rtg5, on=["REG", "HHID"], how="left") \
-           .merge(rtk, on=["REG", "HHID"], how="left") \
-           .merge(mem_hh, on=["REG", "HHID"], how="left")
+    df = hh.merge(rti, on=["REG", "HHID"], how="left", validate="many_to_one") \
+           .merge(rtj, on=["REG", "HHID"], how="left", validate="many_to_one") \
+           .merge(rtg5, on=["REG", "HHID"], how="left", validate="many_to_one") \
+           .merge(rtk, on=["REG", "HHID"], how="left", validate="many_to_one") \
+           .merge(mem_hh, on=["REG", "HHID"], how="left", validate="many_to_one")
     df["pop_w"] = df["RFACT"] * df["FSIZE"]
     df["regn_18"] = df["REG"].replace({15: 19}).astype(int)
     df["psu_id"] = df["REG"].astype(int).astype(str) + "_" + df["RPSU"].fillna(0).astype(int).astype(str)
     return df
+
+
+def _hgc_to_years(hgc_level: pd.Series, grade: pd.Series) -> np.ndarray:
+    """Map PSA HGC level/grade codes to harmonized years of schooling proxy."""
+    lvl = hgc_level.fillna(0).to_numpy(dtype=float)
+    grd = grade.fillna(0).to_numpy(dtype=float)
+    return np.where(
+        grd >= 10000,
+        np.where(grd >= 60000, 14.0, np.where(grd >= 34000, 12.0, np.where(grd >= 24000, 10.0, 6.0))),
+        np.where(lvl == 1, 4.0, np.where(lvl == 2, 10.0, np.where(lvl == 3, 12.0, np.where(lvl >= 4, 14.0, 0.0)))),
+    )
+
+
+def attach_basket_col(
+    df: pd.DataFrame,
+    basket: pd.DataFrame,
+    col: str = "dlf_4_owner_mo",
+    *,
+    theta: float = DEFAULT_EQUIV_ELASTICITY,
+    annualize: bool = True,
+    cpi_mult: dict[int, float] | float = 1.0,
+) -> np.ndarray:
+    """Vectorized regional-urban basket lookup scaled by (fsize/4)^theta (fallback to urban=1)."""
+    lut = basket.set_index(["regn", "urb"])[col]
+    urb_fb = basket[basket["urb"] == 1].set_index("regn")[col]
+    regn_arr = df["regn_18"].to_numpy(dtype=int)
+    urb_arr = df["urb"].to_numpy(dtype=int)
+    base = lut.reindex(pd.MultiIndex.from_arrays([regn_arr, urb_arr])).to_numpy(dtype=float, copy=True)
+    miss = ~np.isfinite(base)
+    if np.any(miss):
+        base[miss] = pd.Series(regn_arr[miss]).map(urb_fb).to_numpy(dtype=float)
+    if isinstance(cpi_mult, dict):
+        mult = df["regn_18"].map(cpi_mult).fillna(1.0).to_numpy(dtype=float)
+    else:
+        mult = float(cpi_mult)
+    scale = (df["fsize"].to_numpy(dtype=float) / 4.0) ** theta
+    return base * mult * (12.0 if annualize else 1.0) * scale
 
 
 def load_fies_lfs_2023_hh_and_members(con, depdev_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -610,16 +636,7 @@ def load_fies_lfs_2023_hh_and_members(con, depdev_dir: Path) -> tuple[pd.DataFra
     """
     mdf = con.execute(q_mem).df()
     mdf["regn_18"] = harmonize_regn_18(mdf["regn_raw"].fillna(-1).to_numpy(), mdf["wprov"].fillna(-1).to_numpy())
-    # Derive harmonized years of schooling proxy from LC07_HGC_LEVEL / LC07_GRADE
-    lvl = mdf["hgc_level"].fillna(0).to_numpy(dtype=float)
-    grd = mdf["grade"].fillna(0).to_numpy(dtype=float)
-    # Approximate mapping: 0=none, 1=elem(0-6), 2=JHS(7-10), 3=SHS(11-12), 4/5=postsec/college(12-16)
-    yrs = np.where(
-        grd >= 10000,
-        np.where(grd >= 60000, 14.0, np.where(grd >= 40000, 12.0, np.where(grd >= 34000, 12.0, np.where(grd >= 24000, 10.0, np.where(grd >= 10000, 6.0, 0.0))))),
-        np.where(lvl == 1, 4.0, np.where(lvl == 2, 10.0, np.where(lvl == 3, 12.0, np.where(lvl >= 4, 14.0, 0.0)))),
-    )
-    mdf["yrs_school"] = yrs
+    mdf["yrs_school"] = _hgc_to_years(mdf["hgc_level"], mdf["grade"])
     mdf["occ_major"] = np.where(mdf["occ_raw"].fillna(-1) >= 10, (mdf["occ_raw"].fillna(0) // 1000), mdf["occ_raw"].fillna(-1)).astype(int)
     mdf["ind_major"] = np.where(mdf["ind_raw"].fillna(-1) >= 100, (mdf["ind_raw"].fillna(0) // 100), mdf["ind_raw"].fillna(-1)).astype(int)
 
@@ -700,13 +717,7 @@ def load_fies_lfs_2023_hh_and_members(con, depdev_dir: Path) -> tuple[pd.DataFra
     hdf["psu_id"] = hdf["domain_id"] + "_" + hdf["rpsu"].astype(str)
     hdf["pcinc"] = hdf["toinc"] / hdf["fsize"]
     hdf["pcexp"] = hdf["totex"] / hdf["fsize"]
-    hg = hdf["head_grade_raw"].fillna(0).to_numpy(dtype=float)
-    hl = hdf["head_hgc_level"].fillna(0).to_numpy(dtype=float)
-    hdf["head_yrs_sch"] = np.where(
-        hg >= 10000,
-        np.where(hg >= 60000, 14.0, np.where(hg >= 40000, 12.0, np.where(hg >= 34000, 12.0, np.where(hg >= 24000, 10.0, np.where(hg >= 10000, 6.0, 0.0))))),
-        np.where(hl == 1, 4.0, np.where(hl == 2, 10.0, np.where(hl == 3, 12.0, np.where(hl >= 4, 14.0, 0.0)))),
-    )
+    hdf["head_yrs_sch"] = _hgc_to_years(hdf["head_hgc_level"], hdf["head_grade_raw"])
     return hdf, mdf
 
 
@@ -754,21 +765,6 @@ def weighted_quantile(vals, q, w):
     p = (cw - 0.5 * uwt) / cw[-1]
     res = np.interp(q, p, uv)
     return float(res) if np.isscalar(q) else res
-
-
-def weighted_corr(x: np.ndarray, y: np.ndarray, w: np.ndarray) -> float:
-    x, y, w = np.asarray(x, float), np.asarray(y, float), np.asarray(w, float)
-    ok = np.isfinite(x) & np.isfinite(y) & np.isfinite(w) & (w > 0)
-    x, y, w = x[ok], y[ok], w[ok]
-    ws = w.sum()
-    if ws <= 0:
-        return float("nan")
-    mx, my = np.sum(w * x) / ws, np.sum(w * y) / ws
-    vx = np.sum(w * (x - mx) ** 2) / ws
-    vy = np.sum(w * (y - my) ** 2) / ws
-    if vx <= 0 or vy <= 0:
-        return float("nan")
-    return float(np.sum(w * (x - mx) * (y - my)) / (ws * np.sqrt(vx * vy)))
 
 
 def taylor_se_ratio(
@@ -859,139 +855,12 @@ def pava_isotonic(y: np.ndarray, w: np.ndarray, increasing: bool = True) -> np.n
     return out if increasing else -out
 
 
-# =============================================================================
-# 2025 Philippine Statutory Gross-to-Net / Net-to-Gross Engine
-# Sources: RA 11199 (SSS Jan 2025), RA 11223 (PhilHealth 2025),
-#          HDMF Circular No. 460 (Pag-IBIG), RA 10963 (TRAIN 2023-2025+)
-# =============================================================================
-def sss_2025(gross_mo: float) -> dict[str, float]:
-    """Jan 2025 SSS schedule (RA 11199): 15% total (5% EE, 10% ER), MSC PHP 5,000-35,000."""
-    g = max(0.0, float(gross_mo))
-    msc = float(np.clip(np.floor((g + 250.0) / 500.0) * 500.0, 5000.0, 35000.0))
-    return {
-        "msc": msc,
-        "ee": round(0.05 * msc, 2),
-        "er": round(0.10 * msc, 2),
-        "ec": 10.0 if msc < 15000.0 else 30.0,
-    }
-
-
-def philhealth_2025(gross_mo: float) -> dict[str, float]:
-    """2025 PhilHealth schedule (RA 11223): 5% total (2.5% EE, 2.5% ER), floor PHP 10k, cap PHP 100k."""
-    base = float(np.clip(max(0.0, float(gross_mo)), 10000.0, 100000.0))
-    return {
-        "base": base,
-        "ee": round(0.025 * base, 2),
-        "er": round(0.025 * base, 2),
-    }
-
-
-def pagibig_2025(gross_mo: float) -> dict[str, float]:
-    """Pag-IBIG schedule (HDMF Circ. No. 460): 2% EE (>PHP 1,500) capped at PHP 10,000 MFS (max PHP 200)."""
-    g = max(0.0, float(gross_mo))
-    mfs = min(g, 10000.0)
-    ee_rate = 0.01 if g <= 1500.0 else 0.02
-    return {
-        "mfs": mfs,
-        "ee": round(ee_rate * mfs, 2),
-        "er": round(0.02 * mfs, 2),
-    }
-
-
-def train_2025_annual_tax(taxable_annual: float) -> float:
-    """RA 10963 (TRAIN Law) personal income tax schedule effective 2023-2025+."""
-    x = max(0.0, float(taxable_annual))
-    if x <= 250000.0:
-        return 0.0
-    if x <= 400000.0:
-        return 0.15 * (x - 250000.0)
-    if x <= 800000.0:
-        return 22500.0 + 0.20 * (x - 400000.0)
-    if x <= 2000000.0:
-        return 102500.0 + 0.25 * (x - 800000.0)
-    if x <= 8000000.0:
-        return 402500.0 + 0.30 * (x - 2000000.0)
-    return 2202500.0 + 0.35 * (x - 8000000.0)
-
-
-def gross_to_net_2025(gross_mo: float, include_13th_month: bool = False) -> dict[str, float]:
-    """Compute exact 2025 monthly take-home pay, statutory deductions, withholding tax, and employer cost."""
-    g = max(0.0, float(gross_mo))
-    s = sss_2025(g)
-    ph = philhealth_2025(g)
-    pi = pagibig_2025(g)
-    ee_contrib = s["ee"] + ph["ee"] + pi["ee"]
-    er_contrib = s["er"] + s["ec"] + ph["er"] + pi["er"]
-
-    # Statutory EE contributions are tax-exempt; 13th month exempt up to PHP 90,000/yr
-    base_taxable_yr = max(0.0, 12.0 * (g - ee_contrib))
-    excess_13th = max(0.0, g - 90000.0) if include_13th_month else 0.0
-    tax_yr = train_2025_annual_tax(base_taxable_yr + excess_13th)
-    tax_mo = tax_yr / 12.0
-
-    net_basic_mo = g - ee_contrib - (train_2025_annual_tax(base_taxable_yr) / 12.0)
-    if include_13th_month:
-        net_eff_mo = (12.0 * (g - ee_contrib) + g - tax_yr) / 12.0
-        er_cost_mo = g * (13.0 / 12.0) + er_contrib
-    else:
-        net_eff_mo = net_basic_mo
-        er_cost_mo = g + er_contrib
-
-    return {
-        "gross_mo": round(g, 2),
-        "sss_ee": s["ee"],
-        "sss_er": s["er"],
-        "sss_ec": s["ec"],
-        "philhealth_ee": ph["ee"],
-        "philhealth_er": ph["er"],
-        "pagibig_ee": pi["ee"],
-        "pagibig_er": pi["er"],
-        "ee_contrib_mo": round(ee_contrib, 2),
-        "er_contrib_mo": round(er_contrib, 2),
-        "tax_mo": round(tax_mo, 2),
-        "net_mo": round(net_eff_mo, 2),
-        "net_basic_mo": round(net_basic_mo, 2),
-        "total_wedge_mo": round(g - net_basic_mo, 2),
-        "employer_cost_mo": round(er_cost_mo, 2),
-    }
-
-
-def solve_gross_from_net_2025(target_net_mo: float, include_13th_month: bool = False) -> dict[str, float]:
-    """Invert 2025 PH statutory deduction & tax schedule via exact bisection (tol < PHP 0.005)."""
-    target = max(0.0, float(target_net_mo))
-    lo = 0.0
-    hi = max(target * 1.8 + 5000.0, 20000.0)
-    while gross_to_net_2025(hi, include_13th_month=include_13th_month)["net_mo"] < target:
-        hi *= 1.5
-    for _ in range(80):
-        mid = 0.5 * (lo + hi)
-        if gross_to_net_2025(mid, include_13th_month=include_13th_month)["net_mo"] < target:
-            lo = mid
-        else:
-            hi = mid
-        if hi - lo < 1e-4:
-            break
-    # Evaluate exact ceiling rounded to centavos
-    res = gross_to_net_2025(round(hi, 2), include_13th_month=include_13th_month)
-    return res
-
-
-def _self_test_statutory() -> None:
-    for tgt in (12000.0, 20000.0, 30000.0, 45000.0, 80000.0, 150000.0):
-        r = solve_gross_from_net_2025(tgt, include_13th_month=False)
-        err = abs(r["net_mo"] - tgt)
-        assert err < 0.05, f"Tax inversion mismatch at {tgt}: got {r['net_mo']} (err={err})"
-        r13 = solve_gross_from_net_2025(tgt, include_13th_month=True)
-        err13 = abs(r13["net_mo"] - tgt)
-        assert err13 < 0.05, f"13th-mo inversion mismatch at {tgt}: got {r13['net_mo']} (err={err13})"
-    # Verify spot checks: MSC floor/cap, PhilHealth floor/cap, Pag-IBIG cap
-    assert sss_2025(4000)["ee"] == 250.0 and sss_2025(40000)["ee"] == 1750.0
-    assert philhealth_2025(8000)["ee"] == 250.0 and philhealth_2025(120000)["ee"] == 2500.0
-    assert pagibig_2025(25000)["ee"] == 200.0
-    assert train_2025_annual_tax(250000) == 0.0
-    assert abs(train_2025_annual_tax(400000) - 22500.0) < 1e-6
-    print("[dls_io] Statutory 2025 tax/SSS/PhilHealth/Pag-IBIG self-test PASSED.")
-
-
-if __name__ == "__main__":
-    _self_test_statutory()
+# Re-export 2025 Philippine Statutory Tax Engine from standalone ph_tax_2025 module
+from ph_tax_2025 import (  # noqa: E402, F401
+    gross_to_net_2025,
+    pagibig_2025,
+    philhealth_2025,
+    solve_gross_from_net_2025,
+    sss_2025,
+    train_2025_annual_tax,
+)

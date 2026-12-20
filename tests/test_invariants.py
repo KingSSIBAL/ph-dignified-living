@@ -1,11 +1,15 @@
-"""Automated invariance, provenance, tax-parity, and publication-gate tests for Philippine Dignified Living Cost v2.0."""
+"""Automated invariance, provenance, tax-parity, security, and publication-gate tests for Philippine Dignified Living Cost v2.0."""
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
+import math
+import py_compile
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +20,17 @@ FETCHED = ROOT / "data" / "fetched"
 DOCS = ROOT / "docs"
 
 sys.path.insert(0, str(ROOT))
-from dls_io import gross_to_net_2025, solve_gross_from_net_2025
+from dls_io import (
+    attach_basket_col,
+    atomic_path,
+    gross_to_net_2025,
+    pava_isotonic,
+    solve_gross_from_net_2025,
+    sql_ident,
+    sql_path,
+    train_2025_annual_tax,
+    weighted_quantile,
+)
 
 
 def test_statutory_2025_tax_engine() -> None:
@@ -32,26 +46,61 @@ def test_statutory_2025_tax_engine() -> None:
     assert hi["philhealth_ee"] == 2500.0 # 2.5% of PHP 100,000 cap
     assert hi["pagibig_ee"] == 200.0     # cap PHP 200/mo
 
-    for g in (12000.0, 15172.0, 17369.0, 21808.0, 35000.0, 65000.0, 120000.0):
-        fwd = gross_to_net_2025(g)
-        inv = solve_gross_from_net_2025(fwd["net_mo"])
-        assert abs(inv["gross_mo"] - g) < 0.05, f"Round-trip failed at PHP {g}: got {inv['gross_mo']}"
+    # TRAIN bracket kinks
+    assert train_2025_annual_tax(250000.0) == 0.0
+    assert abs(train_2025_annual_tax(400000.0) - 22500.0) < 1e-6
+    assert abs(train_2025_annual_tax(800000.0) - 102500.0) < 1e-6
+    assert abs(train_2025_annual_tax(2000000.0) - 402500.0) < 1e-6
+    assert abs(train_2025_annual_tax(8000000.0) - 2202500.0) < 1e-6
+
+    # Pag-IBIG cliff & SSS MSC discontinuity exact minimal-gross inversion
+    for g in (1500.0, 5249.0, 5249.99, 12000.0, 14749.99, 15172.0, 17369.0, 21808.0, 34749.99, 35000.0, 65000.0, 120000.0):
+        for inc13 in (False, True):
+            fwd = gross_to_net_2025(g, include_13th_month=inc13)
+            inv = solve_gross_from_net_2025(fwd["net_mo"], include_13th_month=inc13)
+            assert inv["net_mo"] >= fwd["net_mo"] - 1e-9
+            assert inv["gross_mo"] <= g + 0.01, f"Overshoot at PHP {g} (13th={inc13}): got {inv['gross_mo']}"
+            prev = gross_to_net_2025(max(0.0, inv["gross_mo"] - 0.01), include_13th_month=inc13)
+            if inv["gross_mo"] > 0.0:
+                assert prev["net_mo"] < fwd["net_mo"] - 1e-9, f"Non-minimal gross at PHP {g}"
+
+    # 13th month PHP 90,000 exemption cliff
+    t_90k = gross_to_net_2025(90000.0, include_13th_month=True)
+    t_90k_no13 = gross_to_net_2025(90000.0, include_13th_month=False)
+    assert t_90k["tax_mo"] == t_90k_no13["tax_mo"]
+    t_100k = gross_to_net_2025(100000.0, include_13th_month=True)
+    t_100k_no13 = gross_to_net_2025(100000.0, include_13th_month=False)
+    assert t_100k["tax_mo"] > t_100k_no13["tax_mo"]
+
+    # Zero, negative, and NaN sanitization
+    for bad in (0.0, -500.0, float("nan"), float("inf")):
+        r = gross_to_net_2025(bad)
+        assert r["gross_mo"] == 0.0 and r["net_mo"] == -500.0
+        inv0 = solve_gross_from_net_2025(bad)
+        assert inv0["gross_mo"] == 505.05 and inv0["net_mo"] == 0.0
 
 
 def test_calculator_js_tax_parity() -> None:
-    """Verify JavaScript tax engine inside docs/calculator.html matches Python dls_io.py within PHP 0.02."""
+    """Verify JavaScript tax engine inside docs/calculator.html matches Python ph_tax_2025.py within PHP 0.01."""
     calc_txt = (DOCS / "calculator.html").read_text(encoding="ascii")
     m = re.search(r"(function sss2025\(g\).*?function solveGross\(target\).*?\n\})", calc_txt, re.S)
     assert m, "Could not locate JS statutory tax functions in docs/calculator.html"
-    salaries = [10000, 12000, 14500, 15000, 15172, 17369, 20000, 21808, 25000, 30000,
-                35000, 40000, 50000, 65000, 80000, 100000, 120000, 150000, 200000, 250000]
-    node_js = m.group(1) + f"\nconsole.log(JSON.stringify({json.dumps(salaries)}.map(g=>({{g,fn:grossToNet(g),inv:solveGross(grossToNet(g).net)}}))));"
+    salaries = [0, -500, 1500, 1500.01, 5249, 5250, 10000, 12000, 14749.99, 14750, 15172, 17369,
+                20000, 21808, 25000, 30000, 34749.99, 34750, 35000, 40000, 50000, 65000, 80000,
+                100000, 120000, 150000, 200000, 250000]
+    node_js = (
+        m.group(1)
+        + f"\nconst out = {json.dumps(salaries)}.map(g=>({{g,fn:grossToNet(g),inv:solveGross(grossToNet(g).net)}}));"
+        + "\nout.push({g: 'NaN', fn: grossToNet(NaN), inv: solveGross(NaN)});"
+        + "\nconsole.log(JSON.stringify(out));"
+    )
     res = subprocess.run(["node", "-e", node_js], capture_output=True, text=True, check=True)
     for row in json.loads(res.stdout):
-        py_fn = gross_to_net_2025(row["g"])
-        py_inv = solve_gross_from_net_2025(py_fn["net_mo"])
-        assert abs(row["fn"]["net"] - py_fn["net_mo"]) < 0.02
-        assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) < 0.02
+        g_py = float("nan") if row["g"] == "NaN" else float(row["g"])
+        py_fn = gross_to_net_2025(g_py)
+        py_inv = solve_gross_from_net_2025(float("nan") if row["g"] == "NaN" else py_fn["net_mo"])
+        assert abs(row["fn"]["net"] - py_fn["net_mo"]) <= 0.01, f"Forward mismatch at {row['g']}"
+        assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) <= 0.01, f"Inverse mismatch at {row['g']}"
 
 
 def test_psa_tab16_exact_anchor() -> None:
@@ -107,7 +156,7 @@ def test_lpw_shares_and_fusion_bounds() -> None:
 
 def test_all_e1_feeds_referenced_downstream() -> None:
     """Verify every e1_*.csv file in data/fetched/ is actively read by at least one stage script (02-09)."""
-    stage_srcs = {py.name: py.read_text(encoding="utf-8") for py in sorted(ROOT.glob("0[2-9]*.py")) + sorted(ROOT.glob("0[46]b*.py"))}
+    stage_srcs = {py.name: py.read_text(encoding="utf-8") for py in sorted(ROOT.glob("0[2-9]*.py")) + sorted(ROOT.glob("stage07_*.py"))}
     e1_files = sorted(FETCHED.glob("e1_*.csv"))
     assert len(e1_files) >= 16
     for e1 in e1_files:
@@ -133,3 +182,107 @@ def test_docs_pure_ascii_and_16_figures() -> None:
     for p in pngs:
         assert p.stat().st_size >= 30 * 1024, f"Figure too small: {p.name}"
     assert (DOCS / ".nojekyll").exists()
+
+
+def test_report_html_security_and_links() -> None:
+    """Verify XSS escaping in _inline_md, zero unrendered .md links, and safe DOM in calculator.html."""
+    spec = importlib.util.spec_from_file_location("s09", ROOT / "09_sync_report.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    xss = mod._inline_md('[lbl](https://example.com/"onclick="alert(1))')
+    assert '"onclick=' not in xss
+    rel = mod._inline_md("See [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md)")
+    assert 'href="manual-datasets.html"' in rel
+
+    for hp in sorted(DOCS.glob("*.html")):
+        txt = hp.read_text(encoding="ascii")
+        assert not re.findall(r"\[[^\]]+\]\([^)]+\)", txt), f"Unrendered markdown link in {hp.name}"
+
+    calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+    assert "innerHTML" not in calc, "calculator.html should use safe DOM nodes instead of innerHTML"
+    assert not re.search(r"<option[^>]*>[^<]*<span", calc), "Invalid <span> inside <option> in calculator.html"
+
+
+def test_dls_io_core_helpers() -> None:
+    """Verify sql_ident, sql_path, atomic_path rollback, weighted_quantile, pava_isotonic, and attach_basket_col."""
+    assert sql_ident('col"name') == '"col""name"'
+    assert sql_path(Path("/tmp/o'brien/data.csv")) == "/tmp/o''brien/data.csv"
+
+    with tempfile.TemporaryDirectory() as td:
+        target = Path(td) / "out.txt"
+        target.write_text("orig", encoding="utf-8")
+        try:
+            with atomic_path(target) as tmp:
+                tmp.write_text("partial", encoding="utf-8")
+                raise RuntimeError("boom")
+        except RuntimeError:
+            pass
+        assert target.read_text(encoding="utf-8") == "orig"
+        assert list(Path(td).glob("*.tmp")) == []
+
+    assert math.isclose(weighted_quantile([10.0, 20.0, 30.0], 0.5, [1.0, 1.0, 1.0]), 20.0)
+    iso = pava_isotonic([1.0, 3.0, 2.0, 4.0], [1.0, 1.0, 1.0, 1.0], increasing=True)
+    assert np.all(np.diff(iso) >= -1e-12)
+
+    basket = pd.DataFrame([{"regn": 13, "urb": 1, "dlf_4_owner_mo": 25000.0}, {"regn": 4, "urb": 1, "dlf_4_owner_mo": 22000.0}])
+    df = pd.DataFrame([{"regn_18": 13, "urb": 2, "fsize": 4.0}, {"regn_18": 4, "urb": 1, "fsize": 4.0}])
+    vals = attach_basket_col(df, basket, "dlf_4_owner_mo", annualize=False)
+    assert np.allclose(vals, [25000.0, 22000.0])
+
+
+def test_all_python_modules_compile() -> None:
+    """Verify every Python module in the repository compiles cleanly."""
+    for py in sorted(list(ROOT.glob("*.py")) + list(ROOT.glob("tests/*.py"))):
+        py_compile.compile(str(py), doraise=True)
+
+
+def test_inline_md_bare_urls_and_edge_cases() -> None:
+    """Verify bare URL entity boundaries, balanced parens, unclosed code fence flush, and ref section stop."""
+    spec = importlib.util.spec_from_file_location("s09_edge", ROOT / "09_sync_report.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # Quoted / bracketed bare URLs must not swallow HTML entity tails
+    q1 = mod._inline_md('See "https://example.com/a" and <https://example.com/b>')
+    assert 'href="https://example.com/a"' in q1 and "&quot;" in q1
+    assert 'href="https://example.com/b"' in q1 and "&lt;" in q1 and "&gt;" in q1
+    assert "&quot;</a>" not in q1 and "&gt;</a>" not in q1
+
+    # Query string &amp; must stay intact; balanced parens stay inside href; outer parens stay outside
+    q2 = mod._inline_md("(https://example.com/path_(PH)?a=1&b=2);")
+    assert 'href="https://example.com/path_(PH)?a=1&amp;b=2"' in q2
+    assert q2.endswith(");")
+
+    # Parenthesized Elsevier DOIs & Wikipedia URLs inside Markdown links must not truncate
+    q3 = mod._inline_md("[DOI](https://doi.org/10.1016/0304-3878(92)90001-P)")
+    assert 'href="https://doi.org/10.1016/0304-3878(92)90001-P"' in q3
+    roadmap = (DOCS / "roadmap.html").read_text(encoding="ascii")
+    assert 'href="https://doi.org/10.1016/0304-3878(92)90001-P"' in roadmap
+    assert 'href="https://doi.org/10.1016/0304-4076(76)90009-9"' in roadmap
+    assert '18 PDFs' not in (DOCS / "manual-datasets.html").read_text(encoding="ascii")
+
+    # Unclosed fenced code block at EOF must still flush <pre>
+    page = mod._render_md_page("T", "S", "Intro\n```\nx = 1")
+    assert "<pre>x = 1</pre>" in page
+
+
+def test_references_and_calculator_math_invariants() -> None:
+    """Verify README/METHODOLOGY reference parity, zero stale LTFRB/Mastrucci labels, and calculator payload."""
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    meth = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
+    r_refs = readme.split("## References\n", 1)[1].strip()
+    m_refs = meth.split("## References\n", 1)[1].strip()
+    assert r_refs == m_refs, "METHODOLOGY.md References drifted from README.md"
+
+    for fn in ("README.md", "METHODOLOGY.md", "DATA_POLICY.md", "LITERATURE_AND_DATA_ROADMAP.md", "09_sync_report.py"):
+        txt = (ROOT / fn).read_text(encoding="utf-8")
+        assert "18 LTFRB" not in txt, f"Stale '18 LTFRB' found in {fn}"
+
+    calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+    assert "Mastrucci et al. (2021)" in calc and "Mastrucci (2022)" not in calc
+    assert '"p3_elec":' in calc and '"p1_food_raw":' in calc
+    assert "Number.isFinite(incVal)" in calc
+    assert "!isNaN(incVal)" not in calc

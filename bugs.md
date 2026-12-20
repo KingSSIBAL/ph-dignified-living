@@ -32,8 +32,8 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
    - Verified `solve_gross_from_net_2025()` inverts `gross_to_net_2025()` to `< PHP 0.05` across PHP 12,000-150,000/mo (both 12-mo and 13th-mo schedules) plus floor/cap unit assertions for SSS (RA 11199), PhilHealth (RA 11223), Pag-IBIG (HDMF Circ. 460), and TRAIN (RA 10963).
    - Verified JavaScript mirror in `docs/calculator.html` against Python `dls_io.py` outputs.
 
-8. **Anker NFNH Internal Consistency Check:**
-   - Bottom-up 10-pillar national 4-pax DLF (`PHP 21,896/mo`) vs. independent strict Anker NFNH benchmark (`PHP 20,741/mo`): divergence `+5.57%`, well within the `+/- 25%` gate.
+8. **Anker NFNH Internal Consistency Check (Historical v1.0 Gate):**
+   - Historical v1.0 baseline: bottom-up 10-pillar national 4-pax DLF (`PHP 21,896/mo`) vs. strict Anker NFNH benchmark (`PHP 20,741/mo`, divergence `+5.57%`). Current v2.0.1 after NCR/MWSS calibration: `PHP 21,808/mo` vs. `PHP 20,469/mo` (`+6.54%`, well within the `+/- 25%` gate).
 
 9. **Washington Group PWD Extra-Cost Robustness:**
    - Composite non-health SoL (`WG-SS >= 3`, age-65+ controlled): `+2.19%` (`SE = 0.75`, `t = -2.95`).
@@ -43,7 +43,7 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
 
 10. **NCR Urban-Only Stratum & D3/D4 Weight Parity (Planner Review Fix):**
     - *Issue:* `03_bottom_up_dignified_basket.py` fell back to all NCR when `urb == 2` was empty, creating a phantom `NCR Rural` row and double-counting NCR's population (`13.86M`), while weighting by `pop_w` instead of `mem_w`.
-    - *Fix:* Skipped empty strata (exact **35 real strata**, matching `d3_vol2_granular_nonfood.csv`) and switched `d3` weights to `mem_w`. Post-fix parity: `d3` national 4-pax DLF (`PHP 21,553.40/mo`) vs. `d4` multiverse baseline (`PHP 21,553.41/mo`, diff `-PHP 0.01`).
+    - *Fix:* Skipped empty strata (exact **35 real strata**, matching `d3_vol2_granular_nonfood.csv`) and switched `d3` weights to `mem_w`. Post-fix parity at v1.0: `d3` national 4-pax DLF (`PHP 21,553.40/mo`) vs. `d4` multiverse baseline (`PHP 21,553.41/mo`, diff `-PHP 0.01`); current v2.0.1 parity after Vol. 2/MWSS updates: `PHP 21,808/mo`.
 
 11. **2-Digit PSOC `CC14_MAJOR_OCC` Grouping (Planner Review Fix):**
     - *Issue:* `FIES-LFS PUF 2025 Household Members.CSV` encodes `CC14_MAJOR_OCC` as 2-digit PSOC (`'01'..'96'`). Filtering `occ_major == 1..9` accidentally kept only Armed Forces codes (`'01'..'03'`) and dropped all 9 civilian occupation groups.
@@ -51,10 +51,10 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
 
 12. **Elimination of Fortification Double-Counting & Rent+Util Alignment (Planner Review Fix):**
     - *Issue:* Baseline `dlf_yr` already incorporates RA 8976 fortified food, so subtracting an additional fortification saving pushed costs below the fortified floor. Lever 4 also capped `ACTRENT` alone instead of `cash_housing_util`.
-    - *Fix:* Reframed Lever 1 as the **averted unfortified gap** (`Unfortified -> 90% RA 8976 fortified`: `-9.13 pp` / `10.40M` persons at `PHP 2.96B/yr`), aligned Lever 4 to cap `cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT` at `30%` of cash income for B40 renters (`-0.02 pp`), and defined Lever 9 (`Integrated Dignity Package`) strictly as **Levers 2-7** (`-5.17 pp`, `5.88M` lifted, `PHP 362.0B/yr`).
+    - *Fix:* Reframed Lever 1 as the **averted unfortified gap** (`Unfortified -> 90% RA 8976 fortified`: v1.0 `-9.13 pp` / `10.40M` persons; current v2.0.1 `-8.95 pp` / `10.19M` persons at `PHP 2.96B/yr`), aligned Lever 4 to cap `cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT` at `30%` of cash income for B40 renters (`-0.02 pp`), and defined Lever 9 (`Integrated Dignity Package`) strictly as **Levers 2-7** (v1.0: `-5.17 pp`, `5.88M` lifted, `PHP 362.0B/yr`; current v2.0.1: `-3.56 pp`, `4.05M` lifted, `PHP 368.69B/yr`).
 
-13. **Crossref DOI Verification (`10/10` HTTP 200):**
-    - Fixed regex truncation of parenthesized Elsevier DOI `10.1016/0304-3878(92)90001-P` and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). All 10 DOIs verified HTTP 200 in `data/fetched/verified_dois.csv`.
+13. **Crossref DOI Verification (Historical v1.0 `10/10` -> Current v2.0.1 `41/41` HTTP 200):**
+    - Fixed regex truncation of parenthesized Elsevier DOI `10.1016/0304-3878(92)90001-P` and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). Expanded bibliography now verifies `41/41` DOIs HTTP 200 in `data/fetched/verified_dois.csv`.
 
 ## v2.0 Audit and Fixes
 
@@ -87,8 +87,8 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
 
 21. **Local Official Agency Data Integration (28 Downloaded Files, `13 live OK + 3 local OK = 16 OK, 0 ERR, 5 MANUAL`):**
     - *MWSS-RO CY 2023-2026 Signed Water Tariffs (8 PDFs):* Replaced ballpark NCR `PHP 55.00/m3` water rate with exact signed 15 m3 all-in average **`PHP 29.98/m3`** (`PHP 449.77/mo`; MWCI `PHP 407.81`, Maynilad `PHP 491.74`; CY 2026 `PHP 476.79`, `+6.01%`). Also calibrated C. Luzon (`34.00/m3`) and CALABARZON (`33.00/m3`). Net impact: National 4-pax DLF `PHP 21,867 -> PHP 21,808/mo`, `P0_DLF 38.73% -> 38.58%`, NCR water allocation `PHP 825 -> PHP 700.03/mo` (`0.90 * Vol. 2 empirical`).
-    - *LTFRB Official Fare Guides (18 PDFs):* Corrected effective date of 2026 fare adjustments from indicative "March 2026" to exact **September 28, 2026** across 8 commuter modes (`10 km` Trad PUJ `PHP 23.75 -> 26.00`, `+9.47%`; Modern PUJ `PHP 28.25 -> 31.50`, `+11.50%`; PUB City Ord `PHP 24.25 -> 27.50`, Aircon `PHP 28.25 -> 33.00`).
-    - *BSP RREPI (`rrepi.xls`, 667 rows):* Parsed annual & quarterly 2016-2024 bank-appraised new-home indices (`2021->2024` NCR `+18.8%`, AONCR `+22.6%`) and added external validation rows in `d3_external_benchmark_validation.csv` (now 7 checks).
+    - *LTFRB Official Fare Guides (8 official PDFs across 8 commuter modes):* Corrected effective date of 2026 fare adjustments from indicative "March 2026" to exact **September 28, 2026** across 8 commuter modes (`10 km` Trad PUJ `PHP 23.75 -> 26.00`, `+9.47%`; Modern PUJ `PHP 28.25 -> 31.50`, `+11.50%`; PUB City Ord `PHP 24.25 -> 27.50`, Aircon `PHP 28.25 -> 33.00`).
+    - *BSP RREPI (`rrepi.xls`, 667 rows):* Parsed annual & quarterly 2016-2024 bank-appraised new-home indices (`2021->2024` NCR `+18.8%`, AONCR `+22.6%`) and added external validation rows in `d3_external_benchmark_validation.csv` (7 checks at Entry #21; expanded to 8 checks in Entry #22).
     - *WHO/UNICEF JMP WASH & Nutrition:* Automated live via World Bank WDI API (`14` indicators, `127` rows, `2015-2024`), removed redundant ILOSTAT bulk entry, replaced broken `enutrition` (HTTP 500) with `fnri.dost.gov.ph`, and linked PRESYO-PH (`https://presyo.icsc.ngo/`).
 
 22. **Full Downstream Wiring, Sept 2026 Statutory Shock, Automated Tests & CI (v2.0.1):**
@@ -96,4 +96,10 @@ All pipeline, schema, statistical, numerical, and documentation issues detected 
     - Modeled Post-Sept 28, 2026 Statutory Shock (`LTFRB +11.30%` + `MWSS-RO +6.01%`): `P0_DLF` rises to `42.62%` (`+4.04 pp` vs 2025, `+0.29 pp` / `+332.7k` persons beyond CPI projection) and added interactive toggle in `docs/calculator.html`.
     - Caught & fixed `dls_safe_water` / `dls_sanitation_hygiene` key names in Stage 02's JMP calibration helper and `philhealth_ee` / `pagibig_ee` keys in `tests/test_invariants.py`.
     - Added `tests/test_invariants.py` (**9/9 PASS**) and `.github/workflows/ci.yml`.
+
+23. **Audit-Fixes Patch, DR-ATT PWD Severity & Full Refresh (v2.0.2):**
+    - Applied modular audit-fixes patch splitting out `ph_tax_2025.py` (exact piecewise centavo inversion across SSS MSC and Pag-IBIG discontinuities), `stage01_external.py`, `stage01_manual.py`, `stage07_policy.py`, and `stage09_calculator.py`, plus `sql_ident`/`sql_path`/`atomic_path`, HTML XSS escaping and safe DOM rendering, and `py_compile` + expanded tests (`14/14 PASS`).
+    - Fixed three issues surfaced during verification and refresh: (a) escaped `"\\u00b7"` in `stage09_calculator.py` so `document.createTextNode` renders a middle dot rather than literal `&#183;`; (b) restored dropped `rg` and removed redundant `* 12.0 * ((fs / 4.0) ** 0.73)` after `attach_basket_col(...)` in `06_living_wage_and_archetypes.py`; (c) upgraded treated-only `Moderate PWD` / `Severe PWD` subgroups in `06b_intrahousehold_dml_and_rif_wages.py` from pooled AIPW `phi` to a 5-fold PSU-grouped Doubly-Robust ATT vs. non-PWD controls (`+3.65%`, SE `0.90`; `+2.85%`, SE `0.79`).
+    - Re-ran Stages `04`, `04b`, `06`, `06b`, `07`, `08`, and `09` against `D:\Depdev\`: weighted `q40`/`q60` cutoffs updated Lever 5 (`-0.87 pp`), Lever 6 (`-1.21 pp`), and Lever 9 Package (`-3.91 pp`, `4.45M` lifted, `PHP 391.7B/yr`, `SW-MVPF=1.43`); consistent gross-bill Lever 8b MVPF is `0.871` (`SW-MVPF=0.871`); Theorem 4.2 WDRO LP at `PHP 150B` improves 2026 OOS deficit (`PHP 423.33B` vs. SAA `PHP 423.95B`); weighted DFL/KDE updated synthetic panel (`32.88%` chronic) and informal/formal median RIF gap (`15.8%` unexplained).
+
 

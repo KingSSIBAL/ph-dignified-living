@@ -22,26 +22,23 @@ from sklearn.model_selection import GroupKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dls_io import (
-    REGN_18_ORDER,
-    REGN_SHORT_MAP,
+    attach_basket_col,
     atomic_to_csv,
     find_fies_lfs,
     harmonize_regn_18,
     load_fies_lfs_2023_hh_and_members,
     parse_cli,
     resolve_dirs,
+    sql_path,
     weighted_mean,
     weighted_quantile,
     wls_clustered_se,
 )
 
-DAYS_6WK = 313.0 / 12.0
 
 
 def _attach_dlf(df: pd.DataFrame, basket: pd.DataFrame, mult: float = 1.0) -> np.ndarray:
-    b_map = {(int(r["regn"]), int(r["urb"])): float(r["dlf_4_owner_mo"]) for _, r in basket.iterrows()}
-    rg, u, fs = df["regn_18"].to_numpy(int), df["urb"].to_numpy(int), df["fsize"].to_numpy(float)
-    return np.array([b_map.get((int(rg[i]), int(u[i])), b_map[(int(rg[i]), 1)]) * mult * 12.0 * ((fs[i] / 4.0) ** 0.73) for i in range(len(df))], dtype=float)
+    return attach_basket_col(df, basket, "dlf_4_owner_mo", annualize=True, cpi_mult=mult)
 
 
 # =============================================================================
@@ -53,7 +50,7 @@ def _run_lpw_intrahousehold(con: duckdb.DuckDBPyConnection, depdev_dir: Path, ba
         print("[06b] Skipping LPW intrahousehold: FIES 2023 Vol. 2 not found")
         return
     h23, _ = load_fies_lfs_2023_hh_and_members(con, depdev_dir)
-    sp_rec = f_rec.as_posix().replace("'", "''")
+    sp_rec = sql_path(f_rec)
     cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_csv_auto('{sp_rec}', all_varchar=true, sample_size=50)").fetchall()]
     c_men = [c for c in cols if c.startswith(("TOTAL_3121", "TOTAL_3211"))]
     c_wom = [c for c in cols if c.startswith(("TOTAL_3122", "TOTAL_3212"))]
@@ -186,7 +183,7 @@ def _run_lpw_intrahousehold(con: duckdb.DuckDBPyConnection, depdev_dir: Path, ba
 # =============================================================================
 def _load_fl25_ml(con: duckdb.DuckDBPyConnection, depdev_dir: Path, basket: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     f_hh, f_mem = find_fies_lfs(depdev_dir, 2025)
-    sp_hh, sp_mem = f_hh.as_posix().replace("'", "''"), f_mem.as_posix().replace("'", "''")
+    sp_hh, sp_mem = sql_path(f_hh), sql_path(f_mem)
     q_hh = f"""
     WITH mr AS (
       SELECT
@@ -375,17 +372,51 @@ def _run_dml_and_dr_learner(hdf: pd.DataFrame, out_dir: Path) -> None:
         ("Q5 (Richest 20%)", q5 == 5),
         ("Urban", (df["urb"] == 1).to_numpy()),
         ("Rural", (df["urb"] == 2).to_numpy()),
-        ("Moderate PWD (WG-SS=3 only)", ((df["n_pwd_wg3"] >= 1) & (df["n_pwd_wg4"] == 0)).to_numpy() | (pwd == 0)),
-        ("Severe PWD (WG-SS=4)", (df["n_pwd_wg4"] >= 1).to_numpy() | (pwd == 0)),
     ]
+    def _psu_clustered_mean_se(vals: np.ndarray, wt: np.ndarray, psu_ids: np.ndarray) -> tuple[float, float]:
+        mu = weighted_mean(vals, wt)
+        c_sums = pd.Series(wt * (vals - mu)).groupby(psu_ids).sum().to_numpy(dtype=float)
+        g = len(c_sums)
+        w_tot = max(float(np.sum(wt)), 1e-12)
+        var_mu = (g / max(g - 1, 1)) * float(np.sum(c_sums ** 2)) / (w_tot ** 2)
+        return mu, float(np.sqrt(max(var_mu, 0.0)))
+
     for slbl, mask in subgroups:
         ms = np.asarray(mask, dtype=bool)
-        tau_s = weighted_mean(phi[ms], w[ms])
-        se_tau = float(np.sqrt(max(weighted_mean((phi[ms] - tau_s) ** 2, w[ms]) / max(ms.sum(), 1), 0.0)))
+        tau_s, se_tau = _psu_clustered_mean_se(phi[ms], w[ms], groups[ms])
         ec = (np.exp(np.clip(-tau_s / max(by, 0.05), -0.4, 1.5)) - 1.0) * 100.0
         se_ec = float(np.exp(np.clip(-tau_s / max(by, 0.05), -0.4, 1.5)) * (se_tau / max(by, 0.05)) * 100.0)
         cate_rows.append({
             "method": "DR-Learner (Kennedy 2023)", "subgroup": slbl, "n_hh": int(ms.sum()),
+            "cate_sol_effect": round(tau_s, 4), "se_sol_effect": round(se_tau, 4),
+            "extra_cost_pct": round(ec, 2), "se_extra_cost_pct": round(se_ec, 2),
+            "ci95_low_pct": round(ec - 1.96 * se_ec, 2), "ci95_high_pct": round(ec + 1.96 * se_ec, 2),
+        })
+
+    # Treated-only severity tiers: 5-fold PSU-grouped Doubly-Robust ATT vs non-PWD controls (pwd == 0)
+    for slbl, sev_mask in [
+        ("Moderate PWD (WG-SS=3 only)", ((df["n_pwd_wg3"] >= 1) & (df["n_pwd_wg4"] == 0)).to_numpy()),
+        ("Severe PWD (WG-SS=4)", (df["n_pwd_wg4"] >= 1).to_numpy()),
+    ]:
+        sev_b = np.asarray(sev_mask, dtype=bool)
+        cmp_mask = sev_b | (pwd == 0)
+        A_s = sev_b[cmp_mask].astype(int)
+        X_s = X[cmp_mask]
+        w_s = w[cmp_mask]
+        g_s = groups[cmp_mask]
+        res0_s = (sol - mu0_oof)[cmp_mask]
+        e_s = np.zeros(len(A_s), dtype=float)
+        for tr, va in GroupKFold(n_splits=5).split(X_s, A_s, g_s):
+            m_es = HistGradientBoostingClassifier(max_iter=80, max_depth=4, random_state=42).fit(X_s[tr], A_s[tr], sample_weight=w_s[tr])
+            e_s[va] = np.clip(m_es.predict_proba(X_s[va])[:, 1], 0.005, 0.95)
+        p_bar = weighted_mean(A_s.astype(float), w_s)
+        psi_att = (A_s * res0_s - (1.0 - A_s) * (e_s / (1.0 - e_s)) * res0_s) / max(p_bar, 1e-6)
+        psi_att = np.clip(psi_att, -4.0, 4.0)
+        tau_s, se_tau = _psu_clustered_mean_se(psi_att, w_s, g_s)
+        ec = (np.exp(np.clip(-tau_s / max(by, 0.05), -0.4, 1.5)) - 1.0) * 100.0
+        se_ec = float(np.exp(np.clip(-tau_s / max(by, 0.05), -0.4, 1.5)) * (se_tau / max(by, 0.05)) * 100.0)
+        cate_rows.append({
+            "method": "DR-ATT (Cross-Fitted)", "subgroup": slbl, "n_hh": int(sev_b.sum()),
             "cate_sol_effect": round(tau_s, 4), "se_sol_effect": round(se_tau, 4),
             "extra_cost_pct": round(ec, 2), "se_extra_cost_pct": round(se_ec, 2),
             "ci95_low_pct": round(ec - 1.96 * se_ec, 2), "ci95_high_pct": round(ec + 1.96 * se_ec, 2),
@@ -428,8 +459,7 @@ def _run_dml_and_dr_learner(hdf: pd.DataFrame, out_dir: Path) -> None:
         ("Head 10+ yrs schooling", (dc["head_yrs_sch"] >= 10).to_numpy()),
     ]:
         ms = np.asarray(mask, dtype=bool)
-        ate = weighted_mean(phi_c[ms], wc[ms])
-        se = float(np.sqrt(max(weighted_mean((phi_c[ms] - ate) ** 2, wc[ms]) / max(ms.sum(), 1), 0.0)))
+        ate, se = _psu_clustered_mean_se(phi_c[ms], wc[ms], gc[ms])
         cc_rows.append({
             "subgroup": slbl, "n_hh": int(ms.sum()),
             "dr_child_lt6_2nd_earner_effect_pp": round(ate * 100.0, 2),
@@ -463,10 +493,24 @@ def _run_rif_wage_gap(wdf: pd.DataFrame, out_dir: Path) -> None:
                 d["occ_major"].isin([1, 2, 3]).astype(float).to_numpy(),
                 d["ind_major"].between(1, 3).astype(float).to_numpy(),
             ])
-        Xa, Xb = _X(df_a), _X(df_b)
+        Xa_full, Xb_full = _X(df_a), _X(df_b)
         wa, wb = df_a["pw"].to_numpy(float), df_b["pw"].to_numpy(float)
+        # Drop covariates that are constant in reference group A (e.g. urb==1 in NCR) to avoid intercept collinearity
+        keep_cols = [0] + [j for j in range(1, Xa_full.shape[1]) if float(np.std(Xa_full[:, j])) > 1e-9]
+        Xa, Xb = Xa_full[:, keep_cols], Xb_full[:, keep_cols]
         xba = np.average(Xa, axis=0, weights=wa)
         xbb = np.average(Xb, axis=0, weights=wb)
+        rng = np.random.default_rng(42)
+
+        def _weighted_kde_density(y_arr: np.ndarray, w_arr: np.ndarray, q_val: float) -> float:
+            from scipy.stats import gaussian_kde
+            n_obs = len(y_arr)
+            if n_obs > 15000:
+                idx = rng.choice(n_obs, size=15000, replace=False)
+                y_sub, w_sub = y_arr[idx], w_arr[idx]
+            else:
+                y_sub, w_sub = y_arr, w_arr
+            return max(float(gaussian_kde(y_sub, weights=w_sub)([q_val])[0]), 0.08)
 
         out_r = []
         for stat_nm, col, tau in [
@@ -478,11 +522,10 @@ def _run_rif_wage_gap(wdf: pd.DataFrame, out_dir: Path) -> None:
         ]:
             ya, yb = df_a[col].to_numpy(float), df_b[col].to_numpy(float)
             if tau > 0:
-                from scipy.stats import gaussian_kde
                 qa = float(weighted_quantile(ya, [tau], wa)[0])
                 qb = float(weighted_quantile(yb, [tau], wb)[0])
-                fa = max(float(gaussian_kde(ya[:min(len(ya), 15000)])([qa])[0]), 0.08)
-                fb = max(float(gaussian_kde(yb[:min(len(yb), 15000)])([qb])[0]), 0.08)
+                fa = _weighted_kde_density(ya, wa, qa)
+                fb = _weighted_kde_density(yb, wb, qb)
                 ra = qa + (tau - (ya <= qa).astype(float)) / fa
                 rb = qb + (tau - (yb <= qb).astype(float)) / fb
             else:
@@ -513,12 +556,12 @@ def _run_rif_wage_gap(wdf: pd.DataFrame, out_dir: Path) -> None:
 def main() -> None:
     args = parse_cli("Stage 6b (v2.0): LPW Intrahousehold Shares, DML/DR-Learner PWD & ECCD, RIF-OLS Wage Gaps.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
-    _run_lpw_intrahousehold(con, depdev_dir, basket, out_dir)
-    hdf, wdf = _load_fl25_ml(con, depdev_dir, basket)
-    _run_dml_and_dr_learner(hdf, out_dir)
-    _run_rif_wage_gap(wdf, out_dir)
+    with duckdb.connect() as con:
+        basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
+        _run_lpw_intrahousehold(con, depdev_dir, basket, out_dir)
+        hdf, wdf = _load_fl25_ml(con, depdev_dir, basket)
+        _run_dml_and_dr_learner(hdf, out_dir)
+        _run_rif_wage_gap(wdf, out_dir)
 
 
 if __name__ == "__main__":

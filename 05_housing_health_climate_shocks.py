@@ -23,13 +23,13 @@ from dls_io import (
     atomic_to_csv,
     attach_prov_urb_thresholds,
     fgt,
-    harmonize_regn_18,
     load_apis_2022_bundle,
     load_fies_coicop,
     load_tab16_thresholds,
     load_wb_ppp,
     parse_cli,
     resolve_dirs,
+    sql_path,
     taylor_se_ratio,
     weighted_mean,
     weighted_quantile,
@@ -329,8 +329,8 @@ def _vol2_che_decomposition(con: duckdb.DuckDBPyConnection, depdev_dir: Path, ou
     f_hh = depdev_dir / "FIES PUF 2023 Volume2 Household Summary.CSV"
     if not f_rec.exists() or not f_hh.exists():
         return
-    sp_rec = f_rec.as_posix().replace("'", "''")
-    sp_hh = f_hh.as_posix().replace("'", "''")
+    sp_rec = sql_path(f_rec)
+    sp_hh = sql_path(f_hh)
     cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_csv_auto('{sp_rec}', all_varchar=true, sample_size=50)").fetchall()]
     c_med = [c for c in cols if c.startswith("TOTAL_61")]
     c_out = [c for c in cols if c.startswith("TOTAL_62")]
@@ -551,27 +551,27 @@ def _external_housing_disaster_benchmarks(out_dir: Path) -> None:
 def main() -> None:
     args = parse_cli("Stage 5 (v2.0): Residual Income Shelter Poverty, 4PH+HOA, 2025 SDG 3.8.2 CHE, Vol. 2 Health Decomp & Walsh-Hallegatte Climate.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    t16_map = load_tab16_thresholds(out_dir)
-    dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
-    df25 = dfs[2025]
-    _, pt25 = attach_prov_urb_thresholds(df25, 2025, t16_map)
-    pt25_hh = pt25 * df25["fsize"].to_numpy(dtype=float)
-    df25_dlf, df25_nh_dlf, df25_p123 = _attach_dlf_components_2025(df25, out_dir)
-    apis22 = load_apis_2022_bundle(depdev_dir)
+    with duckdb.connect() as con:
+        t16_map = load_tab16_thresholds(out_dir)
+        dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
+        df25 = dfs[2025]
+        _, pt25 = attach_prov_urb_thresholds(df25, 2025, t16_map)
+        pt25_hh = pt25 * df25["fsize"].to_numpy(dtype=float)
+        df25_dlf, df25_nh_dlf, df25_p123 = _attach_dlf_components_2025(df25, out_dir)
+        apis22 = load_apis_2022_bundle(depdev_dir)
 
-    _housing_and_4ph(df25, pt25_hh, df25_dlf, df25_nh_dlf, out_dir)
-    _catastrophic_health(dfs, t16_map, df25_dlf, df25_p123, apis22, out_dir)
-    _vol2_che_decomposition(con, depdev_dir, out_dir)
-    _savings_and_climate(df25, out_dir)
-    _external_housing_disaster_benchmarks(out_dir)
+        _housing_and_4ph(df25, pt25_hh, df25_dlf, df25_nh_dlf, out_dir)
+        _catastrophic_health(dfs, t16_map, df25_dlf, df25_p123, apis22, out_dir)
+        _vol2_che_decomposition(con, depdev_dir, out_dir)
+        _savings_and_climate(df25, out_dir)
+        _external_housing_disaster_benchmarks(out_dir)
 
-    h = pd.read_csv(out_dir / "d5_housing_burden_and_4ph.csv")
-    c = pd.read_csv(out_dir / "d5_catastrophic_health_che.csv")
-    ph = h[h["regn"] == 0].iloc[0]
-    c25 = c[c["year"] == 2025].iloc[0]
-    print(f"[05] Health 2025: CHE10={c25['che10_pop_pct']:.2f}%, Cylus-CTP40={c25['che40_cylus_norm_ctp_pct']:.2f}%, SDG3.8.2(2025)={c25['sdg382_2025_pop_pct']:.2f}%, dropped<DLF={c25['dropped_below_dlf_pp']:.2f} pp")
-    print(f"[05] Imputed-rent illusion: PSA=+{ph['imputed_rent_illusion_psa_pp']:.2f} pp / DLF=+{ph['imputed_rent_illusion_dlf_pp']:.2f} pp")
+        h = pd.read_csv(out_dir / "d5_housing_burden_and_4ph.csv")
+        c = pd.read_csv(out_dir / "d5_catastrophic_health_che.csv")
+        ph = h[h["regn"] == 0].iloc[0]
+        c25 = c[c["year"] == 2025].iloc[0]
+        print(f"[05] Health 2025: CHE10={c25['che10_pop_pct']:.2f}%, Cylus-CTP40={c25['che40_cylus_norm_ctp_pct']:.2f}%, SDG3.8.2(2025)={c25['sdg382_2025_pop_pct']:.2f}%, dropped<DLF={c25['dropped_below_dlf_pp']:.2f} pp")
+        print(f"[05] Imputed-rent illusion: PSA=+{ph['imputed_rent_illusion_psa_pp']:.2f} pp / DLF=+{ph['imputed_rent_illusion_dlf_pp']:.2f} pp")
 
 
 if __name__ == "__main__":

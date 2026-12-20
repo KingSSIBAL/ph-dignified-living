@@ -18,15 +18,17 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dls_io import (
+    DAYS_6WK,
     REGN_18_ORDER,
     REGN_SHORT_MAP,
     atomic_to_csv,
+    attach_basket_col,
     find_fies_lfs,
-    gross_to_net_2025,
     harmonize_regn_18,
     load_nwpc_wages,
     parse_cli,
     resolve_dirs,
+    sql_path,
     solve_gross_from_net_2025,
     weighted_mean,
     weighted_quantile,
@@ -35,13 +37,12 @@ from dls_io import (
 
 # 21.75 workdays/mo (5-day week) vs 26.08 workdays/mo (6-day NWPC statutory factor: 313/12)
 DAYS_5WK = 21.75
-DAYS_6WK = 313.0 / 12.0
 
 
 def _load_fies_lfs_2025_hh_and_members(con: duckdb.DuckDBPyConnection, depdev_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     f_hh, f_mem = find_fies_lfs(depdev_dir, 2025)
-    sp_hh = f_hh.as_posix().replace("'", "''")
-    sp_mem = f_mem.as_posix().replace("'", "''")
+    sp_hh = sql_path(f_hh)
+    sp_mem = sql_path(f_mem)
 
     # Member-level labor + WG-SS disability flags
     q_mem = f"""
@@ -387,11 +388,8 @@ def _run_wage_sector_occ_audit(mdf: pd.DataFrame, lw_df: pd.DataFrame, out_dir: 
 
 
 def _run_time_overwork_dignity(hdf: pd.DataFrame, basket: pd.DataFrame, out_dir: Path) -> None:
-    b_map = {(int(r["regn"]), int(r["urb"])): float(r["dlf_4_owner_mo"]) for _, r in basket.iterrows()}
     rg = hdf["regn_18"].to_numpy(dtype=int)
-    u = hdf["urb"].to_numpy(dtype=int)
-    fs = hdf["fsize"].to_numpy(dtype=float)
-    dlf_yr = np.array([b_map.get((int(rg[i]), int(u[i])), b_map[(int(rg[i]), 1)]) * 12.0 * ((fs[i] / 4.0) ** 0.73) for i in range(len(hdf))], dtype=float)
+    dlf_yr = attach_basket_col(hdf, basket, "dlf_4_owner_mo")
 
     # Replacement wage from empirical informal audit (fallback 55 PHP/hr)
     inf_path = out_dir / "p3_informal_wage_audit.csv"
@@ -425,7 +423,7 @@ def _run_time_overwork_dignity(hdf: pd.DataFrame, basket: pd.DataFrame, out_dir:
     m_share = 1.0 - f_share
     f_def_wk = np.where(
         n_f > 0,
-        np.maximum(0.0, hdf["m_paid_hrs"].to_numpy() * 0.0 + hdf["f_paid_hrs"].to_numpy() + 5.0 * hdf["n_f_emp"].to_numpy() + req_hh_hrs * f_share - 84.0 * n_f),
+        np.maximum(0.0, hdf["f_paid_hrs"].to_numpy() + 5.0 * hdf["n_f_emp"].to_numpy() + req_hh_hrs * f_share - 84.0 * n_f),
         0.0,
     )
     m_def_wk = np.where(
@@ -713,9 +711,7 @@ def _run_pwd_extra_cost(hdf: pd.DataFrame, basket: pd.DataFrame, out_dir: Path) 
         })
 
     # Compute direct PWD-adjusted DLF shortfall vs naive unadjusted
-    b_map = {(int(r["regn"]), int(r["urb"])): float(r["dlf_4_owner_mo"]) for _, r in basket.iterrows()}
-    rg_a, u_a, fs_a = df["regn_18"].to_numpy(int), df["urb"].to_numpy(int), df["fsize"].to_numpy(float)
-    dlf_yr = np.array([b_map.get((int(rg_a[i]), int(u_a[i])), b_map[(int(rg_a[i]), 1)]) * 12.0 * ((fs_a[i] / 4.0) ** 0.73) for i in range(len(df))], dtype=float)
+    dlf_yr = attach_basket_col(df, basket, "dlf_4_owner_mo")
     headline_extra = max(0.0, float(rows[0]["extra_cost_pct"])) / 100.0
     dlf_pwd_yr = np.where(df["pwd_wg3"] == 1, dlf_yr * (1.0 + headline_extra), dlf_yr)
 
@@ -750,15 +746,15 @@ def _run_pwd_extra_cost(hdf: pd.DataFrame, basket: pd.DataFrame, out_dir: Path) 
 def main() -> None:
     args = parse_cli("Stage 6: 18-Region Living Wage, Wage Audit, LIMTIP Overwork, Archetypes & WG-SS PWD Extra Cost.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
-    hdf, mdf = _load_fies_lfs_2025_hh_and_members(con, depdev_dir)
-    print(f"[06] Loaded Merged FIES-LFS 2025: {len(hdf):,} HHs / {len(mdf):,} individuals")
-    lw_df = _run_regional_living_wage(hdf, basket, out_dir)
-    _run_wage_sector_occ_audit(mdf, lw_df, out_dir)
-    _run_time_overwork_dignity(hdf, basket, out_dir)
-    _run_archetypes(basket, lw_df, out_dir)
-    _run_pwd_extra_cost(hdf, basket, out_dir)
+    with duckdb.connect() as con:
+        basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
+        hdf, mdf = _load_fies_lfs_2025_hh_and_members(con, depdev_dir)
+        print(f"[06] Loaded Merged FIES-LFS 2025: {len(hdf):,} HHs / {len(mdf):,} individuals")
+        lw_df = _run_regional_living_wage(hdf, basket, out_dir)
+        _run_wage_sector_occ_audit(mdf, lw_df, out_dir)
+        _run_time_overwork_dignity(hdf, basket, out_dir)
+        _run_archetypes(basket, lw_df, out_dir)
+        _run_pwd_extra_cost(hdf, basket, out_dir)
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ from dls_io import (
     load_regional_lpg_2025,
     parse_cli,
     resolve_dirs,
+    sql_path,
     weighted_mean,
     weighted_quantile,
 )
@@ -51,8 +52,8 @@ def _vol2_granular_nonfood(con: duckdb.DuckDBPyConnection, depdev_dir: Path, out
     """Aggregate FIES 2023 Vol. 2 granular non-food items by region x urban/rural, CPI-updated to 2025."""
     f_rec = depdev_dir / "FIES PUF 2023 Volume2 FIES Record.CSV"
     f_hh = depdev_dir / "FIES PUF 2023 Volume2 Household Summary.CSV"
-    sp_rec = f_rec.as_posix().replace("'", "''")
-    sp_hh = f_hh.as_posix().replace("'", "''")
+    sp_rec = sql_path(f_rec)
+    sp_hh = sql_path(f_hh)
 
     cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM read_csv_auto('{sp_rec}', all_varchar=true, sample_size=100)").fetchall()]
     col_set = set(cols)
@@ -613,12 +614,12 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
 def main() -> None:
     args = parse_cli("Stage 3: 10-Pillar Hybrid Normative-Empirical Dignified Living Cost Basket.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    cpi_map = _cpi_lookup(out_dir)
-    v2 = _vol2_granular_nonfood(con, depdev_dir, out_dir, cpi_map)
-    df25 = load_fies_coicop(con, depdev_dir, 2025)
-    print(f"[03] Loaded FIES 2025 Vol. 1: N={len(df25):,} HHs")
-    _build_10_pillar_basket(df25, v2, out_dir, cpi_map)
+    with duckdb.connect() as con:
+        cpi_map = _cpi_lookup(out_dir)
+        v2 = _vol2_granular_nonfood(con, depdev_dir, out_dir, cpi_map)
+        df25 = load_fies_coicop(con, depdev_dir, 2025)
+        print(f"[03] Loaded FIES 2025 Vol. 1: N={len(df25):,} HHs")
+        _build_10_pillar_basket(df25, v2, out_dir, cpi_map)
 
 
 if __name__ == "__main__":

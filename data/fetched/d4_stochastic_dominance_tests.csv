@@ -5,8 +5,8 @@ comparison,order,order_label,z_min_ratio,z_max_ratio,n_grid,min_t_stat,p_value_i
 2023 (A) vs 2025 (B),2,2nd-order (Gap/Deficit),0.55,1.25,25,18.75,0.0,3.88,B_dominates_A
 2021 (A) vs 2025 (B),1,1st-order (Headcount),0.55,1.25,25,29.74,0.0,13.3,B_dominates_A
 2021 (A) vs 2025 (B),2,2nd-order (Gap/Deficit),0.55,1.25,25,31.8,0.0,6.05,B_dominates_A
-2025 CALABARZON (A) vs NCR (B),1,1st-order (Headcount),0.55,1.25,25,1.44,0.07545,2.87,No strict dominance (p>=0.05)
-2025 Central Luzon (A) vs CALABARZON (B),1,1st-order (Headcount),0.55,1.25,25,0.09,0.46421,-2.71,No strict dominance (p>=0.05)
-2025 E. Visayas (A) vs C. Visayas (B),1,1st-order (Headcount),0.55,1.25,25,2.42,0.00772,9.82,B_dominates_A
+2025 CALABARZON (A) vs NCR (B),1,1st-order (Headcount),0.55,1.25,25,1.44,0.15091,2.87,No strict dominance (p>=0.05)
+2025 Central Luzon (A) vs CALABARZON (B),1,1st-order (Headcount),0.55,1.25,25,0.09,0.92843,-2.71,No strict dominance (p>=0.05)
+2025 E. Visayas (A) vs C. Visayas (B),1,1st-order (Headcount),0.55,1.25,25,2.42,0.01543,9.82,B_dominates_A
 2025 BARMM (A) vs Davao (B),1,1st-order (Headcount),0.55,1.25,25,6.29,0.0,20.6,B_dominates_A
 2025 Bicol (A) vs C. Visayas (B),1,1st-order (Headcount),0.55,1.25,25,6.88,0.0,17.19,B_dominates_A

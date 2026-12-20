@@ -87,9 +87,9 @@
 <li>Verified <code>solve_gross_from_net_2025()</code> inverts <code>gross_to_net_2025()</code> to <code>&lt; PHP 0.05</code> across PHP 12,000-150,000/mo (both 12-mo and 13th-mo schedules) plus floor/cap unit assertions for SSS (RA 11199), PhilHealth (RA 11223), Pag-IBIG (HDMF Circ. 460), and TRAIN (RA 10963).</li>
 <li>Verified JavaScript mirror in <code>docs/calculator.html</code> against Python <code>dls_io.py</code> outputs.</li>
 </ul>
-<p>8. <strong>Anker NFNH Internal Consistency Check:</strong></p>
+<p>8. <strong>Anker NFNH Internal Consistency Check (Historical v1.0 Gate):</strong></p>
 <ul>
-<li>Bottom-up 10-pillar national 4-pax DLF (<code>PHP 21,896/mo</code>) vs. independent strict Anker NFNH benchmark (<code>PHP 20,741/mo</code>): divergence <code>+5.57%</code>, well within the <code>+/- 25%</code> gate.</li>
+<li>Historical v1.0 baseline: bottom-up 10-pillar national 4-pax DLF (<code>PHP 21,896/mo</code>) vs. strict Anker NFNH benchmark (<code>PHP 20,741/mo</code>, divergence <code>+5.57%</code>). Current v2.0.1 after NCR/MWSS calibration: <code>PHP 21,808/mo</code> vs. <code>PHP 20,469/mo</code> (<code>+6.54%</code>, well within the <code>+/- 25%</code> gate).</li>
 </ul>
 <p>9. <strong>Washington Group PWD Extra-Cost Robustness:</strong></p>
 <ul>
@@ -100,33 +100,33 @@
 </ul>
 <p>10. <strong>NCR Urban-Only Stratum &amp; D3/D4 Weight Parity (Planner Review Fix):</strong></p>
 <ul>
-<li><em>Issue:</em> <code>03_bottom_up_dignified_basket.py</code> fell back to all NCR when <code>urb == 2</code> was empty, creating a phantom <code>NCR Rural</code> row and double-counting NCR's population (<code>13.86M</code>), while weighting by <code>pop_w</code> instead of <code>mem_w</code>.</li>
-<li><em>Fix:</em> Skipped empty strata (exact <strong>35 real strata</strong>, matching <code>d3_vol2_granular_nonfood.csv</code>) and switched <code>d3</code> weights to <code>mem_w</code>. Post-fix parity: <code>d3</code> national 4-pax DLF (<code>PHP 21,553.40/mo</code>) vs. <code>d4</code> multiverse baseline (<code>PHP 21,553.41/mo</code>, diff <code>-PHP 0.01</code>).</li>
+<li><em>Issue:</em> <code>03_bottom_up_dignified_basket.py</code> fell back to all NCR when <code>urb == 2</code> was empty, creating a phantom <code>NCR Rural</code> row and double-counting NCR&#x27;s population (<code>13.86M</code>), while weighting by <code>pop_w</code> instead of <code>mem_w</code>.</li>
+<li><em>Fix:</em> Skipped empty strata (exact <strong>35 real strata</strong>, matching <code>d3_vol2_granular_nonfood.csv</code>) and switched <code>d3</code> weights to <code>mem_w</code>. Post-fix parity at v1.0: <code>d3</code> national 4-pax DLF (<code>PHP 21,553.40/mo</code>) vs. <code>d4</code> multiverse baseline (<code>PHP 21,553.41/mo</code>, diff <code>-PHP 0.01</code>); current v2.0.1 parity after Vol. 2/MWSS updates: <code>PHP 21,808/mo</code>.</li>
 </ul>
 <p>11. <strong>2-Digit PSOC <code>CC14_MAJOR_OCC</code> Grouping (Planner Review Fix):</strong></p>
 <ul>
-<li><em>Issue:</em> <code>FIES-LFS PUF 2025 Household Members.CSV</code> encodes <code>CC14_MAJOR_OCC</code> as 2-digit PSOC (<code>'01'..'96'</code>). Filtering <code>occ_major == 1..9</code> accidentally kept only Armed Forces codes (<code>'01'..'03'</code>) and dropped all 9 civilian occupation groups.</li>
+<li><em>Issue:</em> <code>FIES-LFS PUF 2025 Household Members.CSV</code> encodes <code>CC14_MAJOR_OCC</code> as 2-digit PSOC (<code>&#x27;01&#x27;..&#x27;96&#x27;</code>). Filtering <code>occ_major == 1..9</code> accidentally kept only Armed Forces codes (<code>&#x27;01&#x27;..&#x27;03&#x27;</code>) and dropped all 9 civilian occupation groups.</li>
 <li><em>Fix:</em> Grouped via <code>CAST(FLOOR(TRY_CAST(TRIM(CC14_MAJOR_OCC) AS INT) / 10) AS INT)</code> in <code>06_living_wage_and_archetypes.py</code>. <code>d6_wage_audit_by_sector_occ.csv</code> now contains all 10 major occupations (<code>Managers</code> through <code>Elementary Occupations</code> + <code>Armed Forces</code>).</li>
 </ul>
 <p>12. <strong>Elimination of Fortification Double-Counting &amp; Rent+Util Alignment (Planner Review Fix):</strong></p>
 <ul>
 <li><em>Issue:</em> Baseline <code>dlf_yr</code> already incorporates RA 8976 fortified food, so subtracting an additional fortification saving pushed costs below the fortified floor. Lever 4 also capped <code>ACTRENT</code> alone instead of <code>cash_housing_util</code>.</li>
-<li><em>Fix:</em> Reframed Lever 1 as the <strong>averted unfortified gap</strong> (<code>Unfortified -&gt; 90% RA 8976 fortified</code>: <code>-9.13 pp</code> / <code>10.40M</code> persons at <code>PHP 2.96B/yr</code>), aligned Lever 4 to cap <code>cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT</code> at <code>30%</code> of cash income for B40 renters (<code>-0.02 pp</code>), and defined Lever 9 (<code>Integrated Dignity Package</code>) strictly as <strong>Levers 2-7</strong> (<code>-5.17 pp</code>, <code>5.88M</code> lifted, <code>PHP 362.0B/yr</code>).</li>
+<li><em>Fix:</em> Reframed Lever 1 as the <strong>averted unfortified gap</strong> (<code>Unfortified -&gt; 90% RA 8976 fortified</code>: v1.0 <code>-9.13 pp</code> / <code>10.40M</code> persons; current v2.0.1 <code>-8.95 pp</code> / <code>10.19M</code> persons at <code>PHP 2.96B/yr</code>), aligned Lever 4 to cap <code>cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT</code> at <code>30%</code> of cash income for B40 renters (<code>-0.02 pp</code>), and defined Lever 9 (<code>Integrated Dignity Package</code>) strictly as <strong>Levers 2-7</strong> (v1.0: <code>-5.17 pp</code>, <code>5.88M</code> lifted, <code>PHP 362.0B/yr</code>; current v2.0.1: <code>-3.56 pp</code>, <code>4.05M</code> lifted, <code>PHP 368.69B/yr</code>).</li>
 </ul>
-<p>13. <strong>Crossref DOI Verification (<code>10/10</code> HTTP 200):</strong></p>
+<p>13. <strong>Crossref DOI Verification (Historical v1.0 <code>10/10</code> -&gt; Current v2.0.1 <code>41/41</code> HTTP 200):</strong></p>
 <ul>
-<li>Fixed regex truncation of parenthesized Elsevier DOI <code>10.1016/0304-3878(92)90001-P</code> and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). All 10 DOIs verified HTTP 200 in <code>data/fetched/verified_dois.csv</code>.</li>
+<li>Fixed regex truncation of parenthesized Elsevier DOI <code>10.1016/0304-3878(92)90001-P</code> and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). Expanded bibliography now verifies <code>41/41</code> DOIs HTTP 200 in <code>data/fetched/verified_dois.csv</code>.</li>
 </ul>
 <h2>v2.0 Audit and Fixes</h2>
 <p>14. <strong>Stage 01 NOAA IBTrACS Basin Filter (<code>0 storms</code> -&gt; <code>531 storms</code>):</strong></p>
 <ul>
-<li><em>Issue:</em> HDX's <code>ibtracs_all_list_v04r01.csv</code> encodes <code>BASIN</code> as <code>'Western North Pacific'</code> (not <code>'WP'</code>) and contains a units header row (<code>degrees_north</code>, <code>kts</code>).</li>
-<li><em>Fix:</em> Changed filter in <code>01_fetch_and_benchmarks.py</code> to <code>TRIM(BASIN) IN ('WP', 'Western North Pacific')</code> with numeric <code>TRY_CAST</code> bounds. Result: <code>531</code> unique storms (1995-2025), mean <code>47.26</code> TC hits/30yr across <code>122</code> centroids (highest: Isabela <code>69.6</code>, Cagayan <code>65.5</code>, Batanes <code>60.5</code>).</li>
+<li><em>Issue:</em> HDX&#x27;s <code>ibtracs_all_list_v04r01.csv</code> encodes <code>BASIN</code> as <code>&#x27;Western North Pacific&#x27;</code> (not <code>&#x27;WP&#x27;</code>) and contains a units header row (<code>degrees_north</code>, <code>kts</code>).</li>
+<li><em>Fix:</em> Changed filter in <code>01_fetch_and_benchmarks.py</code> to <code>TRIM(BASIN) IN (&#x27;WP&#x27;, &#x27;Western North Pacific&#x27;)</code> with numeric <code>TRY_CAST</code> bounds. Result: <code>531</code> unique storms (1995-2025), mean <code>47.26</code> TC hits/30yr across <code>122</code> centroids (highest: Isabela <code>69.6</code>, Cagayan <code>65.5</code>, Batanes <code>60.5</code>).</li>
 </ul>
 <p>15. <strong>Stage 02 Mismatched Quotes (<code>SyntaxError</code>):</strong></p>
 <ul>
-<li><em>Issue:</em> Lines 393-394 of <code>02_apis_dls_deprivation.py</code> had <code>x["ib_tc']</code> and <code>x["ib_ty']</code>.</li>
-<li><em>Fix:</em> Corrected quotes to <code>x["ib_tc"]</code> and <code>x["ib_ty"]</code>. Verified exit 0 (<code>Bicol=2.83%</code>, <code>C.Visayas=2.55%</code>, national <code>2.36%</code>).</li>
+<li><em>Issue:</em> Lines 393-394 of <code>02_apis_dls_deprivation.py</code> had <code>x[&quot;ib_tc&#x27;]</code> and <code>x[&quot;ib_ty&#x27;]</code>.</li>
+<li><em>Fix:</em> Corrected quotes to <code>x[&quot;ib_tc&quot;]</code> and <code>x[&quot;ib_ty&quot;]</code>. Verified exit 0 (<code>Bicol=2.83%</code>, <code>C.Visayas=2.55%</code>, national <code>2.36%</code>).</li>
 </ul>
 <p>16. <strong>Stage 04b Atkin/Hamilton Engel Audit Clipping Fix:</strong></p>
 <ul>
@@ -135,12 +135,12 @@
 </ul>
 <p>17. <strong>Stage 06 OWS Roman-Numeral Prefix-Match Bug:</strong></p>
 <ul>
-<li><em>Issue:</em> <code>name_to_rg</code> checked <code>gl.startswith(k)</code> in insertion order, causing <code>'REGION II'</code>, <code>'REGION III'</code>, <code>'REGION IV-A'</code> to match <code>'REGION I'</code> (4 duplicate rows for Ilocos, Bicol, N. Mindanao).</li>
+<li><em>Issue:</em> <code>name_to_rg</code> checked <code>gl.startswith(k)</code> in insertion order, causing <code>&#x27;REGION II&#x27;</code>, <code>&#x27;REGION III&#x27;</code>, <code>&#x27;REGION IV-A&#x27;</code> to match <code>&#x27;REGION I&#x27;</code> (4 duplicate rows for Ilocos, Bicol, N. Mindanao).</li>
 <li><em>Fix:</em> Sorted keys by descending length before prefix matching. Re-ran Stage 06; all 17 pre-NIR regions + Philippines match 1-to-1 in <code>d6_ows_anker_validation.csv</code>.</li>
 </ul>
-<p>18. <strong>Stage 06b LPW Children's Clothing Corner Solution:</strong></p>
+<p>18. <strong>Stage 06b LPW Children&#x27;s Clothing Corner Solution:</strong></p>
 <ul>
-<li><em>Issue:</em> Omitting <code>TOTAL_3124</code> (infants' clothing) lowered positive child-clothing coverage to <code>38.6%</code>, and clamping raw necessity-sloped child 2SLS coefficients (<code>-0.000354</code>) collapsed Children <code>&lt;15</code> share to <code>0.0003</code> (<code>98.4%</code> poor).</li>
+<li><em>Issue:</em> Omitting <code>TOTAL_3124</code> (infants&#x27; clothing) lowered positive child-clothing coverage to <code>38.6%</code>, and clamping raw necessity-sloped child 2SLS coefficients (<code>-0.000354</code>) collapsed Children <code>&lt;15</code> share to <code>0.0003</code> (<code>98.4%</code> poor).</li>
 <li><em>Fix:</em> Added <code>TOTAL_3124</code> (<code>69.1%</code> non-zero coverage), switched to SAT-normalized predicted household shares at the weighted mean, and exported <code>lpw_2sls_slope_lnx</code> transparently. Verified <code>100.00%</code> Vol. 2 join (<code>163,268/163,268</code>), Men <code>0.447</code>, Women <code>0.357</code>, Children <code>0.196</code> (sum <code>1.000</code>, bootstrap SE <code>0.0012-0.0013</code>).</li>
 </ul>
 <p>19. <strong>Stage 07 Regional 2025-&gt;2026 Weights, Solo-Parent Lever 3 &amp; Lever 8 MVPF Zero-NaN:</strong></p>
@@ -149,22 +149,28 @@
 </ul>
 <p>20. <strong>Stage 08 Figure 15 Label Truncation:</strong></p>
 <ul>
-<li><em>Issue:</em> <code>"9. Integrated Package (Levers 2-7)"</code> clipped to <code>"Levers 2-"</code> at <code>n[:32]</code>.</li>
+<li><em>Issue:</em> <code>&quot;9. Integrated Package (Levers 2-7)&quot;</code> clipped to <code>&quot;Levers 2-&quot;</code> at <code>n[:32]</code>.</li>
 <li><em>Fix:</em> Expanded y-tick slice to <code>n[:38]</code> in <code>08_make_figures.py</code> and re-rendered all 16 PNGs (<code>185-796 KB</code>).</li>
 </ul>
 <p>21. <strong>Local Official Agency Data Integration (28 Downloaded Files, <code>13 live OK + 3 local OK = 16 OK, 0 ERR, 5 MANUAL</code>):</strong></p>
 <ul>
 <li><em>MWSS-RO CY 2023-2026 Signed Water Tariffs (8 PDFs):</em> Replaced ballpark NCR <code>PHP 55.00/m3</code> water rate with exact signed 15 m3 all-in average <strong><code>PHP 29.98/m3</code></strong> (<code>PHP 449.77/mo</code>; MWCI <code>PHP 407.81</code>, Maynilad <code>PHP 491.74</code>; CY 2026 <code>PHP 476.79</code>, <code>+6.01%</code>). Also calibrated C. Luzon (<code>34.00/m3</code>) and CALABARZON (<code>33.00/m3</code>). Net impact: National 4-pax DLF <code>PHP 21,867 -&gt; PHP 21,808/mo</code>, <code>P0_DLF 38.73% -&gt; 38.58%</code>, NCR water allocation <code>PHP 825 -&gt; PHP 700.03/mo</code> (<code>0.90 * Vol. 2 empirical</code>).</li>
-<li><em>LTFRB Official Fare Guides (18 PDFs):</em> Corrected effective date of 2026 fare adjustments from indicative "March 2026" to exact <strong>September 28, 2026</strong> across 8 commuter modes (<code>10 km</code> Trad PUJ <code>PHP 23.75 -&gt; 26.00</code>, <code>+9.47%</code>; Modern PUJ <code>PHP 28.25 -&gt; 31.50</code>, <code>+11.50%</code>; PUB City Ord <code>PHP 24.25 -&gt; 27.50</code>, Aircon <code>PHP 28.25 -&gt; 33.00</code>).</li>
-<li><em>BSP RREPI (<code>rrepi.xls</code>, 667 rows):</em> Parsed annual &amp; quarterly 2016-2024 bank-appraised new-home indices (<code>2021-&gt;2024</code> NCR <code>+18.8%</code>, AONCR <code>+22.6%</code>) and added external validation rows in <code>d3_external_benchmark_validation.csv</code> (now 7 checks).</li>
+<li><em>LTFRB Official Fare Guides (8 official PDFs across 8 commuter modes):</em> Corrected effective date of 2026 fare adjustments from indicative &quot;March 2026&quot; to exact <strong>September 28, 2026</strong> across 8 commuter modes (<code>10 km</code> Trad PUJ <code>PHP 23.75 -&gt; 26.00</code>, <code>+9.47%</code>; Modern PUJ <code>PHP 28.25 -&gt; 31.50</code>, <code>+11.50%</code>; PUB City Ord <code>PHP 24.25 -&gt; 27.50</code>, Aircon <code>PHP 28.25 -&gt; 33.00</code>).</li>
+<li><em>BSP RREPI (<code>rrepi.xls</code>, 667 rows):</em> Parsed annual &amp; quarterly 2016-2024 bank-appraised new-home indices (<code>2021-&gt;2024</code> NCR <code>+18.8%</code>, AONCR <code>+22.6%</code>) and added external validation rows in <code>d3_external_benchmark_validation.csv</code> (7 checks at Entry #21; expanded to 8 checks in Entry #22).</li>
 <li><em>WHO/UNICEF JMP WASH &amp; Nutrition:</em> Automated live via World Bank WDI API (<code>14</code> indicators, <code>127</code> rows, <code>2015-2024</code>), removed redundant ILOSTAT bulk entry, replaced broken <code>enutrition</code> (HTTP 500) with <code>fnri.dost.gov.ph</code>, and linked PRESYO-PH (<code>https://presyo.icsc.ngo/</code>).</li>
 </ul>
 <p>22. <strong>Full Downstream Wiring, Sept 2026 Statutory Shock, Automated Tests &amp; CI (v2.0.1):</strong></p>
 <ul>
 <li>Wired all 6 remaining <code>e1_*</code> feeds downstream: <code>d2_jmp_wash_calibration.csv</code> (APIS 2022 vs JMP 2022/2024), Sakay GTFS NCR in <code>d3_external_benchmark_validation.csv</code> (8 checks), <code>d5_external_housing_disaster_benchmarks.csv</code> (CMRPI + BSP RREPI + EM-DAT 2000-2026), <code>d7_cchain_12city_validation.csv</code> (9 matched cities; VIIRS NTL <code>r = -0.599</code>), and live fetch ledger table in <code>docs/data-policy.html</code>.</li>
 <li>Modeled Post-Sept 28, 2026 Statutory Shock (<code>LTFRB +11.30%</code> + <code>MWSS-RO +6.01%</code>): <code>P0_DLF</code> rises to <code>42.62%</code> (<code>+4.04 pp</code> vs 2025, <code>+0.29 pp</code> / <code>+332.7k</code> persons beyond CPI projection) and added interactive toggle in <code>docs/calculator.html</code>.</li>
-<li>Caught &amp; fixed <code>dls_safe_water</code> / <code>dls_sanitation_hygiene</code> key names in Stage 02's JMP calibration helper and <code>philhealth_ee</code> / <code>pagibig_ee</code> keys in <code>tests/test_invariants.py</code>.</li>
+<li>Caught &amp; fixed <code>dls_safe_water</code> / <code>dls_sanitation_hygiene</code> key names in Stage 02&#x27;s JMP calibration helper and <code>philhealth_ee</code> / <code>pagibig_ee</code> keys in <code>tests/test_invariants.py</code>.</li>
 <li>Added <code>tests/test_invariants.py</code> (<strong>9/9 PASS</strong>) and <code>.github/workflows/ci.yml</code>.</li>
+</ul>
+<p>23. <strong>Audit-Fixes Patch, DR-ATT PWD Severity &amp; Full Refresh (v2.0.2):</strong></p>
+<ul>
+<li>Applied modular audit-fixes patch splitting out <code>ph_tax_2025.py</code> (exact piecewise centavo inversion across SSS MSC and Pag-IBIG discontinuities), <code>stage01_external.py</code>, <code>stage01_manual.py</code>, <code>stage07_policy.py</code>, and <code>stage09_calculator.py</code>, plus <code>sql_ident</code>/<code>sql_path</code>/<code>atomic_path</code>, HTML XSS escaping and safe DOM rendering, and <code>py_compile</code> + expanded tests (<code>14/14 PASS</code>).</li>
+<li>Fixed three issues surfaced during verification and refresh: (a) escaped <code>&quot;\\u00b7&quot;</code> in <code>stage09_calculator.py</code> so <code>document.createTextNode</code> renders a middle dot rather than literal <code>&amp;#183;</code>; (b) restored dropped <code>rg</code> and removed redundant <code>* 12.0 * ((fs / 4.0) ** 0.73)</code> after <code>attach_basket_col(...)</code> in <code>06_living_wage_and_archetypes.py</code>; (c) upgraded treated-only <code>Moderate PWD</code> / <code>Severe PWD</code> subgroups in <code>06b_intrahousehold_dml_and_rif_wages.py</code> from pooled AIPW <code>phi</code> to a 5-fold PSU-grouped Doubly-Robust ATT vs. non-PWD controls (<code>+3.65%</code>, SE <code>0.90</code>; <code>+2.85%</code>, SE <code>0.79</code>).</li>
+<li>Re-ran Stages <code>04</code>, <code>04b</code>, <code>06</code>, <code>06b</code>, <code>07</code>, <code>08</code>, and <code>09</code> against <code>D:\Depdev\</code>: weighted <code>q40</code>/<code>q60</code> cutoffs updated Lever 5 (<code>-0.87 pp</code>), Lever 6 (<code>-1.21 pp</code>), and Lever 9 Package (<code>-3.91 pp</code>, <code>4.45M</code> lifted, <code>PHP 391.7B/yr</code>, <code>SW-MVPF=1.43</code>); consistent gross-bill Lever 8b MVPF is <code>0.871</code> (<code>SW-MVPF=0.871</code>); Theorem 4.2 WDRO LP at <code>PHP 150B</code> improves 2026 OOS deficit (<code>PHP 423.33B</code> vs. SAA <code>PHP 423.95B</code>); weighted DFL/KDE updated synthetic panel (<code>32.88%</code> chronic) and informal/formal median RIF gap (<code>15.8%</code> unexplained).</li>
 </ul></div></main>
 <footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Built strictly from PSADA-compliant summary CSVs.</div></footer>
 </body></html>

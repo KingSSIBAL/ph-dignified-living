@@ -21,7 +21,7 @@ No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized cred
 - **HuggingFace `bettergovph/bir-zonal-values`:** `entries_in_force.parquet` (179,013 residential entries aggregated to 116 atomic domains).
 - **World Bank PIP, FAO/WB Source 88 CoHD & WDI JMP WASH/Nutrition APIs:** Philippine international poverty benchmarks (`$3.00`/`$4.20`/`$8.30`, SPL), Cost of a Healthy Diet series (23 rows), and 14 official WHO/UNICEF JMP WASH & nutrition indicators (`2015-2024`, `e1_wb_jmp_wash_nutrition_phl.csv`).
 - **Sakay.ph GTFS (`sakayph/gtfs`):** NCR transit summary (`1,717` routes, `4,858` stops).
-- **3 Official Agency Downloads Ingested Locally (`OK_LOCAL`, 28 files in `D:\Depdev\`):** Signed MWSS-RO CY 2023-2026 Manila Water & Maynilad tariff notices (`e1_mwss_ro_water_tariffs_2023_2026.csv`), 18 LTFRB official fare guides for 2025 & Sept 28, 2026 (`e1_ltfrb_fare_matrices_2025_2026.csv`), and BSP RREPI `rrepi.xls` 2016-2024 annual/quarterly indices (`e1_bsp_rrepi_2016_2024.csv`, 667 rows).
+- **3 Official Agency Downloads Ingested Locally (`OK_LOCAL`, 28 files in `D:\Depdev\`):** Signed MWSS-RO CY 2023-2026 Manila Water & Maynilad tariff notices (`e1_mwss_ro_water_tariffs_2023_2026.csv`), 8 official LTFRB fare guide PDFs for 2025 & Sept 28, 2026 (`e1_ltfrb_fare_matrices_2025_2026.csv`), and BSP RREPI `rrepi.xls` 2016-2024 annual/quarterly indices (`e1_bsp_rrepi_2016_2024.csv`, 667 rows).
 
 ## Active Programmatic Inputs
 
@@ -36,6 +36,6 @@ No HTTP 403/WAF bypass, anti-bot workaround, scraping hack, or unauthorized cred
   - Pag-IBIG (HDMF Circular No. 460): 2% EE (>PHP 1,500), MFS cap PHP 10,000 (max PHP 200/mo EE).
   - TRAIN Personal Income Tax (RA 10963, 2023-2025+): PHP 250,000/yr exempt; 15% to 35% graduated brackets; PHP 90,000 13th-month exemption.
   - Meralco 2025 residential average electricity rate (`PHP 12.75/kWh`, range `12.03-13.47`).
-  - LTFRB traditional/modern jeepney base fare (`PHP 13.00/15.00` in 2025; `PHP 14.00/17.00` March 2026).
+  - LTFRB traditional/modern jeepney base fare (`PHP 13.00/15.00` in 2025; `PHP 14.00/17.00` effective September 28, 2026).
   - DHSUD-DEPDev JMC 2025-001 socialized housing price ceilings (`PHP 844,440-950,000` horizontal; `PHP 1,800,000` vertical + `PHP 200,000` NCR/HUC zonal).
 - **Crossref DOI Verification Ledger (`data/fetched/verified_dois.csv`):** All academic DOIs verified HTTP 200 directly against `https://api.crossref.org/works/`.

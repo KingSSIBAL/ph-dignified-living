@@ -2,7 +2,7 @@
 
 A reproducible analysis estimating the cost of a dignified life in the Philippines (2021-2026), built on the data and replication structure of [KingSSIBAL/ph-poverty-audit](https://github.com/KingSSIBAL/ph-poverty-audit).
 
-The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 3 local official agency datasets (MWSS-RO CY 2023-2026 tariffs, 18 LTFRB fare guides, BSP RREPI), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
+The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 3 local official agency datasets (MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
 
 **Published Report & Interactive Calculator:**
 - **Main Report (16 figures):** [https://kingssibal.github.io/ph-dignified-living/](https://kingssibal.github.io/ph-dignified-living/)
@@ -23,16 +23,16 @@ The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 
 | **128-Fork Spec Curve (Simonsohn 2020)** | **44.17% median** | Range `25.43%-61.89%` (`124/128` distinct, joint `p=0.0050`); ANOVA: `45.9%` metric, `33.4%` food, `17.7%` buffer |
 | **APIS 2022 Material DLS & AF `M0`** | **61.21% core / 16.70% all-10** | Alkire-Foster `M0` (`k=2`): `20.17%` (`k=3`: `16.08%`); `531` WP storms (1995-2025) |
 | **Cross-Survey LP Fusion (`APIS 22 <-> FIES 25`)** | **Joint `[9.77%, 38.58%]`** | Brunckhorst (2026) HiGHS LP bounds (CI point `24.4%`); Union `[59.39%, 88.20%]` |
-| **Synthetic Panel Mobility (`2023 -> 2025`)** | **33.05% chronic** | Dang & Lanjouw (2023, `rho=0.679`): `16.55%` escape, `5.76%` slippage, `44.65%` secure |
+| **Synthetic Panel Mobility (`2023 -> 2025`)** | **32.88% chronic** | Dang & Lanjouw (2023, `rho=0.680`): `16.50%` escape, `5.74%` slippage, `44.89%` secure |
 | **National Gross Living Wage (`Emp. FTE = 1.57`)** | **PHP 15,172/mo** | `PHP 582/d` (@26.08d) vs. NWPC `PHP 13,344/mo` (`1.14x`); NCR `PHP 17,369/mo` (`0.997x`); `53.8%` earners below |
 | **Time-Adjusted `LIMTIP-DLF` (Individual)** | **40.08%** | Pooled `39.09%` (`+1.50 pp` hidden gap; female time poverty `9.4%` vs. male `3.7%`) |
 | **LPW/Calvi Intrahousehold Shares (Vol. 2)** | **M `0.447` / W `0.357` / C `0.196`** | `100.00%` Vol. 2 join (`163,268` HHs); HHs w/ `50+` women: `-2.80 pp` female share gap |
 | **Housing RIM & Imputed-Rent Illusion** | **22.0% renter RIM** | All HH RIM `29.0%`; imputed-rent illusion `PSA +3.42 pp / DLF +6.81 pp`; Kutty `0.04%` |
 | **Health Shocks (2025 Revised SDG 3.8.2)** | **28.65% / CHE10 4.90%** | Cylus `CTP40` `25.36%`; OOP pushes `2.07 pp` below DLF; Vol. 2 CHE>10% `43.9%` meds / `34.7%` inpatient |
-| **PWD Extra Cost (Dual-Track + DML/DR-Learner)** | **`+2.19%` / `+7.82%` DML** | Asset/Housing SoL `+8.13%` (DML `+7.82%`, Q1 `+4.07%` to Q5 `+14.14%`); Track 2 GSR `+25%/+45%/+55%` |
+| **PWD Extra Cost (Dual-Track + DML/DR-Learner)** | **`+2.19%` / `+7.76%` DML** | Asset/Housing SoL `+8.13%` (DML `+7.76%`, Q1 `+3.93%` to Q5 `+14.17%`); DR-ATT mod `+3.65%`, sev `+2.85%`; Track 2 GSR `+25%/+45%/+55%` |
 | **Spatial SAR Fay-Herriot SAE (`112` domains)** | **59/112 SEs cut** | `rho=0.450` (`p=0.00056`), `LORO R2=0.370`, med CV `5.86% -> 5.56%`, external PO_2024+RWI+BIR |
 | **DLS-CPI 2025->2026 & Crisis Microsim** | **`+5.78%` / `+3.75 pp` P0** | Regional-weighted `71` months; HH-specific `P0_DLF` shock `+3.75 pp` (vs. uniform `+4.15 pp`) |
-| **Top MVPF Lever & Dignity Package** | **Fortif. `MVPF = inf`** | Levers 2-7 package: `-3.56 pp` (`4.05M` lifted, `PHP 368.7B/yr`, `SW-MVPF=1.43`); Lever 8b MW: `SW-MVPF=1.34` |
+| **Top MVPF Lever & Dignity Package** | **Fortif. `MVPF = inf`** | Levers 2-7 package: `-3.91 pp` (`4.45M` lifted, `PHP 391.7B/yr`, `SW-MVPF=1.43`); Lever 8b MW: `SW-MVPF=0.87` |
 
 ## Repository Structure (11-Stage v2.0 Pipeline)
 
@@ -86,11 +86,17 @@ Atkin, D., Faber, B., Fally, T., & Gonzalez-Navarro, M. (2024). Measuring welfar
 
 Balcazar, C. F., Ceriani, L., Olivieri, S., & Ranzani, M. (2017). Rent-imputation for welfare measurement: A review of methodologies and empirical findings. *Review of Income and Wealth*, *63*(4), 881-898. https://doi.org/10.1111/roiw.12312
 
+Ballesteros, M. M. (2002). *Rethinking institutional delivery mechanisms for housing the poor in the Philippines* (Discussion Paper Series No. 2002-19). Philippine Institute for Development Studies.
+
 Barlow, R. E., Bartholomew, D. J., Bremner, J. M., & Brunk, H. D. (1972). *Statistical inference under order restrictions: The theory and application of isotonic regression*. John Wiley & Sons.
+
+Brunckhorst, B., Dang, H.-A. H., & Lanjouw, P. F. (2026). *Cross-survey imputation and partial-identification bounds for multidimensional welfare* (Policy Research Working Paper). World Bank.
 
 Calvi, R. (2020). Why are older women missing in India? The age profile of bargaining power and poverty. *Journal of Political Economy*, *128*(7), 2453-2501. https://doi.org/10.1086/706983
 
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, *21*(1), C1-C68. https://doi.org/10.1111/ectj.12097
+
+Corral, P., Molina, I., Cojocaru, A., & Segovia, S. (2022). *Guidelines to small area estimation for poverty mapping*. World Bank.
 
 Cylus, J., Thomson, S., & Evetovits, T. (2018). Catastrophic health spending in Europe: Equity and policy implications of different calculation methods. *Bulletin of the World Health Organization*, *96*(9), 599-609. https://doi.org/10.2471/blt.18.209031
 
@@ -102,11 +108,15 @@ Davidson, R., & Duclos, J.-Y. (2013). Testing for restricted stochastic dominanc
 
 Diewert, W. E. (1976). Exact and superlative index numbers. *Journal of Econometrics*, *4*(2), 115-145. https://doi.org/10.1016/0304-4076(76)90009-9
 
+Dimalanta, R., et al. (2025). *Pambansang Pabahay para sa Pilipino (4PH) vertical housing affordability and condominium/HOA fee assessment*. University of the Philippines Center for Integrative and Development Studies (UP-CIDS).
+
 Fay, R. E., III, & Herriot, R. A. (1979). Estimates of income for small places: An application of James-Stein procedures to census data. *Journal of the American Statistical Association*, *74*(366a), 269-277. https://doi.org/10.1080/01621459.1979.10482505
 
 Firpo, S. P., Fortin, N. M., & Lemieux, T. (2018). Decomposing wage distributions using recentered influence function regressions. *Econometrics*, *6*(2), 28. https://doi.org/10.3390/econometrics6020028
 
 Foster, J., Greer, J., & Thorbecke, E. (1984). A class of decomposable poverty measures. *Econometrica*, *52*(3), 761-766. https://doi.org/10.2307/1913475
+
+Foster, J., Kraay, A., & World Bank Poverty and Inequality Platform Team. (2025). *Updated international poverty lines ($3.00/$4.20/$8.30 in 2021 PPP) and societal poverty line methodology*. World Bank.
 
 Gonzalez-Manteiga, W., Lombardia, M. J., Molina, I., Morales, D., & Santamaria, L. (2008). Bootstrap mean squared error of a small-area EBLUP. *Journal of Statistical Computation and Simulation*, *78*(5), 443-462. https://doi.org/10.1080/00949650601141811
 
@@ -122,11 +132,13 @@ Jaravel, X. (2019). The unequal gains from product innovations: Evidence from th
 
 Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. *Electronic Journal of Statistics*, *17*(2), 3008-3049. https://doi.org/10.1214/23-ejs2157
 
+Kraay, A., Decerf, B., Lakner, C., Mahler, D. G., & Yonzan, N. (2023). *A new measure of global prosperity: The Prosperity Gap* (Policy Research Working Paper No. 10396). World Bank.
+
 Kutty, N. K. (2005). A new measure of housing affordability: Estimates and analytical results. *Housing Policy Debate*, *16*(1), 113-142. https://doi.org/10.1080/10511482.2005.9521536
 
 Lanjouw, P., & Ravallion, M. (1995). Poverty and household size. *The Economic Journal*, *105*(433), 1415-1434. https://doi.org/10.2307/2235108
 
-Laureti, T., & Rao, D. S. P. (2018). Measuring spatial price level differences within a country: Current status and future developments. *Estudios de Economia Aplicada*, *36*(1), 119-148. https://doi.org/10.25115/eea.v36i1.2520
+Laureti, T., & Rao, D. S. P. (2019). Measuring spatial price level differences within a country: Current status and future developments. *Estudios de Economia Aplicada*, *36*(1), 119-148. https://doi.org/10.25115/eea.v36i1.2520
 
 Lechene, V., Pendakur, K., & Wolf, A. (2022). Ordinary least squares estimation of the intrahousehold distribution of expenditure. *Journal of Political Economy*, *130*(3), 681-731. https://doi.org/10.1086/717892
 
@@ -146,6 +158,8 @@ Rao, D. S. P. (2005). On the equivalence of weighted country-product-dummy (CPD)
 
 Rao, N. D., & Min, J. (2018). Decent living standards: Material prerequisites for human wellbeing. *Social Indicators Research*, *138*(1), 225-244. https://doi.org/10.1007/s11205-017-1650-0
 
+Sen, A. (1985). *Commodities and capabilities*. North-Holland.
+
 Shorrocks, A. F. (2013). Decomposition procedures for distributional analysis: A unified framework based on the Shapley value. *The Journal of Economic Inequality*, *11*(1), 99-126. https://doi.org/10.1007/s10888-011-9214-z
 
 Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analysis. *Nature Human Behaviour*, *4*(11), 1208-1214. https://doi.org/10.1038/s41562-020-0912-z
@@ -155,6 +169,8 @@ Stone, M. E. (2006). What is housing affordability? The case for the residual in
 Wagstaff, A., & van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. *Health Economics*, *12*(11), 921-933. https://doi.org/10.1002/hec.776
 
 Walsh, B., & Hallegatte, S. (2020). Measuring natural risks in the Philippines: Socioeconomic resilience and wellbeing losses. *Economics of Disasters and Climate Change*, *4*(2), 249-293. https://doi.org/10.1007/s41885-019-00047-x
+
+World Health Organization, & World Bank. (2025). *Tracking universal health coverage: 2025 global monitoring report (revised SDG 3.8.2 financial hardship methodology)*. World Health Organization.
 
 Yeh, C., Perez, A., Driscoll, A., Azzari, G., Tang, Z., Lobell, D., Ermon, S., & Burke, M. (2020). Using publicly available satellite imagery and deep learning to understand economic well-being in Africa. *Nature Communications*, *11*(1), 2583. https://doi.org/10.1038/s41467-020-16185-w
 

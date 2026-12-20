@@ -37,8 +37,8 @@ housing,DHSUD_4PH_vert_hoa_mo,1750.0,PHP/mo,Indicative vertical condo/HOA associ
 dls_floor,RaoMin_floor_area_pc,10.0,sqm/person,Decent Living Standard space norm (family floor 30 sqm),Rao & Min (2018)
 dls_floor,DLS_elec_urban_4pax,150.0,kWh/mo,"Minimum decent urban family electricity (fan, fridge, light, ICT)",Rao & Min (2018); calibrated PH
 dls_floor,DLS_elec_rural_4pax,110.0,kWh/mo,Minimum decent rural family electricity floor,Rao & Min (2018); calibrated PH
-dls_floor,DLS_cooling_urban_addon,35.0,kWh/mo,Tropical thermal-comfort cooling sensitivity add-on (urban),Mastrucci et al. (2022)
-dls_floor,DLS_cooling_rural_addon,20.0,kWh/mo,Tropical thermal-comfort cooling sensitivity add-on (rural),Mastrucci et al. (2022)
+dls_floor,DLS_cooling_urban_addon,35.0,kWh/mo,Tropical thermal-comfort cooling sensitivity add-on (urban),Mastrucci et al. (2021)
+dls_floor,DLS_cooling_rural_addon,20.0,kWh/mo,Tropical thermal-comfort cooling sensitivity add-on (rural),Mastrucci et al. (2021)
 dls_floor,DLS_water_4pax,15.0,m3/mo,Minimum 125 L/person/day x 4 x 30 days piped water,WHO / Rao & Min (2018)
 dls_floor,DLS_lpg_4pax,1.0,11kg cyl/mo,Clean cooking fuel floor (4-pax; 1.15 cyl for 5-pax),DOE / Rao & Min (2018)
 dls_floor,DLS_broadband_urban,999.0,PHP/mo,Entry-level unlimited fixed fiber/broadband benchmark,DICT / NTC market floor (2025)

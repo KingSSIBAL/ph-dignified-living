@@ -6,7 +6,6 @@
 #   "scipy>=1.13",
 #   "scikit-learn>=1.5",
 #   "duckdb>=1.1",
-#   "pyarrow>=16.0",
 # ]
 # ///
 """Stage 4b (v2.0): Spatial Price Parities (CPD/GEKS/Deaton-Dupriez/Amendola), WARP, Atkin Engel Audit, Brunckhorst LP Fusion, Synthetic Panels & RIF-OLS."""
@@ -18,7 +17,7 @@ from pathlib import Path
 import duckdb
 import numpy as np
 import pandas as pd
-from scipy.optimize import linprog, minimize
+from scipy.optimize import linprog
 from scipy.stats import gaussian_kde, multivariate_normal, spearmanr
 from sklearn.linear_model import LogisticRegression
 
@@ -26,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from dls_io import (
     REGN_18_ORDER,
     REGN_SHORT_MAP,
+    attach_basket_col,
     atomic_to_csv,
     find_fies_lfs,
     harmonize_regn_18,
@@ -35,6 +35,7 @@ from dls_io import (
     load_regional_lpg_2025,
     parse_cli,
     resolve_dirs,
+    sql_path,
     weighted_mean,
     weighted_quantile,
     wls_clustered_se,
@@ -42,17 +43,7 @@ from dls_io import (
 
 
 def _attach_dlf(df: pd.DataFrame, basket: pd.DataFrame, cpi_ratio_map: dict[int, float] | None = None, theta: float = 0.73) -> np.ndarray:
-    b_map = {(int(r["regn"]), int(r["urb"])): float(r["dlf_4_owner_mo"]) for _, r in basket.iterrows()}
-    rg = df["regn_18"].to_numpy(dtype=int)
-    u = df["urb"].to_numpy(dtype=int)
-    fs = df["fsize"].to_numpy(dtype=float)
-    z = np.empty(len(df), dtype=float)
-    for i in range(len(df)):
-        rgi = int(rg[i])
-        base = b_map.get((rgi, int(u[i])), b_map[(rgi, 1)])
-        mult = cpi_ratio_map.get(rgi, 1.0) if cpi_ratio_map else 1.0
-        z[i] = base * mult * 12.0 * ((fs[i] / 4.0) ** theta)
-    return z
+    return attach_basket_col(df, basket, "dlf_4_owner_mo", theta=theta, annualize=True, cpi_mult=cpi_ratio_map if cpi_ratio_map else 1.0)
 
 
 def _gini_weighted(x: np.ndarray, w: np.ndarray) -> float:
@@ -224,7 +215,7 @@ def _run_warp_audit(basket: pd.DataFrame, out_dir: Path) -> pd.DataFrame:
                 n_strict_warp += 1
                 viol_flag[r] += 1
 
-    # Minimum cross-entropy reconciliation to common utility-consistent scalar scale (exact convex SLSQP)
+    # Geometric-mean Fisher reference reconciliation (clipped to [0.88, 1.14], preserving weighted national mean)
     S_obs = E / np.sum(E, axis=1, keepdims=True)
     s_nat = np.average(S_obs, axis=0, weights=b["pop_w_m"].to_numpy())
     # Target: adjust budget minimally so own_cost matches utility-consistent Fisher reference cost
@@ -604,11 +595,12 @@ def _run_rif_dignity_decomp(h23: pd.DataFrame, h25: pd.DataFrame, basket: pd.Dat
     X0, X1 = _covs(d23), _covs(d25)
     w0, w1 = d23["mem_w"].to_numpy(dtype=float), d25["mem_w"].to_numpy(dtype=float)
 
-    # DFL propensity reweighting of 2023 to match 2025 covariates
+    # DFL propensity reweighting of 2023 to match 2025 covariates (survey-weighted fit matching w0/w1 prior ratio)
     Xp = np.vstack([X0[:, 1:], X1[:, 1:]])
     yp = np.concatenate([np.zeros(len(d23)), np.ones(len(d25))])
+    wp_fit = np.concatenate([w0, w1])
     clf = LogisticRegression(max_iter=300)
-    clf.fit(Xp, yp)
+    clf.fit(Xp, yp, sample_weight=wp_fit / np.mean(wp_fit))
     p1_0 = np.clip(clf.predict_proba(X0[:, 1:])[:, 1], 0.05, 0.95)
     psi_rw = (p1_0 / (1.0 - p1_0)) * (float(w0.sum()) / float(w1.sum()))
     w0_rw = w0 * np.clip(psi_rw, 0.1, 10.0)
@@ -619,8 +611,12 @@ def _run_rif_dignity_decomp(h23: pd.DataFrame, h25: pd.DataFrame, basket: pd.Dat
         if stat == "P1":
             return np.where(y < 0.0, 1.0 - np.exp(y), 0.0) * 100.0
         q_t = float(weighted_quantile(y, [tau], w)[0])
-        sub = y if len(y) <= 25000 else np.random.default_rng(7).choice(y, size=25000, replace=False)
-        kde = gaussian_kde(sub)
+        if len(y) > 25000:
+            idx = np.random.default_rng(7).choice(len(y), size=25000, replace=False)
+            y_sub, w_sub = y[idx], w[idx]
+        else:
+            y_sub, w_sub = y, w
+        kde = gaussian_kde(y_sub, weights=w_sub)
         f_q = max(float(kde([q_t])[0]), 0.05)
         return q_t + (tau - (y <= q_t).astype(float)) / f_q
 
@@ -669,8 +665,8 @@ def _run_rif_dignity_decomp(h23: pd.DataFrame, h25: pd.DataFrame, basket: pd.Dat
 
 def _load_fies_lfs_2025_minimal(con: duckdb.DuckDBPyConnection, depdev_dir: Path) -> pd.DataFrame:
     f_hh, f_mem = find_fies_lfs(depdev_dir, 2025)
-    sp_hh = f_hh.as_posix().replace("'", "''")
-    sp_mem = f_mem.as_posix().replace("'", "''")
+    sp_hh = sql_path(f_hh)
+    sp_mem = sql_path(f_mem)
     q = f"""
     WITH mr AS (
       SELECT
@@ -736,20 +732,20 @@ def _load_fies_lfs_2025_minimal(con: duckdb.DuckDBPyConnection, depdev_dir: Path
 def main() -> None:
     args = parse_cli("Stage 4b (v2.0): Spatial PPPs, WARP Audit, Atkin Engel Audit, Brunckhorst LP Fusion, Synthetic Panel & RIF-OLS.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
-    dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
-    h25 = _load_fies_lfs_2025_minimal(con, depdev_dir)
-    h25["dlf_yr"] = _attach_dlf(h25, basket)
-    h23, _ = load_fies_lfs_2023_hh_and_members(con, depdev_dir)
-    print(f"[04b] Loaded FIES-LFS 2023 (N={len(h23):,}) & 2025 (N={len(h25):,})")
+    with duckdb.connect() as con:
+        basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
+        dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
+        h25 = _load_fies_lfs_2025_minimal(con, depdev_dir)
+        h25["dlf_yr"] = _attach_dlf(h25, basket)
+        h23, _ = load_fies_lfs_2023_hh_and_members(con, depdev_dir)
+        print(f"[04b] Loaded FIES-LFS 2023 (N={len(h23):,}) & 2025 (N={len(h25):,})")
 
-    _run_spatial_price_parities(dfs[2025], basket, out_dir)
-    _run_warp_audit(basket, out_dir)
-    _run_atkin_engel_audit(dfs, out_dir)
-    _run_brunckhorst_fusion(depdev_dir, h25, basket, out_dir)
-    _run_synthetic_panel(h23, h25, basket, out_dir)
-    _run_rif_dignity_decomp(h23, h25, basket, out_dir)
+        _run_spatial_price_parities(dfs[2025], basket, out_dir)
+        _run_warp_audit(basket, out_dir)
+        _run_atkin_engel_audit(dfs, out_dir)
+        _run_brunckhorst_fusion(depdev_dir, h25, basket, out_dir)
+        _run_synthetic_panel(h23, h25, basket, out_dir)
+        _run_rif_dignity_decomp(h23, h25, basket, out_dir)
 
 
 if __name__ == "__main__":

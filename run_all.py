@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,7 +36,9 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Run Philippine Dignified Living Cost v2.0 pipeline (Stages 01-09).")
     p.add_argument("--depdev-dir", default=str(SCRIPT_DIR.parent), help="Root folder containing PSA PUF CSVs")
     p.add_argument("--out-dir", default=str(SCRIPT_DIR / "data" / "fetched"), help="Output directory")
-    p.add_argument("--seed-from", default=str(SCRIPT_DIR.parent / "depdev_pc_pipeline" / "data" / "fetched"), help="Pre-fetched public cache directory")
+    p.add_argument("--seed-from", default=None, help="Optional pre-fetched public cache directory")
+    p.add_argument("--use-uv", dest="use_uv", action="store_true", default=None, help="Run all stages via uv run (default: auto-detect)")
+    p.add_argument("--no-uv", dest="use_uv", action="store_false", help="Run all stages via current Python interpreter")
     p.add_argument("--skip-fetch", action="store_true", help="Skip seeding copy in Stage 01 (re-extract CPI/benchmarks only)")
     p.add_argument("--skip-external-fetch", action="store_true", help="Skip live HTTP downloads of Tier-1 external datasets in Stage 01")
     p.add_argument("--skip-figs", action="store_true", help="Skip Stage 08 figures and Stage 09 HTML sync")
@@ -47,29 +50,30 @@ def main() -> None:
     s1 = ["--depdev-dir", args.depdev_dir, "--out-dir", args.out_dir]
     if args.skip_fetch:
         s1.append("--parse-only")
-    else:
+    elif args.seed_from:
         s1 += ["--seed-from", args.seed_from]
     if args.skip_external_fetch:
         s1.append("--skip-external-fetch")
 
-    _run("01_fetch_and_benchmarks.py", s1, use_uv=True)
-    _run("02_apis_dls_deprivation.py", common)
-    _run("03_bottom_up_dignified_basket.py", common)
-    _run("04_living_standards_ladder.py", common)
-    _run("04b_spatial_fusion_and_dynamics.py", common)
-    _run("05_housing_health_climate_shocks.py", common)
-    _run("06_living_wage_and_archetypes.py", common)
-    _run("06b_intrahousehold_dml_and_rif_wages.py", common)
-    _run("07_sae_inflation_and_policy.py", common)
+    use_uv = (shutil.which("uv") is not None) if args.use_uv is None else args.use_uv
+    _run("01_fetch_and_benchmarks.py", s1, use_uv=use_uv)
+    _run("02_apis_dls_deprivation.py", common, use_uv=use_uv)
+    _run("03_bottom_up_dignified_basket.py", common, use_uv=use_uv)
+    _run("04_living_standards_ladder.py", common, use_uv=use_uv)
+    _run("04b_spatial_fusion_and_dynamics.py", common, use_uv=use_uv)
+    _run("05_housing_health_climate_shocks.py", common, use_uv=use_uv)
+    _run("06_living_wage_and_archetypes.py", common, use_uv=use_uv)
+    _run("06b_intrahousehold_dml_and_rif_wages.py", common, use_uv=use_uv)
+    _run("07_sae_inflation_and_policy.py", common, use_uv=use_uv)
 
     if not args.skip_figs:
-        _run("08_make_figures.py", ["--out-dir", args.out_dir], use_uv=True)
+        _run("08_make_figures.py", ["--out-dir", args.out_dir], use_uv=use_uv)
         s9 = ["--out-dir", args.out_dir]
         if args.site_url:
             s9 += ["--site-url", args.site_url]
         if args.skip_doi_network:
             s9.append("--skip-doi-network")
-        _run("09_sync_report.py", s9)
+        _run("09_sync_report.py", s9, use_uv=use_uv)
 
     out = Path(args.out_dir)
     print("\n=== v2.0 PIPELINE OUTPUT VERIFICATION ===")

@@ -316,7 +316,7 @@ def _run_ladder(dfs: dict[int, pd.DataFrame], basket: pd.DataFrame, ratios: dict
                     "p0_vuln_150_psa_pct": round(p0_vuln150, 2),
                     "p0_depdev_20k_pct": round(p0_dep, 2),
                     "national_dignity_deficit_php_b": round(deficit_b, 2),
-                    "median_dlf_4pax_mo": round(float(np.median(df["dlf_yr_hh"] / (df["fsize"] / 4.0) ** 0.73 / 12.0)), 2),
+                    "median_dlf_4pax_mo": round(float(weighted_quantile((df["dlf_yr_hh"] / (df["fsize"] / 4.0) ** 0.73 / 12.0).to_numpy(dtype=float), [0.50], df["rfact"].to_numpy(dtype=float))[0]), 2),
                 })
 
         if yr == 2025:
@@ -622,7 +622,7 @@ def _test_rsd(
     else:
         t_stat = t_min_a_dom_b
         direction = "A_dominates_B" if t_stat > 0 else "Crossing/Inconclusive"
-    p_val = float(1.0 - norm.cdf(t_stat))
+    p_val = float(min(1.0, 2.0 * (1.0 - norm.cdf(t_stat)))) if t_stat > 0 else 1.0
     return {
         "comparison": label,
         "order": order,
@@ -676,19 +676,19 @@ def _run_stochastic_dominance(dfs: dict[int, pd.DataFrame], basket: pd.DataFrame
 def main() -> None:
     args = parse_cli("Stage 4 (v2.0): 5-Rung Living Standards Ladder, Superlative CPI, 128-Fork SCA & RSD.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
-    con = duckdb.connect()
-    basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
-    ratios = _load_dls_cpi_ratios(out_dir, basket)
-    dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
-    tot_hh = sum(len(d) for d in dfs.values())
-    print(f"[04] Loaded FIES 2021-2025: total N={tot_hh:,} HHs")
-    _, torn_to_25 = _compute_superlative_indices(dfs, out_dir)
-    df_l, _ = _run_ladder(dfs, basket, ratios, out_dir)
-    _run_shapley(dfs, basket, ratios, out_dir)
-    _run_spec_curve_128(dfs[2025], dfs[2021], basket, ratios, torn_to_25, out_dir)
-    _run_stochastic_dominance(dfs, basket, ratios, out_dir)
-    inc25 = df_l[(df_l["year"] == 2025) & (df_l["metric"] == "PCINC")].iloc[0]
-    print(f"[04] 2025 PCINC Headline: PSA={inc25['cum_p0_psa_pct']:.2f}%, DLF(0.73)={inc25['p0_dlf_eoscale_pct']:.2f}%, SRL={inc25['p0_srl_pct']:.2f}%, SPL={inc25['p0_wb_spl_pct']:.2f}%, PG={inc25['wb_prosperity_gap_28']:.2f}")
+    with duckdb.connect() as con:
+        basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
+        ratios = _load_dls_cpi_ratios(out_dir, basket)
+        dfs = {yr: load_fies_coicop(con, depdev_dir, yr) for yr in (2021, 2023, 2025)}
+        tot_hh = sum(len(d) for d in dfs.values())
+        print(f"[04] Loaded FIES 2021-2025: total N={tot_hh:,} HHs")
+        _, torn_to_25 = _compute_superlative_indices(dfs, out_dir)
+        df_l, _ = _run_ladder(dfs, basket, ratios, out_dir)
+        _run_shapley(dfs, basket, ratios, out_dir)
+        _run_spec_curve_128(dfs[2025], dfs[2021], basket, ratios, torn_to_25, out_dir)
+        _run_stochastic_dominance(dfs, basket, ratios, out_dir)
+        inc25 = df_l[(df_l["year"] == 2025) & (df_l["metric"] == "PCINC")].iloc[0]
+        print(f"[04] 2025 PCINC Headline: PSA={inc25['cum_p0_psa_pct']:.2f}%, DLF(0.73)={inc25['p0_dlf_eoscale_pct']:.2f}%, SRL={inc25['p0_srl_pct']:.2f}%, SPL={inc25['p0_wb_spl_pct']:.2f}%, PG={inc25['wb_prosperity_gap_28']:.2f}")
 
 
 if __name__ == "__main__":

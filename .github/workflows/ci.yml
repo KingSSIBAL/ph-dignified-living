@@ -17,5 +17,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      - name: Syntax-check all Python modules
+        run: python3 -m py_compile *.py tests/*.py
       - name: Run invariant, tax-parity, DOI, and publication-gate tests
         run: uv run --with pytest --with pandas --with numpy pytest -v tests/test_invariants.py

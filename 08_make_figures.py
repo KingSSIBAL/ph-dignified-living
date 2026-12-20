@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from dls_io import external_cache_dir, parse_cli, resolve_dirs
+from dls_io import atomic_path, external_cache_dir, parse_cli, resolve_dirs
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -44,7 +44,8 @@ HALO = [pe.withStroke(linewidth=2.5, foreground="white")]
 def _save(fig, fig_dir: Path, name: str) -> None:
     fig_dir.mkdir(parents=True, exist_ok=True)
     out = fig_dir / name
-    fig.savefig(out, dpi=300, bbox_inches="tight", facecolor="white")
+    with atomic_path(out) as tmp:
+        fig.savefig(tmp, format="png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"  [08] Rendered {name}")
 
