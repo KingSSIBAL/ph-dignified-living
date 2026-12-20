@@ -172,9 +172,10 @@ def test_crossref_dois_100pct_http200() -> None:
 
 
 def test_docs_pure_ascii_and_16_figures() -> None:
-    """Verify all 8 HTML pages are strict 7-bit ASCII and all 16 figures are >= 30 KB."""
+    """Verify all 9 HTML pages are strict 7-bit ASCII and all 16 figures are >= 30 KB."""
     htmls = sorted(DOCS.glob("*.html"))
-    assert len(htmls) == 8
+    assert len(htmls) == 9
+    assert (DOCS / "summary.html").exists()
     for hp in htmls:
         assert all(b < 128 for b in hp.read_bytes()), f"Non-ASCII byte in {hp.name}"
     pngs = sorted((DOCS / "figures").glob("*.png"))

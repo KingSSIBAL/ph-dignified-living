@@ -21,6 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stage09_calculator import build_calculator_html, to_ascii as _ascii
+from stage09_summary import build_summary_html
 from dls_io import atomic_to_csv, atomic_write_text, parse_cli, resolve_dirs
 
 ROOT = Path(__file__).resolve().parent
@@ -209,7 +210,7 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>{html_mod.escape(title)}</h1>
   <p class="subtitle">{html_mod.escape(subtitle)}</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
+  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
 </div></header>
 <main><div class="wrap">{body}</div></main>
 <footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Built strictly from PSADA-compliant summary CSVs.</div></footer>
@@ -404,6 +405,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   <div class="meta">
     <span>Updated {html_mod.escape(date_str)}</span>
     <a href="calculator.html" class="btn-cta">Open Interactive Calculator</a>
+    <a href="summary.html">Plain-English Summary</a>
     <a href="roadmap.html">Literature &amp; Data</a>
     <a href="manual-datasets.html">Manual Datasets</a>
     <a href="methodology.html">Methodology</a>
@@ -476,7 +478,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   <h2>7. References</h2>
   <div class="refs">{refs_html}</div>
 </div></main>
-<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Companion pages: <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</div></footer>
+<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Companion pages: <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</div></footer>
 </body></html>"""
     return _ascii(page)
 
@@ -498,6 +500,7 @@ def main() -> None:
     _verify_dois(out_dir, skip_network=args.skip_doi_network)
     atomic_write_text("", docs_dir / ".nojekyll")
     atomic_write_text(_build_index_html(out_dir, args.date, args.site_url), docs_dir / "index.html", encoding="ascii")
+    atomic_write_text(build_summary_html(out_dir, BASE_CSS, args.date, args.site_url), docs_dir / "summary.html", encoding="ascii")
     atomic_write_text(build_calculator_html(out_dir, BASE_CSS), docs_dir / "calculator.html", encoding="ascii")
 
     for md_name, html_name, title, subtitle, is_pre in [

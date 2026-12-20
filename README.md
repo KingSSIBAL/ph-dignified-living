@@ -5,9 +5,10 @@ A reproducible analysis estimating the cost of a dignified life in the Philippin
 The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 3 local official agency datasets (MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
 
 **Published Report & Interactive Calculator:**
+- **Plain-English Summary (1-Page Takeaways):** [https://kingssibal.github.io/ph-dignified-living/summary.html](https://kingssibal.github.io/ph-dignified-living/summary.html)
 - **Main Report (16 figures):** [https://kingssibal.github.io/ph-dignified-living/](https://kingssibal.github.io/ph-dignified-living/)
 - **Interactive Calculator:** [https://kingssibal.github.io/ph-dignified-living/calculator.html](https://kingssibal.github.io/ph-dignified-living/calculator.html) (Dual-Track PWD, cooling, childcare, and Sept 2026 statutory hike toggles; zero server calls)
-- Served from `docs/` via GitHub Pages alongside `roadmap.html`, `manual-datasets.html`, `methodology.html`, `data-policy.html`, `bugs.html`, and `license.html`.
+- Served from `docs/` via GitHub Pages alongside `summary.html`, `roadmap.html`, `manual-datasets.html`, `methodology.html`, `data-policy.html`, `bugs.html`, and `license.html`.
 
 - **Literature & Open Data Roadmap:** [LITERATURE_AND_DATA_ROADMAP.md](LITERATURE_AND_DATA_ROADMAP.md) (1959-2026 literature matrix & open data inventory)
 - **Manual Datasets Needed (Blocked/Restricted Portals):** [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) (clickable links for all WAF/403 & PSADA/registration datasets)

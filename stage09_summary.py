@@ -1,0 +1,292 @@
+"""Stage 9 compact plain-English summary page builder (docs/summary.html)."""
+from __future__ import annotations
+
+import html as html_mod
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from stage09_calculator import to_ascii
+
+_PILLAR_PLAIN = [
+    ("p1_food_fort", "Food (everyday nutritious meals)", "#0284c7"),
+    ("p3_utilities", "Electricity, clean water & cooking gas", "#0d9488"),
+    ("p2_housing_owner", "Safe housing (rent or equivalent)", "#0f172a"),
+    ("p5_transport", "Public transit & commuting", "#d97706"),
+    ("p7_digital", "Internet & mobile phones", "#2563eb"),
+    ("p8_cloth_hygiene", "Clothes, shoes & hygiene", "#db2777"),
+    ("p10_anker_5pct", "Emergency buffer (5%)", "#94a3b8"),
+    ("p9_furn_social", "Home upkeep & social life", "#64748b"),
+    ("p6_education", "Schooling (2 kids)", "#7c3aed"),
+    ("p4_health", "Routine health & medicine", "#dc2626"),
+]
+
+_SUMMARY_CSS = """
+    header { padding:2.2rem 1.5rem 1.7rem; }
+    .wrap { max-width:960px; }
+    main { padding:1.7rem 1.5rem 3rem; }
+    .kpi-grid { grid-template-columns:repeat(4,1fr); gap:0.85rem; margin:-0.6rem 0 1.6rem; }
+    @media (max-width:780px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:480px) { .kpi-grid { grid-template-columns:1fr; } }
+    .kpi { padding:0.85rem 0.95rem; }
+    .kpi-val { font-size:1.35rem; }
+    .kpi-note { font-size:0.78rem; line-height:1.4; }
+    h2 { font-size:1.28rem; margin:1.85rem 0 0.6rem; }
+    .card-box { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1rem 1.15rem; }
+    .bar-stack { display:flex; height:24px; width:100%; border-radius:6px; overflow:hidden; margin:0.2rem 0 0.95rem; border:1px solid var(--border); }
+    .bar-seg { height:100%; }
+    .budget-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.4rem 1.8rem; }
+    @media (max-width:640px) { .budget-grid { grid-template-columns:1fr; } }
+    .brow { display:flex; align-items:center; justify-content:space-between; gap:0.5rem; font-size:0.86rem; padding:0.28rem 0; border-bottom:1px solid var(--border); }
+    .brow-lbl { display:flex; align-items:center; gap:0.5rem; color:var(--ink); }
+    .sw { display:inline-block; width:10px; height:10px; border-radius:2px; flex:0 0 10px; }
+    .brow-val { font-weight:700; color:var(--navy); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .brow-pct { color:var(--muted); font-weight:400; font-size:0.8rem; }
+    .pill-strip { display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:0.9rem; }
+    .pill { background:var(--tint); border:1px solid var(--border); border-radius:6px; padding:0.42rem 0.72rem; font-size:0.82rem; color:var(--ink); }
+    .pill strong { color:var(--navy); font-variant-numeric:tabular-nums; }
+    .takeaway-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.85rem; }
+    @media (max-width:780px) { .takeaway-grid { grid-template-columns:repeat(2,1fr); } }
+    @media (max-width:520px) { .takeaway-grid { grid-template-columns:1fr; } }
+    .tcard { background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.85rem 0.95rem; }
+    .tcard.coral { border-top-color:var(--coral); }
+    .tcard.teal { border-top-color:var(--teal); }
+    .tcard.amber { border-top-color:var(--amber); }
+    .tcard.purple { border-top-color:var(--purple); }
+    .tcard h3 { margin:0 0 0.35rem; font-size:0.94rem; color:var(--navy); line-height:1.3; }
+    .tcard p { margin:0; font-size:0.84rem; color:var(--ink); line-height:1.5; }
+    .tnum { display:inline-block; font-size:0.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.25rem; }
+    .cta-row { display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; }
+    .btn-ghost { display:inline-block; border:1px solid var(--teal); color:var(--teal) !important; background:#fff; padding:0.42rem 0.9rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
+    .btn-ghost:hover { background:#f0fdfa; }
+    @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
+"""
+
+
+def _fmt_people(k_val: float) -> str:
+    if k_val >= 1000.0:
+        return f"{k_val / 1000.0:.1f}M"
+    return f"{k_val:,.0f}k"
+
+
+def _fmt_cost(b_val: float) -> str:
+    if b_val <= 0.05:
+        return "PHP 0 (employer-paid)"
+    return f"PHP {b_val:,.1f}B"
+
+
+def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: str = "") -> str:
+    ns = pd.read_csv(out_dir / "d3_national_pillar_summary.csv").set_index("pillar_key")
+    lad = pd.read_csv(out_dir / "d4_living_standards_ladder.csv")
+    sf = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
+    dls_n = pd.read_csv(out_dir / "d2_apis_dls_national.csv").set_index("indicator")
+    hph = pd.read_csv(out_dir / "d5_housing_burden_and_4ph.csv").query("regn == 0").iloc[0]
+    che25 = pd.read_csv(out_dir / "d5_catastrophic_health_che.csv").query("year == 2025").iloc[0]
+    che_v2 = pd.read_csv(out_dir / "d5_che_vol2_decomposition.csv")
+    che_hi = che_v2[che_v2["group"].str.contains("CHE >10%")].iloc[0]
+    lw = pd.read_csv(out_dir / "d6_regional_living_wage.csv")
+    wa_all = pd.read_csv(out_dir / "d6_wage_audit_by_sector_occ.csv").query("group_key == 'All Wage Earners'").iloc[0]
+    arch = pd.read_csv(out_dir / "d6_household_archetypes_18reg.csv").query("regn == 0")
+    dml_pwd = float(pd.read_csv(out_dir / "d6b_pwd_dml_dr_cate.csv").iloc[0]["extra_cost_pct"])
+    sae = pd.read_csv(out_dir / "d7_sae_112_provinces.csv")
+    m26 = pd.read_csv(out_dir / "d7_2026_col_crisis_microsim.csv").iloc[0]
+    pol = pd.read_csv(out_dir / "d7_policy_counterfactuals.csv")
+    mvpf = pd.read_csv(out_dir / "d7_policy_mvpf_ranking.csv")
+
+    dlf4 = float(ns.loc["dlf_4_owner_mo", "national_4pax_mo"])
+    dlf4_u = float(ns.loc["dlf_4_owner_mo", "urban_4pax_mo"])
+    dlf4_r = float(ns.loc["dlf_4_owner_mo", "rural_4pax_mo"])
+    srl4 = float(ns.loc["srl_4_owner_mo", "national_4pax_mo"])
+
+    inc25 = lad[(lad["year"] == 2025) & (lad["metric"] == "PCINC")].iloc[0]
+    psa_p0 = float(inc25["cum_p0_psa_pct"])
+    dlf_p0 = float(inc25["p0_dlf_eoscale_pct"])
+    mid_gap = dlf_p0 - psa_p0
+
+    all10_pct = float(dls_n.loc["dls_all_10_ok", "achieved_pop_pct"])
+    core_pct = float(dls_n.loc["dls_core_ok", "achieved_pop_pct"])
+
+    w_pop = lw["pop_w_m"].to_numpy(dtype=float)
+    nat_lw_mo = float(np.average(lw["gross_lw_emp_fte_mo"], weights=w_pop))
+    nat_lw_d = float(np.average(lw["daily_lw_emp_fte_26d"], weights=w_pop))
+    nat_fte = float(np.average(lw["empirical_fte_workers"], weights=w_pop))
+    ncr_lw = lw[lw["regn"] == 13].iloc[0]
+    bicol_lw = lw[lw["region_short"] == "Bicol"].iloc[0]
+    barmm_lw = lw[lw["region_short"] == "BARMM"].iloc[0]
+
+    sf_hi = sf.sort_values("p0_dlf_inc_pct", ascending=False).head(3)
+    sf_lo = sf.sort_values("p0_dlf_inc_pct", ascending=True).head(2)
+    prov_hi = sae.iloc[0]
+    prov_lo = sae.iloc[-1]
+
+    # Visual budget bar + 2-column plain breakdown
+    segs = []
+    brows = []
+    for key, plain, col in _PILLAR_PLAIN:
+        amt = float(ns.loc[key, "national_4pax_mo"])
+        pct = float(ns.loc[key, "share_of_dlf_pct"])
+        segs.append(
+            f'<div class="bar-seg" style="width:{pct:.2f}%;background:{col};" '
+            f'title="{html_mod.escape(plain, quote=True)}: PHP {amt:,.0f} ({pct:.1f}%)"></div>'
+        )
+        brows.append(
+            f'<div class="brow"><span class="brow-lbl"><span class="sw" style="background:{col};"></span>'
+            f'{html_mod.escape(plain, quote=True)}</span>'
+            f'<span class="brow-val">PHP {amt:,.0f} <span class="brow-pct">({pct:.1f}%)</span></span></div>'
+        )
+
+    # Compact household-size pill strip
+    arch_map = {
+        "Single Adult (1A)": "Single adult",
+        "Solo Parent + 1 Child (1A+1C)": "Solo parent + 1 kid",
+        "Elderly Couple (2 Seniors 65+)": "Senior couple",
+        "Reference Family (2A+2C)": "Family of 4",
+        "PSA/DEPDev Family (2A+3C)": "Family of 5",
+    }
+    pills = []
+    for raw_lbl, short_lbl in arch_map.items():
+        hit = arch[arch["archetype_label"] == raw_lbl]
+        if not hit.empty:
+            val = float(hit.iloc[0]["net_dlf_owner_mo"])
+            pills.append(f'<span class="pill">{html_mod.escape(short_lbl, quote=True)}: <strong>PHP {val:,.0f}/mo</strong></span>')
+
+    # Policy lookup helper
+    pol_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in pol.iterrows()}
+    mv_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in mvpf.iterrows()}
+
+    def _pol_row(key: str, plain_name: str, why: str) -> str:
+        pr = pol_by_k[key]
+        mr = mv_by_k.get(key)
+        cost_txt = _fmt_cost(float(pr["fiscal_cost_php_b"]))
+        lifted_txt = _fmt_people(float(pr["persons_lifted_k"]))
+        if mr is not None:
+            sv = str(mr["sw_mvpf_gamma1"])
+            if sv == "inf":
+                val_txt = "More than pays for itself in saved health & nutrition costs."
+            else:
+                val_txt = f"{why} (~PHP {float(sv):.2f} in family value per PHP 1 spent)."
+        else:
+            val_txt = why
+        return (
+            f"<tr><td><strong>{html_mod.escape(plain_name, quote=True)}</strong></td>"
+            f"<td>{html_mod.escape(cost_txt, quote=True)}</td>"
+            f"<td>{html_mod.escape(lifted_txt, quote=True)}</td>"
+            f"<td>{html_mod.escape(val_txt, quote=True)}</td></tr>"
+        )
+
+    pol_html = "\n".join([
+        _pol_row("1", "Enriching staple food (rice, flour, oil)", "Prevents millions from slipping back due to pricier nutrients"),
+        _pol_row("6", "Electricity lifeline + PHP 300 cooking gas voucher", "Direct bill relief for lower-income homes"),
+        _pol_row("7", "PHP 50B targeted cash + disability grant", "Extra PHP 1,000/mo for disability homes plus cash top-up"),
+        _pol_row("5", "Commuter fare discount (-30%)", "Cuts daily travel costs for working families"),
+        _pol_row("8b", "+PHP 100/day minimum wage hike", "Strongest lift without public spending; small job-loss risk modeled"),
+        _pol_row("9", "Combined public services package", "All six direct programs above working together"),
+    ])
+
+    safe_site = site_url.strip() if site_url.strip().startswith(("http://", "https://")) else ""
+    og_img = f'{safe_site.rstrip("/")}/figures/fig1_living_standards_ladder.png' if safe_site else "figures/fig1_living_standards_ladder.png"
+
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="Plain-English Summary: What Does a Decent Life Cost in the Philippines?">
+<meta property="og:image" content="{html_mod.escape(og_img, quote=True)}">
+<title>Plain-English Summary | Philippine Dignified Living Cost</title>
+<style>{base_css}{_SUMMARY_CSS}</style></head>
+<body>
+<header><div class="wrap">
+  <div class="kicker">Quick Guide &middot; Plain-English Summary</div>
+  <h1>What Does a Decent Life Cost in the Philippines?</h1>
+  <p class="subtitle">The key findings from our 2021-2026 study of nearly 500,000 Filipino households, explained without technical jargon.</p>
+  <div class="meta">
+    <span>Updated {html_mod.escape(date_str, quote=True)}</span>
+    <a href="calculator.html" class="btn-cta">Open Calculator</a>
+    <a href="index.html">Full Report (16 Charts)</a>
+    <a href="methodology.html">Methodology</a>
+    <a href="data-policy.html">Data Policy</a>
+  </div>
+</div></header>
+
+<main><div class="wrap">
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Decent Monthly Budget (4 People)</div>
+      <div class="kpi-val">PHP {dlf4:,.0f}/mo</div>
+      <div class="kpi-note">City: PHP {dlf4_u:,.0f} &middot; Rural: PHP {dlf4_r:,.0f}. With typhoon and emergency savings: PHP {srl4:,.0f}/mo.</div>
+    </div>
+    <div class="kpi coral">
+      <div class="kpi-label">Living Below a Decent Floor</div>
+      <div class="kpi-val">{dlf_p0:.1f}%</div>
+      <div class="kpi-note">Official poverty counts only {psa_p0:.1f}% (bare survival), leaving out {mid_gap:.1f}% who still fall short.</div>
+    </div>
+    <div class="kpi teal">
+      <div class="kpi-label">Needed Wage Per Worker</div>
+      <div class="kpi-val">PHP {nat_lw_d:,.0f}/day</div>
+      <div class="kpi-note">PHP {nat_lw_mo:,.0f}/mo gross (if {nat_fte:.2f} workers share bills). {wa_all['pct_below_lw_emp_fte']:.1f}% of paid workers earn less.</div>
+    </div>
+    <div class="kpi amber">
+      <div class="kpi-label">Projected Shortfall in 2026</div>
+      <div class="kpi-val">{m26['p0_dlf_2026_statutory_shock_pct']:.1f}%</div>
+      <div class="kpi-note">After +{m26['uniform_dls_infl_25_26_pct']:.1f}% price growth plus Sept 2026 fare (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and water (+{m26['mwss_2026_water_hike_pct']:.1f}%) hikes.</div>
+    </div>
+  </div>
+
+  <h2>Where Every Peso Goes (Family of 4, 2025)</h2>
+  <div class="card-box">
+    <div class="bar-stack">{"".join(segs)}</div>
+    <div class="budget-grid">{"".join(brows)}</div>
+    <div class="pill-strip">{"".join(pills)}</div>
+  </div>
+
+  <h2>Six Things Most People Miss</h2>
+  <div class="takeaway-grid">
+    <div class="tcard coral">
+      <div class="tnum">Takeaway 1</div>
+      <h3>Official poverty only counts survival</h3>
+      <p>PSA reports {psa_p0:.1f}% poor because its line covers bare minimum food and basics. When decent housing, clean water, transit, and internet are added, {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met all 10 basic home standards (and {core_pct:.1f}% met the 4 core home basics).</p>
+    </div>
+    <div class="tcard teal">
+      <div class="tnum">Takeaway 2</div>
+      <h3>Minimum wages lag outside Manila</h3>
+      <p>In Metro Manila, the PHP {ncr_lw['nwpc_2025_daily_php']:,.0f}/day minimum nearly matches a shared living wage (PHP {ncr_lw['daily_lw_emp_fte_26d']:,.0f}/day). Outside Manila, gaps are wide: Bicol pays PHP {bicol_lw['nwpc_2025_daily_php']:,.0f} vs PHP {bicol_lw['daily_lw_emp_fte_26d']:,.0f} needed; BARMM pays PHP {barmm_lw['nwpc_2025_daily_php']:,.0f} vs PHP {barmm_lw['daily_lw_emp_fte_26d']:,.0f}. Supporting a family of 4 on one paycheck in NCR needs PHP {ncr_lw['daily_lw_1fte_26d']:,.0f}/day, and {wa_all['pct_below_lw_1fte']:.1f}% of workers earn less.</p>
+    </div>
+    <div class="tcard">
+      <div class="tnum">Takeaway 3</div>
+      <h3>Your province shapes the odds</h3>
+      <p>Shortfalls are highest in {sf_hi.iloc[0]['region_short']} ({sf_hi.iloc[0]['p0_dlf_inc_pct']:.1f}%), {sf_hi.iloc[1]['region_short']} ({sf_hi.iloc[1]['p0_dlf_inc_pct']:.1f}%), and {sf_hi.iloc[2]['region_short']} ({sf_hi.iloc[2]['p0_dlf_inc_pct']:.1f}%), compared with {sf_lo.iloc[1]['region_short']} ({sf_lo.iloc[1]['p0_dlf_inc_pct']:.1f}%) and {sf_lo.iloc[0]['region_short']} ({sf_lo.iloc[0]['p0_dlf_inc_pct']:.1f}%). Across 112 provinces and major cities, estimates range from {prov_lo['p_eblup_pct']:.1f}% ({prov_lo['atomic_domain'].title()}) to {prov_hi['p_eblup_pct']:.1f}% ({prov_hi['atomic_domain'].title()}).</p>
+    </div>
+    <div class="tcard coral">
+      <div class="tnum">Takeaway 4</div>
+      <h3>One medical bill can undo years of work</h3>
+      <p>{che25['sdg382_2025_pop_pct']:.1f}% of Filipinos face hardship from health costs, and out-of-pocket bills push {che25['dropped_below_dlf_pp']:.1f}% ({che25['dropped_below_dlf_m']:.1f} million people) below a decent floor. Among hardest-hit families, {che_hi['share_medicines_pct']:.1f}% goes to medicines and {che_hi['share_inpatient_pct']:.1f}% to hospital stays.</p>
+    </div>
+    <div class="tcard purple">
+      <div class="tnum">Takeaway 5</div>
+      <h3>Renters, women, and PWDs face extra costs</h3>
+      <p>Counting hypothetical free rent for homeowners hides {hph['imputed_rent_illusion_dlf_pp']:.1f}% of cash shortfalls, and {hph['renter_rim_shelter_poor_pct']:.1f}% of renters struggle after paying rent. Women carry most unpaid caregiving at home. Households with a person with disability spend about {dml_pwd:.1f}% more just to reach the same living standard, and need 25% to 55% more for full assistive support.</p>
+    </div>
+    <div class="tcard amber">
+      <div class="tnum">Takeaway 6</div>
+      <h3>2026 price hikes tighten the squeeze</h3>
+      <p>Everyday basket costs rose about +{m26['uniform_dls_infl_25_26_pct']:.1f}% from 2025 to 2026. On top of general inflation, the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {m26['extra_persons_statutory_shock_k']:,.0f} extra people below a decent floor.</p>
+    </div>
+  </div>
+
+  <h2>What Policies Help the Most?</h2>
+  <div class="table-wrap" style="margin-top:0.6rem;"><table>
+    <caption>Comparison of simulated 2025 policy options. Values are estimates based on survey data.</caption>
+    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>People Lifted</th><th>Plain Takeaway</th></tr></thead>
+    <tbody>{pol_html}</tbody>
+  </table></div>
+
+  <div class="callout teal">
+    <div><strong>Want to check your own household?</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
+    <div class="cta-row">
+      <a href="calculator.html" class="btn-cta">Calculate Your Own Budget &rarr;</a>
+      <a href="index.html" class="btn-ghost">Read the Full 16-Chart Report</a>
+    </div>
+  </div>
+</div></main>
+<footer><div class="wrap">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, and DOLE-NWPC wage orders. See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</div></footer>
+</body></html>"""
+    return to_ascii(page)
