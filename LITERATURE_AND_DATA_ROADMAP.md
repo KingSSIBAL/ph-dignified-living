@@ -1,6 +1,6 @@
 # Literature & Open Data Roadmap (v2.0)
 
-This roadmap maps the econometric and measurement methods used in the Philippine Dignified Living Cost & Living Wage Audit (v2.0) from early foundational work to 2020-2026 papers, paired with each pipeline stage and output CSV. Every `https://doi.org/...` link below returned HTTP 200 on the Crossref API (`data/fetched/verified_dois.csv`); World Bank and UN institutional reports without DOIs link to official portal URLs.
+Econometric and measurement methods used in the Philippine Dignified Living Cost & Living Wage Audit (v2.0), from early foundations to 2020-2026 papers, paired with each pipeline stage and output CSV. Every `https://doi.org/...` link below returned HTTP 200 on the Crossref API (`data/fetched/verified_dois.csv`); World Bank and UN institutional reports without DOIs link to official portal URLs.
 
 ## 1. Literature Matrix by Pipeline Module
 
@@ -36,7 +36,7 @@ This roadmap maps the econometric and measurement methods used in the Philippine
 
 ### Tier 2: Local Official Agency Downloads & Remaining Open Portals
 
-- **Ingested Locally (`8 OK_LOCAL` rows, from `D:\Depdev\` and git-ignored cache):** Signed MWSS-RO CY 2023-2026 water tariff PDFs (`e1_mwss_ro_water_tariffs_2023_2026.csv`), 8 official LTFRB 2025 & Sept 28, 2026 fare guide PDFs (`e1_ltfrb_fare_matrices_2025_2026.csv`), BSP RREPI `rrepi.xls` (`e1_bsp_rrepi_2016_2024.csv`, 667 rows), DHS Program NDHS 2022 weighted aggregates (`e1_ndhs_2022_regional_indicators.csv`) plus 118-domain GPS/GIS aggregates (`e1_ndhs_2022_spatial_112dom.csv`, `d7_ndhs_spatial_sae_validation.csv`; 2-10 km displacement caveat; no stunting/anemia biomarkers in the 2022 round), Meralco monthly rate archive 2022-2026 (`e1_meralco_rates_2022_2026.csv`, 60 mos / 180 PDFs), NEA 2024 & 2025 Annual Reports covering 121 ECs (`e1_nea_ec_2024_2025.csv`, `d2_nea_electrification_crosscheck.csv`), and PhilHealth Stats & Charts 2022-2026 1H (`e1_philhealth_stats_2022_2026.csv`, `d5_philhealth_claims_oop_audit.csv`).
+- **Ingested Locally (`8 OK_LOCAL` rows, from `D:\Depdev\` and git-ignored cache):** Signed MWSS-RO CY 2023-2026 water tariff PDFs (`e1_mwss_ro_water_tariffs_2023_2026.csv`), 8 official LTFRB 2025 & Sept 28, 2026 fare guide PDFs (`e1_ltfrb_fare_matrices_2025_2026.csv`), BSP RREPI `rrepi.xls` (`e1_bsp_rrepi_2016_2024.csv`, 667 rows), and DHS Program NDHS 2022 weighted aggregates (`e1_ndhs_2022_regional_indicators.csv`) plus 118-domain GPS/GIS aggregates (`e1_ndhs_2022_spatial_112dom.csv`, `d7_ndhs_spatial_sae_validation.csv`; 2-10 km displacement caveat; no stunting/anemia biomarkers in the 2022 round). Also included: Meralco monthly rate archive 2022-2026 (`e1_meralco_rates_2022_2026.csv`, 60 mos / 180 PDFs), NEA 2024 & 2025 Annual Reports covering 121 ECs (`e1_nea_ec_2024_2025.csv`, `d2_nea_electrification_crosscheck.csv`), and PhilHealth Stats & Charts 2022-2026 1H (`e1_philhealth_stats_2022_2026.csv`, `d5_philhealth_claims_oop_audit.csv`).
 - **Remaining Optional:** [PRESYO-PH (ICSC)](https://presyo.icsc.ngo/) + [DOE](https://doe.gov.ph/) (open tracker alternative since ERC has no single downloadable 121-EC monthly sheet), plus DICT/DSWD/EM-DAT event-level archives in [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md).
 
 ### Tier 3: Registration, PSADA & Formal-Request Microdata

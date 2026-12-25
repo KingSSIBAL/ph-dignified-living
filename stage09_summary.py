@@ -197,7 +197,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
 <header><div class="wrap">
   <div class="kicker">Quick Guide &middot; Plain-English Summary</div>
   <h1>What Does a Decent Life Cost in the Philippines?</h1>
-  <p class="subtitle">The key findings from our 2021-2026 study of nearly 500,000 Filipino households, explained without technical jargon.</p>
+  <p class="subtitle">Findings from our 2021-2026 study of nearly 500,000 Filipino households, in plain language.</p>
   <div class="meta">
     <span>Updated {html_mod.escape(date_str, quote=True)}</span>
     <a href="calculator.html" class="btn-cta">Open Calculator</a>
@@ -238,12 +238,12 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="pill-strip">{"".join(pills)}</div>
   </div>
 
-  <h2>Six Things Most People Miss</h2>
+  <h2>Six Key Findings</h2>
   <div class="takeaway-grid">
     <div class="tcard coral">
       <div class="tnum">Takeaway 1</div>
       <h3>Official poverty only counts survival</h3>
-      <p>PSA reports {psa_p0:.1f}% poor because its line covers bare minimum food and basics. When decent housing, clean water, transit, and internet are added, {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met all 10 basic home standards (and {core_pct:.1f}% met the 4 core home basics).</p>
+      <p>PSA's line covers only bare minimum food and basics, putting poverty at {psa_p0:.1f}%. Add decent housing, clean water, transit, and internet, and {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met all 10 basic home standards ({core_pct:.1f}% met the 4 core basics).</p>
     </div>
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
@@ -267,20 +267,20 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     </div>
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
-      <h3>2026 price hikes tighten the squeeze</h3>
+      <h3>2026 price hikes add pressure</h3>
       <p>Everyday basket costs rose about +{m26['uniform_dls_infl_25_26_pct']:.1f}% from 2025 to 2026. On top of general inflation, the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(float(m26['extra_persons_statutory_shock_k']))} extra people below a decent floor.</p>
     </div>
   </div>
 
   <h2>What Policies Help the Most?</h2>
   <div class="table-wrap" style="margin-top:0.6rem;"><table>
-    <caption>Comparison of simulated 2025 policy options. Values are estimates based on survey data.</caption>
+    <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data.</caption>
     <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>People Lifted</th><th>Plain Takeaway</th></tr></thead>
     <tbody>{pol_html}</tbody>
   </table></div>
 
   <div class="callout teal">
-    <div><strong>Want to check your own household?</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
+    <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
     <div class="cta-row">
       <a href="calculator.html" class="btn-cta">Calculate Your Own Budget &rarr;</a>
       <a href="index.html" class="btn-ghost">Read the Full 16-Chart Report</a>
