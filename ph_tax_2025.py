@@ -8,6 +8,7 @@ Sources:
 """
 from __future__ import annotations
 
+from decimal import Decimal, ROUND_HALF_UP
 import math
 
 # Piecewise-monotone centavo intervals where net_mo(g) is strictly increasing:
@@ -17,6 +18,10 @@ _MONOTONE_SEGMENTS_C: tuple[tuple[int, int], ...] = (
     (150001, 524999),
     *tuple((b * 100, (b + 500) * 100 - 1) for b in range(5250, 34750, 500)),
 )
+
+
+def _r2(x: float) -> float:
+    return float(Decimal(str(round(x, 10))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def _clean_nonneg(val: float) -> float:
@@ -30,8 +35,8 @@ def sss_2025(gross_mo: float) -> dict[str, float]:
     msc = min(35000.0, max(5000.0, math.floor((g + 250.0) / 500.0) * 500.0))
     return {
         "msc": msc,
-        "ee": round(0.05 * msc, 2),
-        "er": round(0.10 * msc, 2),
+        "ee": _r2(0.05 * msc),
+        "er": _r2(0.10 * msc),
         "ec": 10.0 if msc < 15000.0 else 30.0,
     }
 
@@ -41,8 +46,8 @@ def philhealth_2025(gross_mo: float) -> dict[str, float]:
     base = min(100000.0, max(10000.0, _clean_nonneg(gross_mo)))
     return {
         "base": base,
-        "ee": round(0.025 * base, 2),
-        "er": round(0.025 * base, 2),
+        "ee": _r2(0.025 * base),
+        "er": _r2(0.025 * base),
     }
 
 
@@ -53,8 +58,8 @@ def pagibig_2025(gross_mo: float) -> dict[str, float]:
     ee_rate = 0.01 if g <= 1500.0 else 0.02
     return {
         "mfs": mfs,
-        "ee": round(ee_rate * mfs, 2),
-        "er": round(0.02 * mfs, 2),
+        "ee": _r2(ee_rate * mfs),
+        "er": _r2(0.02 * mfs),
     }
 
 
@@ -98,7 +103,7 @@ def gross_to_net_2025(gross_mo: float, include_13th_month: bool = False) -> dict
         er_cost_mo = g + er_contrib
 
     return {
-        "gross_mo": round(g, 2),
+        "gross_mo": _r2(g),
         "sss_ee": s["ee"],
         "sss_er": s["er"],
         "sss_ec": s["ec"],
@@ -106,13 +111,13 @@ def gross_to_net_2025(gross_mo: float, include_13th_month: bool = False) -> dict
         "philhealth_er": ph["er"],
         "pagibig_ee": pi["ee"],
         "pagibig_er": pi["er"],
-        "ee_contrib_mo": round(ee_contrib, 2),
-        "er_contrib_mo": round(er_contrib, 2),
-        "tax_mo": round(tax_mo, 2),
-        "net_mo": round(net_eff_mo, 2),
-        "net_basic_mo": round(net_basic_mo, 2),
-        "total_wedge_mo": round(g - net_basic_mo, 2),
-        "employer_cost_mo": round(er_cost_mo, 2),
+        "ee_contrib_mo": _r2(ee_contrib),
+        "er_contrib_mo": _r2(er_contrib),
+        "tax_mo": _r2(tax_mo),
+        "net_mo": _r2(net_eff_mo),
+        "net_basic_mo": _r2(net_basic_mo),
+        "total_wedge_mo": _r2(g - net_basic_mo),
+        "employer_cost_mo": _r2(er_cost_mo),
     }
 
 

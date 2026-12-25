@@ -274,21 +274,24 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
 const D = {data_json};
 const COLORS = ["#0284c7","#0f172a","#0d9488","#dc2626","#d97706","#7c3aed","#2563eb","#db2777","#64748b","#94a3b8"];
 
+function r2(x) {{
+  return x < 0 ? -Math.floor(-x * 100 + 0.5 + 1e-9) / 100 : Math.floor(x * 100 + 0.5 + 1e-9) / 100;
+}}
 function sss2025(g) {{
   const g0 = (Number.isFinite(g) && g > 0) ? g : 0;
   const msc = Math.min(35000, Math.max(5000, Math.floor((g0 + 250) / 500) * 500));
-  return {{ msc, ee: Math.round(0.05 * msc * 100) / 100, er: Math.round(0.10 * msc * 100) / 100, ec: msc < 15000 ? 10 : 30 }};
+  return {{ msc, ee: r2(0.05 * msc), er: r2(0.10 * msc), ec: msc < 15000 ? 10 : 30 }};
 }}
 function ph2025(g) {{
   const g0 = (Number.isFinite(g) && g > 0) ? g : 0;
   const base = Math.min(100000, Math.max(10000, g0));
-  return {{ ee: Math.round(0.025 * base * 100) / 100, er: Math.round(0.025 * base * 100) / 100 }};
+  return {{ ee: r2(0.025 * base), er: r2(0.025 * base) }};
 }}
 function pi2025(g) {{
   const g0 = (Number.isFinite(g) && g > 0) ? g : 0;
   const mfs = Math.min(10000, g0);
   const rate = g0 <= 1500 ? 0.01 : 0.02;
-  return {{ ee: Math.round(rate * mfs * 100) / 100, er: Math.round(0.02 * mfs * 100) / 100 }};
+  return {{ ee: r2(rate * mfs), er: r2(0.02 * mfs) }};
 }}
 function trainTaxAnnual(x) {{
   x = (Number.isFinite(x) && x > 0) ? x : 0;
@@ -305,8 +308,8 @@ function grossToNet(g) {{
   const eeC = s.ee + ph.ee + pi.ee;
   const erC = s.er + s.ec + ph.er + pi.er;
   const taxMo = trainTaxAnnual(Math.max(0, 12 * (g0 - eeC))) / 12;
-  const net = Math.round((g0 - eeC - taxMo) * 100) / 100;
-  return {{ gross: Math.round(g0 * 100) / 100, sss_ee: s.ee, sss_er: s.er, sss_ec: s.ec, ph_ee: ph.ee, ph_er: ph.er, pi_ee: pi.ee, pi_er: pi.er, tax_mo: Math.round(taxMo * 100) / 100, ee_c: Math.round(eeC * 100) / 100, er_c: Math.round(erC * 100) / 100, net, er_cost: Math.round((g0 + erC) * 100) / 100 }};
+  const net = r2(g0 - eeC - taxMo);
+  return {{ gross: r2(g0), sss_ee: s.ee, sss_er: s.er, sss_ec: s.ec, ph_ee: ph.ee, ph_er: ph.er, pi_ee: pi.ee, pi_er: pi.er, tax_mo: r2(taxMo), ee_c: r2(eeC), er_c: r2(erC), net, er_cost: r2(g0 + erC) }};
 }}
 function solveGross(target) {{
   if (!Number.isFinite(target) || target <= 0) return {{ gross: 0, sss_ee: 0, sss_er: 0, sss_ec: 0, ph_ee: 0, ph_er: 0, pi_ee: 0, pi_er: 0, tax_mo: 0, ee_c: 0, er_c: 0, net: 0, er_cost: 0 }};

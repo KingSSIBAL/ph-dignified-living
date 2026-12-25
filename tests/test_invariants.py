@@ -90,7 +90,7 @@ def test_statutory_2025_tax_engine() -> None:
 def test_calculator_js_tax_parity() -> None:
     """Verify JavaScript tax engine inside docs/calculator.html matches Python ph_tax_2025.py within PHP 0.01."""
     calc_txt = (DOCS / "calculator.html").read_text(encoding="ascii")
-    m = re.search(r"(function sss2025\(g\).*?function solveGross\(target\).*?\n\})", calc_txt, re.S)
+    m = re.search(r"(function r2\(x\).*?function solveGross\(target\).*?\n\})", calc_txt, re.S)
     assert m, "Could not locate JS statutory tax functions in docs/calculator.html"
     salaries = [0, -500, 1500, 1500.01, 5249, 5250, 10000, 12000, 14749.99, 14750, 15172, 17369,
                 20000, 21808, 25000, 30000, 34749.99, 34750, 35000, 40000, 50000, 65000, 80000,
@@ -116,6 +116,34 @@ def test_calculator_js_tax_parity() -> None:
             )
         else:
             assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) <= 0.01, f"Inverse mismatch at {row['g']}"
+
+    # Explicit exact half-up centavo rounding parity across target=5000..250000
+    targets = list(range(5000, 250001, 100))
+    sweep_res = subprocess.run(
+        ["node", "-e", m.group(1) + f"\nconsole.log(JSON.stringify({json.dumps(targets)}.map(t => ({{t, r: solveGross(t)}}))));"],
+        capture_output=True, text=True, check=True,
+    )
+    field_pairs = (
+        ("gross", "gross_mo"),
+        ("net", "net_mo"),
+        ("pi_ee", "pagibig_ee"),
+        ("pi_er", "pagibig_er"),
+        ("tax_mo", "tax_mo"),
+        ("er_cost", "employer_cost_mo"),
+    )
+    for rec in json.loads(sweep_res.stdout):
+        t = rec["t"]
+        js_r = rec["r"]
+        py_r = solve_gross_from_net_2025(t)
+        if t == 5000:
+            assert js_r["gross"] == 5637.76 and py_r["gross_mo"] == 5637.76
+            assert js_r["pi_ee"] == 112.76 and py_r["pagibig_ee"] == 112.76
+            assert js_r["pi_er"] == 112.76 and py_r["pagibig_er"] == 112.76
+            assert js_r["net"] == 5000.0 and py_r["net_mo"] == 5000.0
+        for jk, pk in field_pairs:
+            assert abs(js_r[jk] - py_r[pk]) == 0.0, (
+                f"Half-centavo parity mismatch at target={t} field {jk}/{pk}: JS={js_r[jk]} vs PY={py_r[pk]}"
+            )
 
     # Explicit non-positive/NaN defense-in-depth checks on JS solveGross
     guard_res = subprocess.run(
