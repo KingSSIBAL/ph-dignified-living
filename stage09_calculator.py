@@ -67,7 +67,6 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
             "p8_cloth_hygiene": float(r["p8_cloth_hygiene"]),
             "p9_furn_social": float(r["p9_furn_social"]),
             "srl_mult": float(r["srl_mult"]),
-            "climate_pct": float(r["climate_surcharge_pct"]),
             "emp_fte": float(lwr["empirical_fte_workers"]),
             "nwpc_daily": float(lwr["nwpc_2025_daily_php"]),
             "infl_25_26": 1.0 + float(pr["dls_infl_25_26_pct"]) / 100.0,
@@ -168,6 +167,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   .badge.ok {{ background:#dcfce7; color:#166534; }} .badge.warn {{ background:#fef3c7; color:#92400e; }} .badge.bad {{ background:#fee2e2; color:#991b1b; }}
   .two-col {{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }}
   @media (max-width:700px) {{ .two-col {{ grid-template-columns:1fr; }} }}
+  @media print {{ .calc-grid {{ grid-template-columns:1fr; }} }}
 </style></head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>

@@ -21,3 +21,7 @@ jobs:
         run: python3 -m py_compile *.py tests/*.py
       - name: Run invariant, tax-parity, DOI, and publication-gate tests
         run: uv run --with pytest --with pandas --with numpy pytest -v tests/test_invariants.py
+      - name: Verify generated docs/ are in sync (0-byte drift)
+        run: |
+          uv run --with pandas --with numpy --with requests python3 09_sync_report.py --skip-doi-network
+          git diff --exit-code docs/

@@ -24,8 +24,8 @@
     .meta { font-size:0.88rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:0.5rem 1.35rem; align-items:center; }
     .meta a { color:#7dd3fc; text-decoration:none; font-weight:600; } .meta a:hover { text-decoration:underline; }
     .meta a[aria-current="page"] { color:#fff; text-decoration:underline; text-underline-offset:4px; }
-    .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
-    .btn-cta:hover { background:#0f766e; }
+    .btn-cta { display:inline-block; background:#0f766e; color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
+    .btn-cta:hover { background:#115e59; }
     main { padding:2.2rem 1.5rem 4rem; }
     main:focus { outline:none; }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem; margin:-0.9rem 0 2.1rem; }
@@ -50,14 +50,16 @@
     th:first-child, td:first-child { text-align:left; }
     th { background:var(--tint); color:var(--navy); font-weight:700; white-space:nowrap; border-top:2px solid var(--navy); border-bottom:1.5px solid var(--navy); }
     code, pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.83rem; }
+    code { overflow-wrap:anywhere; word-break:break-word; }
     pre { background:#0f172a; color:#e2e8f0; padding:1rem 1.2rem; border-radius:6px; overflow-x:auto; white-space:pre-wrap; }
+    pre code { overflow-wrap:normal; word-break:normal; }
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
-    .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:3px solid #0284c7; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     
     header { padding:2.2rem 1.5rem 1.7rem; }

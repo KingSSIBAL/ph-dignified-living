@@ -404,7 +404,7 @@ def test_references_and_calculator_math_invariants() -> None:
     calc = (DOCS / "calculator.html").read_text(encoding="ascii")
     assert "Mastrucci et al. (2021)" in calc and "Mastrucci (2022)" not in calc
     assert '"p3_elec":' in calc and '"p1_food_raw":' in calc
-    for dead_key in ("f_unfort_ratio", "raw_food_ratio", "days_5wk"):
+    for dead_key in ("f_unfort_ratio", "raw_food_ratio", "days_5wk", "climate_pct"):
         assert f'"{dead_key}"' not in calc, f"Dead key {dead_key!r} still present in docs/calculator.html"
     assert "Number.isFinite(incVal)" in calc
     assert "!isNaN(incVal)" not in calc
@@ -589,6 +589,10 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
         assert 'id="main-content" tabindex="-1"' in txt, f"Missing tabindex=\"-1\" on #main-content in {hp.name}"
         assert "break-after:avoid" in txt, f"Missing print break-after:avoid in {hp.name}"
         assert ".table-wrap { overflow:visible; }" in txt, f"Missing print .table-wrap overflow:visible in {hp.name}"
+        assert ".btn-cta { display:inline-block; background:#0f766e;" in txt, f"Missing WCAG AA .btn-cta background in {hp.name}"
+        assert ".btn-cta:hover { background:#115e59; }" in txt, f"Missing darkened .btn-cta:hover background in {hp.name}"
+        assert "outline:3px solid #0284c7;" in txt, f"Missing high-contrast .skip-link:focus outline in {hp.name}"
+        assert "outline:2px solid #38bdf8;" not in txt, f"Low-contrast .skip-link:focus outline still present in {hp.name}"
         bare_th = re.findall(r'<th\b(?![^>]*scope="col")[^>]*>', txt)
         assert not bare_th, f"Bare <th> without scope=\"col\" in {hp.name}: {bare_th[:3]}"
         nav_m = re.search(r'<nav\b[^>]*aria-label="Primary"[^>]*>(.*?)</nav>', txt, re.S)
@@ -630,6 +634,11 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
         assert re.search(rf'<table[^>]*id="{tid}"[^>]*>\s*<caption>.*?</caption>', calc, re.S), (
             f"Missing <caption> on #{tid} in calculator.html"
         )
+    for overflow_page in ("data-policy.html", "manual-datasets.html", "bugs.html"):
+        op_txt = (DOCS / overflow_page).read_text(encoding="ascii")
+        assert "overflow-wrap:anywhere" in op_txt, f"Missing overflow-wrap:anywhere in {overflow_page}"
+        assert "pre code { overflow-wrap:normal; word-break:normal; }" in op_txt, f"Missing pre code reset in {overflow_page}"
+
     dp = (DOCS / "data-policy.html").read_text(encoding="ascii")
     assert re.search(r"<caption>.*e1_external_fetch_status\.csv.*</caption>", dp, re.S), (
         "Missing ledger table <caption> in data-policy.html"
@@ -746,6 +755,7 @@ def test_calculator_p0_p2_guards_and_js_syntax() -> None:
         'id="zero_hh_warn"',
         "minmax(0,1fr)",
         ".calc-grid > *, .panel { min-width:0; }",
+        "@media print { .calc-grid { grid-template-columns:1fr; } }",
     ):
         assert needle in calc, f"Missing {needle!r} in calculator.html"
     assert not re.search(r"<h3\b", calc), "Unexpected <h3> heading skip in calculator.html"
