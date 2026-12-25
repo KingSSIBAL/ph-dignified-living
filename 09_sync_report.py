@@ -38,6 +38,7 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     .subtitle { font-size:1.03rem; color:#cbd5e1; max-width:860px; margin:0 0 1.2rem; }
     .meta { font-size:0.88rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:0.5rem 1.35rem; align-items:center; }
     .meta a { color:#7dd3fc; text-decoration:none; font-weight:600; } .meta a:hover { text-decoration:underline; }
+    .meta a[aria-current="page"] { color:#fff; text-decoration:underline; text-underline-offset:4px; }
     .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-cta:hover { background:#0f766e; }
     main { padding:2.2rem 1.5rem 4rem; }
@@ -70,7 +71,7 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
-    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }"""
 
@@ -272,6 +273,21 @@ def _render_md_page(
         if in_tbl:
             _flush_tbl()
         body = "\n".join(parts)
+    nav_items = [
+        ("index.html", "&larr; Main Report", ""),
+        ("summary.html", "Plain-English Summary", ""),
+        ("calculator.html", "Interactive Calculator", ' class="btn-cta"'),
+        ("roadmap.html", "Literature &amp; Data", ""),
+        ("manual-datasets.html", "Manual Datasets", ""),
+        ("methodology.html", "Methodology", ""),
+        ("data-policy.html", "Data Policy", ""),
+        ("bugs.html", "Audit Log", ""),
+        ("license.html", "License", ""),
+    ]
+    nav_links = "".join(
+        f'<a href="{href}"{cls}' + (' aria-current="page"' if slug == href else '') + f'>{lbl}</a>'
+        for href, lbl, cls in nav_items
+    )
     return _ascii(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {meta_tags}
@@ -283,7 +299,7 @@ def _render_md_page(
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>{html_mod.escape(title)}</h1>
   <p class="subtitle">{html_mod.escape(subtitle)}</p>
-  <nav class="meta" aria-label="Primary"><span>Updated {safe_date}</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a><a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
+  <nav class="meta" aria-label="Primary"><span>Updated {safe_date}</span>{nav_links}<a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
 <main id="main-content"><div class="wrap">{body}</div></main>
 <footer><div class="wrap">
@@ -643,6 +659,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces and HUCs. Combines Rao &amp; Min (2018) Decent Living Standards and Anker living-income costing with spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <nav class="meta" aria-label="Primary">
     <span>Updated {safe_date}</span>
+    <a href="index.html" aria-current="page">Main Report</a>
     <a href="calculator.html" class="btn-cta">Open Interactive Calculator</a>
     <a href="summary.html">Plain-English Summary</a>
     <a href="roadmap.html">Literature &amp; Data</a>
@@ -756,7 +773,7 @@ def main() -> None:
         ("METHODOLOGY.md", "methodology.html", "Methodology & Equations", "Equations for the DLS and Anker budgets, statutory tax inversion, disability extra-cost models, spatial small-area estimation, MVPF, and WDRO.", False),
         ("DATA_POLICY.md", "data-policy.html", "Data Provenance & Policy", "PSA PSADA compliance rules, non-bypass policy, live external feed provenance, and gitignored cache/manual folders.", False),
         ("bugs.md", "bugs.html", "Verification & Audit Log", "Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.", False),
-        ("LICENSE", "license.html", "License", "MIT License for code and CC-BY-4.0 for report content and figures.", True),
+        ("LICENSE", "license.html", "License", "MIT License for code and CC-BY-4.0 for report content, figures, and derived CSV summary tables.", True),
     ]:
         mp = ROOT / md_name
         if mp.exists():

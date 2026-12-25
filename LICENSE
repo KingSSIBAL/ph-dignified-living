@@ -1,4 +1,4 @@
-MIT License (Code) / CC-BY-4.0 (Report Text & Figures in docs/)
+MIT License (Code) / CC-BY-4.0 (Report Text, Figures & Derived CSVs)
 
 Copyright (c) 2026 Philippine Dignified Living Cost Project Contributors
 
@@ -20,6 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: Narrative report content, methodology documentation, and generated figures
-in docs/ are licensed under Creative Commons Attribution 4.0 International
-(CC-BY-4.0). Raw PSA microdata are excluded under PSA PSADA Terms of Use.
+Note: Narrative report content, methodology documentation, generated figures
+in docs/, and derived aggregated CSV summary tables in data/fetched/ are
+licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0). Raw
+PSA microdata are excluded under PSA PSADA Terms of Use.

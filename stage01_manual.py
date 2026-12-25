@@ -124,7 +124,7 @@ def ingest_local_manual_datasets(depdev_dir: Path, out_dir: Path) -> dict[str, d
     ]
     found_mwss = [f for f in mwss_files if _find_local_file(manual_dir, depdev_dir, f) is not None]
     if found_mwss:
-        # Exact published residential parameters transcribed from the signed MWSS-RO PDFs in D:\Depdev\
+        # Exact published residential parameters transcribed from the signed MWSS-RO PDFs in <LOCAL_DATA_DIR>
         specs = [
             ("Manila Water (East)", 2025, "Standard", "Res. 2024-21-CA / 2024-186-RO", 195.49, 23.82, 45.17, 0.0129, 0.25),
             ("Manila Water (East)", 2025, "Enhanced Lifeline", "Res. 2024-21-CA / 2024-186-RO", 70.07, 14.29, 45.17, 0.0, 0.25),
@@ -200,7 +200,7 @@ def ingest_local_manual_datasets(depdev_dir: Path, out_dir: Path) -> dict[str, d
     ]
     found_ltfrb = [f for f in ltfrb_files if _find_local_file(manual_dir, depdev_dir, f) is not None]
     if found_ltfrb:
-        # Exact rates transcribed from the signed LTFRB Fare Guides in D:\Depdev\ (old 2025 vs Sept 28, 2026)
+        # Exact rates transcribed from the signed LTFRB Fare Guides in <LOCAL_DATA_DIR> (old 2025 vs Sept 28, 2026)
         modes = [
             ("Traditional PUJ", 4, 13.00, 1.80, 14.00, 2.00, 11.20, 1.60, "General Fare Guide"),
             ("Modern/Electric PUJ", 4, 15.00, 2.20, 17.00, 2.40, 13.60, 1.92, "Aircon Modern/Electric PUJ"),

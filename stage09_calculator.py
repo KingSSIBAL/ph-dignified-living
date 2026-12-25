@@ -97,6 +97,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
         if not b25.empty and not b26.empty:
             mwss_hike = float(b26.iloc[0]) / float(b25.iloc[0]) - 1.0
 
+    f_fort_r = round(f_fort / m_pal, 4)
     payload = {
         "regions": regions_ordered,
         "strata": strata,
@@ -104,10 +105,10 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
         "pwd_dml_pct": round(dml_pwd_pct, 2),
         "ltfrb_hike_25_26": round(ltfrb_hike, 4),
         "mwss_hike_25_26": round(mwss_hike, 4),
-        "f_fort_ratio": round(f_fort / m_pal, 4),
+        "f_fort_ratio": f_fort_r,
         "f_unfort_ratio": round(f_unfort / m_pal, 4),
         "raw_food_ratio": round(m_raw / m_pal, 4),
-        "ame4_fort": round(1.0 + (f_fort / m_pal) + 0.72 + 0.58, 4),
+        "ame4_fort": round(1.0 + f_fort_r + 0.72 + 0.58, 4),
         "days_6wk": round(313.0 / 12.0, 4),
         "days_5wk": 21.75,
     }
@@ -139,8 +140,6 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
 <title>Interactive Dignified Living Cost &amp; Living Wage Calculator | Philippines 2025-2026</title>
 <style>
 {base_css}
-  .skip-link {{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }}
-  .skip-link:focus {{ position:fixed; left:0.75rem; top:0.75rem; width:auto; height:auto; padding:0.55rem 0.9rem; background:var(--navy); color:#fff; z-index:1000; border-radius:4px; font-weight:700; text-decoration:none; }}
   .sr-only {{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }}
   .calc-grid {{ display:grid; grid-template-columns:360px 1fr; gap:1.5rem; align-items:start; }}
   @media (max-width:860px) {{ .calc-grid {{ grid-template-columns:1fr; }} }}
@@ -178,7 +177,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   <div class="kicker">Interactive Client-Side Tool &middot; Zero Server Calls</div>
   <h1>Philippine Dignified Living Cost &amp; Living Wage Calculator</h1>
   <p class="subtitle">Estimate 2025-2026 10-pillar household budgets and RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
-  <nav class="meta" aria-label="Primary"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><span>Updated {escaped_date}</span><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
+  <nav class="meta" aria-label="Primary"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" aria-current="page">Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><span>Updated {escaped_date}</span><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
 <main id="main-content"><div class="wrap">
   <div class="calc-grid">
@@ -312,7 +311,8 @@ function grossToNet(g) {{
   return {{ gross: Math.round(g0 * 100) / 100, sss_ee: s.ee, sss_er: s.er, sss_ec: s.ec, ph_ee: ph.ee, ph_er: ph.er, pi_ee: pi.ee, pi_er: pi.er, tax_mo: Math.round(taxMo * 100) / 100, ee_c: Math.round(eeC * 100) / 100, er_c: Math.round(erC * 100) / 100, net, er_cost: Math.round((g0 + erC) * 100) / 100 }};
 }}
 function solveGross(target) {{
-  const t = (Number.isFinite(target) && target > 0) ? target : 0;
+  if (!Number.isFinite(target) || target <= 0) return {{ gross: 0, sss_ee: 0, sss_er: 0, sss_ec: 0, ph_ee: 0, ph_er: 0, pi_ee: 0, pi_er: 0, tax_mo: 0, ee_c: 0, er_c: 0, net: 0, er_cost: 0 }};
+  const t = target;
   const segs = [[0, 150000], [150001, 524999]];
   for (let b = 5250; b < 34750; b += 500) segs.push([b * 100, (b + 500) * 100 - 1]);
   let loC = -1, hiC = -1;
@@ -382,9 +382,8 @@ function recalc() {{
   const nAdults = am + af + sr;
 
   const diet = document.getElementById("diet").value;
-  const fRatio = diet === "unfort" ? D.f_unfort_ratio : D.f_fort_ratio;
-  const ame = am * 1.0 + af * fRatio + sr * 0.83 + c0 * 0.58 + c6 * 0.72 + tn * 0.96;
-  const p1Base = diet === "raw" ? s.p1_food_raw : s.p1_food_fort;
+  const ame = am * 1.0 + af * D.f_fort_ratio + sr * 0.83 + c0 * 0.58 + c6 * 0.72 + tn * 0.96;
+  const p1Base = diet === "raw" ? s.p1_food_raw : (diet === "unfort" ? s.p1_food_unfort : s.p1_food_fort);
   const p1 = p1Base * (ame / D.ame4_fort) * infl;
 
   const tenure = document.getElementById("tenure").value;
@@ -398,14 +397,17 @@ function recalc() {{
   if (applyStat26 && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * utilScale * (D.mwss_hike_25_26 || 0);
   if (document.getElementById("chk_cool").checked) p3 += (s.p3_cooling_addon || 0) * utilScale * infl;
   if (document.getElementById("pol_ut").checked) p3 = Math.max(0, p3 - (0.25 * (s.p3_elec || s.p3_utilities * 0.50) * utilScale + 300) * infl);
-  const nKidsAll = c0 + c6 + tn;
-  const hMult = (sr > 0 && (am + af) === 0)
-    ? 2.10 * Math.pow(sr / 2.0, 0.70) + (nKidsAll > 0 ? Math.pow(nKidsAll / 4.0, 0.70) : 0)
+  const nNonSr = am + af + c0 + c6 + tn;
+  const hMult = sr > 0
+    ? 2.10 * Math.pow(sr / 2.0, 0.70) + (nNonSr > 0 ? Math.pow(nNonSr / 4.0, 0.70) : 0)
     : Math.pow(nTot / 4.0, 0.70);
   let p4 = s.p4_health * hMult * infl;
   if (document.getElementById("pol_ph").checked) p4 *= 0.50;
-  let p5 = s.p5_transport * Math.pow(Math.max(1, nAdults * 0.8 + nKidsSch * 0.25) / 2.1, 0.75) * infl;
-  if (applyStat26) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
+  const p5Base = s.p5_transport * Math.pow(Math.max(1, nAdults * 0.8 + nKidsSch * 0.25) / 2.1, 0.75);
+  // Align with Stage 07: use max(infl, 1 + ltfrb_hike_25_26) so the nominal Sept 28, 2026
+  // LTFRB fare hike replaces rather than double-compounds baseline 2025->2026 CPI inflation
+  // (consistent with mwss_hike_25_26 avoiding double-compounding infl on 2025 base water).
+  let p5 = p5Base * (applyStat26 ? Math.max(infl, 1.0 + (D.ltfrb_hike_25_26 || 0)) : infl);
   if (document.getElementById("pol_tr").checked) p5 *= 0.70;
   let p6 = (nKidsSch > 0 ? s.p6_education * (nKidsSch / 2.0) : 0) * infl;
   let ccAdd = 0;

@@ -22,6 +22,7 @@
     .subtitle { font-size:1.03rem; color:#cbd5e1; max-width:860px; margin:0 0 1.2rem; }
     .meta { font-size:0.88rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:0.5rem 1.35rem; align-items:center; }
     .meta a { color:#7dd3fc; text-decoration:none; font-weight:600; } .meta a:hover { text-decoration:underline; }
+    .meta a[aria-current="page"] { color:#fff; text-decoration:underline; text-underline-offset:4px; }
     .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-cta:hover { background:#0f766e; }
     main { padding:2.2rem 1.5rem 4rem; }
@@ -54,7 +55,7 @@
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
-    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
 <body>
@@ -65,6 +66,7 @@
   <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces and HUCs. Combines Rao &amp; Min (2018) Decent Living Standards and Anker living-income costing with spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <nav class="meta" aria-label="Primary">
     <span>Updated 2026-12-25</span>
+    <a href="index.html" aria-current="page">Main Report</a>
     <a href="calculator.html" class="btn-cta">Open Interactive Calculator</a>
     <a href="summary.html">Plain-English Summary</a>
     <a href="roadmap.html">Literature &amp; Data</a>
@@ -168,6 +170,7 @@
 
   <h2 id="references">7. References</h2>
   <div class="refs"><p>Alkire, S., &amp; Foster, J. (2011). Counting and multidimensional poverty measurement. <em>Journal of Public Economics</em>, <em>95</em>(7-8), 476-487. <a href="https://doi.org/10.1016/j.jpubeco.2010.11.006" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.jpubeco.2010.11.006</a></p>
+<p>Amendola, N., Belotti, F., Edo, M., Ranzani, M., &amp; Vecchi, G. (2024). <em>Poverty lines and spatial differences in the cost of living</em> (Policy Research Working Paper No. 10978). World Bank.</p>
 <p>Anker, R., &amp; Anker, M. (2017). <em>Living wages around the world: Manual for measurement</em>. Edward Elgar Publishing. <a href="https://doi.org/10.4337/9781786431462" target="_blank" rel="noopener noreferrer">https://doi.org/10.4337/9781786431462</a></p>
 <p>Arndt, C., &amp; Simler, K. R. (2010). Estimating utility-consistent poverty lines with applications to Egypt and Mozambique. <em>Economic Development and Cultural Change</em>, <em>58</em>(3), 449-474. <a href="https://doi.org/10.1086/650413" target="_blank" rel="noopener noreferrer">https://doi.org/10.1086/650413</a></p>
 <p>Atkin, D., Faber, B., Fally, T., &amp; Gonzalez-Navarro, M. (2024). Measuring welfare and inequality with incomplete price information. <em>The Quarterly Journal of Economics</em>, <em>139</em>(2), 835-893. <a href="https://doi.org/10.1093/qje/qjad037" target="_blank" rel="noopener noreferrer">https://doi.org/10.1093/qje/qjad037</a></p>
@@ -176,12 +179,14 @@
 <p>Barlow, R. E., Bartholomew, D. J., Bremner, J. M., &amp; Brunk, H. D. (1972). <em>Statistical inference under order restrictions: The theory and application of isotonic regression</em>. John Wiley &amp; Sons.</p>
 <p>Brunckhorst, B., Dang, H.-A. H., &amp; Lanjouw, P. F. (2026). <em>Cross-survey imputation and partial-identification bounds for multidimensional welfare</em> (Policy Research Working Paper). World Bank.</p>
 <p>Calvi, R. (2020). Why are older women missing in India? The age profile of bargaining power and poverty. <em>Journal of Political Economy</em>, <em>128</em>(7), 2453-2501. <a href="https://doi.org/10.1086/706983" target="_blank" rel="noopener noreferrer">https://doi.org/10.1086/706983</a></p>
+<p>Carraro, L., Robinson, A., Hakeem, B., Manlapaz, A., &amp; Agcaoili, R. (2023). Disability-related costs of children with disabilities in the Philippines. <em>International Journal of Environmental Research and Public Health</em>, <em>20</em>(13), 6304.</p>
 <p>Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., &amp; Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. <em>The Econometrics Journal</em>, <em>21</em>(1), C1-C68. <a href="https://doi.org/10.1111/ectj.12097" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/ectj.12097</a></p>
 <p>Corral, P., Molina, I., Cojocaru, A., &amp; Segovia, S. (2022). <em>Guidelines to small area estimation for poverty mapping</em>. World Bank.</p>
 <p>Cylus, J., Thomson, S., &amp; Evetovits, T. (2018). Catastrophic health spending in Europe: Equity and policy implications of different calculation methods. <em>Bulletin of the World Health Organization</em>, <em>96</em>(9), 599-609. <a href="https://doi.org/10.2471/blt.18.209031" target="_blank" rel="noopener noreferrer">https://doi.org/10.2471/blt.18.209031</a></p>
 <p>Dang, H.-A. H., &amp; Lanjouw, P. F. (2023). Measuring poverty dynamics with synthetic panels based on repeated cross sections. <em>Oxford Bulletin of Economics and Statistics</em>, <em>85</em>(4), 860-883. <a href="https://doi.org/10.1111/obes.12539" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/obes.12539</a></p>
 <p>Datt, G., &amp; Ravallion, M. (1992). Growth and redistribution components of changes in poverty measures: A decomposition with applications to Brazil and India in the 1980s. <em>Journal of Development Economics</em>, <em>38</em>(2), 275-295. <a href="https://doi.org/10.1016/0304-3878(92)90001-P" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/0304-3878(92)90001-P</a></p>
 <p>Davidson, R., &amp; Duclos, J.-Y. (2013). Testing for restricted stochastic dominance. <em>Econometric Reviews</em>, <em>32</em>(1), 84-125. <a href="https://doi.org/10.1080/07474938.2012.690332" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/07474938.2012.690332</a></p>
+<p>Deaton, A., &amp; Dupriez, O. (2011). Purchasing power parity exchange rates for the global poor. <em>American Economic Journal: Applied Economics</em>, <em>3</em>(2), 137-166.</p>
 <p>Diewert, W. E. (1976). Exact and superlative index numbers. <em>Journal of Econometrics</em>, <em>4</em>(2), 115-145. <a href="https://doi.org/10.1016/0304-4076(76)90009-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/0304-4076(76)90009-9</a></p>
 <p>Dimalanta, R., et al. (2025). <em>Pambansang Pabahay para sa Pilipino (4PH) vertical housing affordability and condominium/HOA fee assessment</em>. University of the Philippines Center for Integrative and Development Studies (UP-CIDS).</p>
 <p>Fay, R. E., III, &amp; Herriot, R. A. (1979). Estimates of income for small places: An application of James-Stein procedures to census data. <em>Journal of the American Statistical Association</em>, <em>74</em>(366a), 269-277. <a href="https://doi.org/10.1080/01621459.1979.10482505" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/01621459.1979.10482505</a></p>
@@ -204,6 +209,8 @@
 <p>Millward-Hopkins, J., Steinberger, J. K., Rao, N. D., &amp; Oswald, Y. (2020). Providing decent living with minimum energy: A global scenario. <em>Global Environmental Change</em>, <em>65</em>, 102168. <a href="https://doi.org/10.1016/j.gloenvcha.2020.102168" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.gloenvcha.2020.102168</a></p>
 <p>Mitra, S., Palmer, M., Kim, H., Mont, D., &amp; Groce, N. (2017). Extra costs of living with a disability: A review and agenda for research. <em>Disability and Health Journal</em>, <em>10</em>(4), 475-484. <a href="https://doi.org/10.1016/j.dhjo.2017.04.007" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.dhjo.2017.04.007</a></p>
 <p>Mohajerin Esfahani, P., &amp; Kuhn, D. (2018). Data-driven distributionally robust optimization using the Wasserstein metric: Performance guarantees and tractable reformulations. <em>Mathematical Programming</em>, <em>171</em>(1-2), 115-166. <a href="https://doi.org/10.1007/s10107-017-1172-1" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10107-017-1172-1</a></p>
+<p>Mont, D. (2023). Estimating the extra disability expenditures for the design of inclusive social protection policies. <em>Frontiers in Rehabilitation Science</em>, <em>4</em>, 1179213.</p>
+<p>Oxfam Pilipinas, &amp; Philippine Commission on Women. (2021). <em>2021 National Household Care Survey: Unpaid care and domestic work in the Philippines</em>. Oxfam Pilipinas.</p>
 <p>Prais, S. J. (1959). Whose cost of living? <em>The Review of Economic Studies</em>, <em>26</em>(2), 126-134. <a href="https://doi.org/10.2307/2296170" target="_blank" rel="noopener noreferrer">https://doi.org/10.2307/2296170</a></p>
 <p>Pratesi, M., &amp; Salvati, N. (2008). Small area estimation: The EBLUP estimator based on spatially correlated random area effects. <em>Statistical Methods &amp; Applications</em>, <em>17</em>(1), 113-141. <a href="https://doi.org/10.1007/s10260-007-0061-9" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s10260-007-0061-9</a></p>
 <p>Rao, D. S. P. (2005). On the equivalence of weighted country-product-dummy (CPD) method and the Rao-system for multilateral price comparisons. <em>Review of Income and Wealth</em>, <em>51</em>(4), 571-580. <a href="https://doi.org/10.1111/j.1475-4991.2005.00169.x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/j.1475-4991.2005.00169.x</a></p>
@@ -213,8 +220,10 @@
 <p>Simonsohn, U., Simmons, J. P., &amp; Nelson, L. D. (2020). Specification curve analysis. <em>Nature Human Behaviour</em>, <em>4</em>(11), 1208-1214. <a href="https://doi.org/10.1038/s41562-020-0912-z" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41562-020-0912-z</a></p>
 <p>Stone, M. E. (2006). What is housing affordability? The case for the residual income approach. <em>Housing Policy Debate</em>, <em>17</em>(1), 151-184. <a href="https://doi.org/10.1080/10511482.2006.9521564" target="_blank" rel="noopener noreferrer">https://doi.org/10.1080/10511482.2006.9521564</a></p>
 <p>Wagstaff, A., &amp; van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. <em>Health Economics</em>, <em>12</em>(11), 921-933. <a href="https://doi.org/10.1002/hec.776" target="_blank" rel="noopener noreferrer">https://doi.org/10.1002/hec.776</a></p>
+<p>UNICEF Philippines, &amp; Department of Social Welfare and Development. (2022). <em>The cost of raising children with disabilities in the Philippines</em>. UNICEF Philippines.</p>
 <p>Walsh, B., &amp; Hallegatte, S. (2020). Measuring natural risks in the Philippines: Socioeconomic resilience and wellbeing losses. <em>Economics of Disasters and Climate Change</em>, <em>4</em>(2), 249-293. <a href="https://doi.org/10.1007/s41885-019-00047-x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s41885-019-00047-x</a></p>
 <p>World Health Organization, &amp; World Bank. (2025). <em>Tracking universal health coverage: 2025 global monitoring report (revised SDG 3.8.2 financial hardship methodology)</em>. World Health Organization.</p>
+<p>Ybarra, L. M. R., &amp; Lohr, S. L. (2008). Small area estimation when auxiliary information is measured with error. <em>Biometrika</em>, <em>95</em>(4), 919-931.</p>
 <p>Yeh, C., Perez, A., Driscoll, A., Azzari, G., Tang, Z., Lobell, D., Ermon, S., &amp; Burke, M. (2020). Using publicly available satellite imagery and deep learning to understand economic well-being in Africa. <em>Nature Communications</em>, <em>11</em>(1), 2583. <a href="https://doi.org/10.1038/s41467-020-16185-w" target="_blank" rel="noopener noreferrer">https://doi.org/10.1038/s41467-020-16185-w</a></p>
 <p>Zacharias, A. (2011). <em>The measurement of time and income poverty</em> (Working Paper No. 690). Levy Economics Institute of Bard College. <a href="https://www.levyinstitute.org/pubs/wp_690.pdf" target="_blank" rel="noopener noreferrer">https://www.levyinstitute.org/pubs/wp_690.pdf</a></p>
 <p>Zaidi, A., &amp; Burchardt, T. (2005). Comparing incomes when needs differ: Equivalization for the extra costs of disability in the U.K. <em>Review of Income and Wealth</em>, <em>51</em>(1), 89-114. <a href="https://doi.org/10.1111/j.1475-4991.2005.00146.x" target="_blank" rel="noopener noreferrer">https://doi.org/10.1111/j.1475-4991.2005.00146.x</a></p></div>

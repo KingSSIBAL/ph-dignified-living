@@ -55,7 +55,7 @@ Across all **499,213 FIES households (2021-2025)**, household thresholds apply e
 
 Stage 01 aggregates the DHS Program NDHS 2022 household (HR), person (PR) and women's (IR) recodes into weighted regional indicators (`e1_ndhs_2022_regional_indicators.csv`; aggregates only). Household indicators are weighted by hv005/1e6 times de jure members; PhilHealth (sh20a codes 1-4) uses de jure persons; women's indicators use v005/1e6. SEs are stratified ultimate-cluster Taylor linearization (strata hv022, PSU hv021). Basic water = improved source and on premises or <=30 min; basic sanitation = improved and unshared toilet; basic hygiene = observed handwashing place with water and soap; finished dwelling = floor, wall and roof codes 30-39. NDHS region 15 (BARMM) maps to project region 19; NIR is a pooled Region VI + VII proxy. Cells with n<25 are suppressed. Stage 02 compares seven APIS 2022 DLS pillars with NDHS (gap in pp, z on the combined SE, regional Spearman rank agreement); Stage 05 adds PhilHealth, antenatal care, facility delivery and distance-barrier indicators beside APIS PhilHealth and SDG 3.8.2. The 2022 NDHS round contains no anthropometry or anemia biomarkers, so stunting, wasting and anemia stay on WB/JMP series.
 
-`build_ndhs_2022_spatial()` maps the 1,247 NDHS 2022 GPS clusters (`PHGE81FL.dbf`) and satellite/GIS covariates (`PHGC81FL.csv`) plus HR wealth scores (`hv271`) and deprivations to atomic provinces/HUCs (`e1_ndhs_2022_spatial_112dom.csv`; zero cluster IDs or coordinates exported). Matching enforces the DHS ADM1 non-crossing guarantee: exact ray-casting point-in-polygon against simplified HDX COD-AB boundaries (checking `adm_level=3` HUCs/NCR cities before `adm_level=2` provinces) within the same `DHSREGCO` (allowing Cotabato City to match Region XII or BARMM), falling back to nearest same-region centroid for displaced coastal points. Three zero-error DHS GIS covariates (`Aridity_2020`, `Day_Land_Surface_Temp_2020`, `log1p(Travel_Times)`) enter Stage 07's Spatial SAR Fay-Herriot design matrix, while survey-estimated HR wealth and deprivations (~12 clusters/domain) are reserved strictly for 112-domain external cross-validation (`d7_ndhs_spatial_sae_validation.csv`) to respect Ybarra-Lohr (2008) covariate measurement-error assumptions and DHS 2-10 km GPS displacement.
+`build_ndhs_2022_spatial()` maps the 1,247 NDHS 2022 GPS clusters (`PHGE81FL.dbf`) and satellite/GIS covariates (`PHGC81FL.csv`) plus HR wealth scores (`hv271`) and deprivations to atomic provinces/HUCs (`e1_ndhs_2022_spatial_112dom.csv`; zero cluster IDs or coordinates exported). Matching enforces the DHS ADM1 non-crossing guarantee: exact ray-casting point-in-polygon against simplified HDX COD-AB boundaries (checking `adm_level=3` HUCs/NCR cities before `adm_level=2` provinces) within the same `DHSREGCO` (allowing Cotabato City to match Region XII or BARMM), falling back to nearest same-region centroid for displaced coastal points. Three zero-error DHS GIS covariates (`Aridity_2020`, `Day_Land_Surface_Temp_2020`, `log1p(Travel_Times)`) enter Stage 07's Spatial SAR Fay-Herriot design matrix, while survey-estimated HR wealth and deprivations (~12 clusters/domain) are reserved strictly for 112-domain external cross-validation (`d7_ndhs_spatial_sae_validation.csv`) to respect Ybarra & Lohr (2008) covariate measurement-error assumptions and DHS 2-10 km GPS displacement.
 
 ### Meralco, NEA & PhilHealth validation feeds (Stages 01, 02, 03, 05, 07)
 
@@ -77,7 +77,7 @@ Exact piecewise centavo search (`PHP 0.01` resolution across SSS MSC step bounda
 
 ### Unpaid Caregiving & LIMTIP Time Poverty {#limtip-time-poverty}
 
-Following Zacharias (2011) and Ilkkaracan et al. (2021), we construct a household production time norm calibrated to PH NTTA / 2021 Oxfam-PCW NHCS (`06_living_wage_and_archetypes.py`):
+Following Zacharias (2011) and Ilkkaracan et al. (2021), we construct a household production time norm calibrated to the Philippine National Time Transfer Accounts (PH NTTA) and the 2021 Oxfam Pilipinas & Philippine Commission on Women National Household Care Survey (Oxfam Pilipinas & PCW, 2021 NHCS; `06_living_wage_and_archetypes.py`):
 
 `ReqHH_hrs = 14 + 3.5*N_mem + I(N_lt6>=1)*(14 + 7*(N_lt6-1)) + 4*I(N_6_14>=1) + 7*I(N_65p>=1) + 14*I(N_pwd>=1)` hr/wk
 
@@ -98,7 +98,7 @@ Using FIES-LFS 2025 Washington Group Short Set items (`C47_SEEING`-`C52_UNDERSTA
 
 where `SoL_i` excludes `HEALTH` spending (3 proxies: composite non-health index, inverse non-health food share, discretionary non-health share) and `X_i` controls for `ln(FSIZE)`, child shares (`<6`, `6-17`), elderly 65+ share, head age/sex/years of schooling, and urbanicity. Extra cost is `(exp(-beta_d / beta_y) - 1) * 100%` with delta-method SEs.
 
-Because observed expenditure equivalence (Track 1 SoL) only captures what cash-constrained households actually spend (a lower bound), Stage 06 pairs it with Track 2 normative adequacy based on **GSR (Goods and Services Required)** (`+25%` moderate adult, `+45%` severe adult, `+55%` child with disability; Carraro et al., 2023; Mont, 2023; UNICEF-DSWD, 2022), covering assistive devices, personal assistance, therapy, and accessible shelter/mobility.
+Because observed expenditure equivalence (Track 1 SoL) only captures what cash-constrained households actually spend (a lower bound), Stage 06 pairs it with Track 2 normative adequacy based on **GSR (Goods and Services Required)** (`+25%` moderate adult, `+45%` severe adult, `+55%` child with disability; Carraro et al., 2023; Mont, 2023; UNICEF & DSWD, 2022), covering assistive devices, personal assistance, therapy, and accessible shelter/mobility.
 
 ## 9. Fay-Herriot Arcsin-REML SAE, DLS-CPI & Policy Counterfactuals (Stage 07)
 
@@ -114,22 +114,24 @@ Because observed expenditure equivalence (Track 1 SoL) only captures what cash-c
 - **Alkire-Foster `M0` & 30-Year IBTrACS Climate Surcharge (Stage 02):** Supplements Rao-Min DLS with censored headcount/intensity `M0` (`k=2`: `20.17%`, `k=3`: `16.08%`) and blends 65% 30-year NOAA IBTrACS wind-energy exposure (`531` Western North Pacific storms, 1995-2025, 150 km buffer) with 35% APIS 2022 coping fragility (national mean surcharge `2.36%`).
 - **Diewert Superlative Indices, 128-Fork Spec Curve & RSD (Stage 04):** Computes chained Tornqvist/Fisher vs. Laspeyres across 35 strata (`+0.193 pp` 2021->2025 Laspeyres-Tornqvist bias), 2021-PPP `$3.00/$4.20/$8.30`, WB SPL (`PHP 41,407/pc/yr`), Prosperity Gap (`3.87`), full `2^7 = 128`-fork Simonsohn (2020) Spec Curve with PSU-cluster bootstrap (`B=200`, joint `p=0.0050`) and orthogonal ANOVA variance decomposition, and Davidson & Duclos (2013) Restricted Stochastic Dominance tests.
 - **Spatial PPPs, WARP, Engel Audit, Cross-Survey Fusion & Dynamics (Stage 04b):**
-  - *Spatial Parities:* Weighted CPD (`[0.876, 1.189]`), GEKS-Fisher, Deaton-Dupriez, and Amendola SPI (nominal Gini `0.4043` -> real `0.3906`).
+  - *Spatial Parities:* Weighted CPD (`[0.876, 1.189]`), GEKS-Fisher, Deaton & Dupriez (2011), and Amendola et al. (2024) SPI (nominal Gini `0.4043` -> real `0.3906`).
   - *Arndt & Simler (2010) WARP:* Checks all `1,190` ordered stratum pairs (`24` strict violations; rank stability `rho = 1.0000`).
   - *Atkin et al. (2024 QJE) / Hamilton (2001) Pooled Quadratic Engel Audit:* Uses total food share (`w_food = FOOD/TOTEX`) with region FEs and quintile-by-year shifts (monotone slopes `-0.1243` Q1 to `-0.1468` Q5; implied unobserved CoL gap `2021->2025`: Q1 `+2.60%`, Q5 `+3.92%`).
   - *Brunckhorst et al. (2026) HiGHS LP Fusion:* Frechet-Hoeffding bounds fusing `APIS 2022` (`>=2` DLS dep) and `FIES-LFS 2025` (sub-DLF) over 36 covariate cells (Joint `[9.77%, 38.58%]`, Union `[59.39%, 88.20%]`).
   - *Dang & Lanjouw (2023) Synthetic Panels (`2023->2025`, `rho=0.680`):* Chronic `32.88%`, upward escape `16.50%`, downward slippage `5.74%`, persistently dignified `44.89%`.
   - *Firpo, Fortin & Lemieux (2018) RIF-OLS Decomposition (`2023->2025`):* `P0_DLF` `-10.13 pp` (`-0.43 pp` composition, `-9.70 pp` structure).
 - **Housing RIM, Revised 2025 SDG 3.8.2 & Vol. 2 Health OOP (Stage 05):** Adds Stone/Ballesteros Residual Income Shelter Poverty (`22.01%` renters / `29.02%` all HHs), Kutty housing-induced poverty (`0.04%`), Balcazar hedonic imputed-rent ratio (`2.316`), JMC 2025-001 4PH + `PHP 1,750/mo` HOA fees, Cylus normative CTP (`25.36%`), revised 2025 SDG 3.8.2 (`28.65%`), and FIES 2023 Vol. 2 OOP decomposition (`TOTAL_61*-64*`: CHE>10% `43.9%` medicines / `34.7%` inpatient).
-- **Dual-Track PWD, LPW/Calvi Intrahousehold Shares & DML/DR-Learner (Stages 06 & 06b):**
+- **Dual-Track PWD, Intrahousehold Resource Shares & DML/DR-Learner (Stages 06 & 06b):**
   - *Dual-Track PWD:* Track 1 asset/housing SoL (`+8.13%`), moderate (`+8.51%`), severe (`+5.83%`), elderly (`+9.78%`), and Track 2 GSR adequacy (`+25%` mod, `+45%` sev, `+55%` child).
-  - *LPW (2022 JPE) / Calvi (2020) Intrahousehold Shares:* `100.00%` Vol. 2 join (`163,268/163,268` HHs) using assignable clothing incl. `TOTAL_3124` (infants). SAT-normalized predicted shares: Men `0.447`, Women `0.357`, Children `0.196` (Calvi `50+` women HHs: `-2.80 pp` female gap). Raw 2SLS children's slope (`-0.000354`) is reported as well.
+  - *Lechene, Pendakur & Wolf (2022, JPE; LPW) / Calvi (2020) Intrahousehold Shares:* `100.00%` Vol. 2 join (`163,268/163,268` HHs) using assignable clothing incl. `TOTAL_3124` (infants). SAT-normalized predicted shares: Men `0.447`, Women `0.357`, Children `0.196` (Calvi `50+` women HHs: `-2.80 pp` female gap). Raw 2SLS children's slope (`-0.000354`) is reported as well.
   - *Chernozhukov (2018) DML & Kennedy (2023) DR-Learner / DR-ATT (5-fold PSU-grouped):* PWD Asset/Housing SoL `+7.76%` (`SE=1.79`, Q1 `+3.93%` to Q5 `+14.17%`); cross-fitted DR-ATT vs. non-PWD controls: moderate `+3.65%` (`SE=0.90`), severe `+2.85%` (`SE=0.79`); ECCD child `<6y` 2nd-earner effect `-1.26 pp` (`SE=0.34`).
   - *FFL (2018) RIF-OLS Wage Gaps:* Informal vs. formal median pay `-0.249` log pts (`15.8%` unexplained).
 
 ## References
 
 Alkire, S., & Foster, J. (2011). Counting and multidimensional poverty measurement. *Journal of Public Economics*, *95*(7-8), 476-487. https://doi.org/10.1016/j.jpubeco.2010.11.006
+
+Amendola, N., Belotti, F., Edo, M., Ranzani, M., & Vecchi, G. (2024). *Poverty lines and spatial differences in the cost of living* (Policy Research Working Paper No. 10978). World Bank.
 
 Anker, R., & Anker, M. (2017). *Living wages around the world: Manual for measurement*. Edward Elgar Publishing. https://doi.org/10.4337/9781786431462
 
@@ -147,6 +149,8 @@ Brunckhorst, B., Dang, H.-A. H., & Lanjouw, P. F. (2026). *Cross-survey imputati
 
 Calvi, R. (2020). Why are older women missing in India? The age profile of bargaining power and poverty. *Journal of Political Economy*, *128*(7), 2453-2501. https://doi.org/10.1086/706983
 
+Carraro, L., Robinson, A., Hakeem, B., Manlapaz, A., & Agcaoili, R. (2023). Disability-related costs of children with disabilities in the Philippines. *International Journal of Environmental Research and Public Health*, *20*(13), 6304.
+
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, *21*(1), C1-C68. https://doi.org/10.1111/ectj.12097
 
 Corral, P., Molina, I., Cojocaru, A., & Segovia, S. (2022). *Guidelines to small area estimation for poverty mapping*. World Bank.
@@ -158,6 +162,8 @@ Dang, H.-A. H., & Lanjouw, P. F. (2023). Measuring poverty dynamics with synthet
 Datt, G., & Ravallion, M. (1992). Growth and redistribution components of changes in poverty measures: A decomposition with applications to Brazil and India in the 1980s. *Journal of Development Economics*, *38*(2), 275-295. https://doi.org/10.1016/0304-3878(92)90001-P
 
 Davidson, R., & Duclos, J.-Y. (2013). Testing for restricted stochastic dominance. *Econometric Reviews*, *32*(1), 84-125. https://doi.org/10.1080/07474938.2012.690332
+
+Deaton, A., & Dupriez, O. (2011). Purchasing power parity exchange rates for the global poor. *American Economic Journal: Applied Economics*, *3*(2), 137-166.
 
 Diewert, W. E. (1976). Exact and superlative index numbers. *Journal of Econometrics*, *4*(2), 115-145. https://doi.org/10.1016/0304-4076(76)90009-9
 
@@ -203,6 +209,10 @@ Mitra, S., Palmer, M., Kim, H., Mont, D., & Groce, N. (2017). Extra costs of liv
 
 Mohajerin Esfahani, P., & Kuhn, D. (2018). Data-driven distributionally robust optimization using the Wasserstein metric: Performance guarantees and tractable reformulations. *Mathematical Programming*, *171*(1-2), 115-166. https://doi.org/10.1007/s10107-017-1172-1
 
+Mont, D. (2023). Estimating the extra disability expenditures for the design of inclusive social protection policies. *Frontiers in Rehabilitation Science*, *4*, 1179213.
+
+Oxfam Pilipinas, & Philippine Commission on Women. (2021). *2021 National Household Care Survey: Unpaid care and domestic work in the Philippines*. Oxfam Pilipinas.
+
 Prais, S. J. (1959). Whose cost of living? *The Review of Economic Studies*, *26*(2), 126-134. https://doi.org/10.2307/2296170
 
 Pratesi, M., & Salvati, N. (2008). Small area estimation: The EBLUP estimator based on spatially correlated random area effects. *Statistical Methods & Applications*, *17*(1), 113-141. https://doi.org/10.1007/s10260-007-0061-9
@@ -221,9 +231,13 @@ Stone, M. E. (2006). What is housing affordability? The case for the residual in
 
 Wagstaff, A., & van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. *Health Economics*, *12*(11), 921-933. https://doi.org/10.1002/hec.776
 
+UNICEF Philippines, & Department of Social Welfare and Development. (2022). *The cost of raising children with disabilities in the Philippines*. UNICEF Philippines.
+
 Walsh, B., & Hallegatte, S. (2020). Measuring natural risks in the Philippines: Socioeconomic resilience and wellbeing losses. *Economics of Disasters and Climate Change*, *4*(2), 249-293. https://doi.org/10.1007/s41885-019-00047-x
 
 World Health Organization, & World Bank. (2025). *Tracking universal health coverage: 2025 global monitoring report (revised SDG 3.8.2 financial hardship methodology)*. World Health Organization.
+
+Ybarra, L. M. R., & Lohr, S. L. (2008). Small area estimation when auxiliary information is measured with error. *Biometrika*, *95*(4), 919-931.
 
 Yeh, C., Perez, A., Driscoll, A., Azzari, G., Tang, Z., Lobell, D., Ermon, S., & Burke, M. (2020). Using publicly available satellite imagery and deep learning to understand economic well-being in Africa. *Nature Communications*, *11*(1), 2583. https://doi.org/10.1038/s41467-020-16185-w
 

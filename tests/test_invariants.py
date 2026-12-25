@@ -100,7 +100,20 @@ def test_calculator_js_tax_parity() -> None:
         py_fn = gross_to_net_2025(g_py)
         py_inv = solve_gross_from_net_2025(float("nan") if row["g"] == "NaN" else py_fn["net_mo"])
         assert abs(row["fn"]["net"] - py_fn["net_mo"]) <= 0.01, f"Forward mismatch at {row['g']}"
-        assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) <= 0.01, f"Inverse mismatch at {row['g']}"
+        if row["g"] == "NaN" or py_fn["net_mo"] <= 0:
+            assert row["inv"]["gross"] == 0 and row["inv"]["net"] == 0 and row["inv"]["er_cost"] == 0, (
+                f"Expected zero guard for solveGross at {row['g']}, got {row['inv']}"
+            )
+        else:
+            assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) <= 0.01, f"Inverse mismatch at {row['g']}"
+
+    # Explicit non-positive/NaN defense-in-depth checks on JS solveGross
+    guard_res = subprocess.run(
+        ["node", "-e", m.group(1) + "\nconsole.log(JSON.stringify([0, -500, NaN].map(t => solveGross(t))));"],
+        capture_output=True, text=True, check=True,
+    )
+    for rec in json.loads(guard_res.stdout):
+        assert rec["gross"] == 0 and rec["net"] == 0 and rec["er_cost"] == 0
 
 
 def test_psa_tab16_exact_anchor() -> None:
@@ -530,6 +543,14 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
         assert '<meta charset="ascii">' not in txt, f"Stale ascii meta in {hp.name}"
         bare_th = re.findall(r'<th\b(?![^>]*scope="col")[^>]*>', txt)
         assert not bare_th, f"Bare <th> without scope=\"col\" in {hp.name}: {bare_th[:3]}"
+        nav_m = re.search(r'<nav\b[^>]*aria-label="Primary"[^>]*>(.*?)</nav>', txt, re.S)
+        assert nav_m, f"Missing primary nav in {hp.name}"
+        assert nav_m.group(1).count('aria-current="page"') == 1, (
+            f"Expected exactly 1 aria-current=\"page\" in primary nav of {hp.name}"
+        )
+        assert re.search(rf'<a\b[^>]*href="{re.escape(hp.name)}"[^>]*aria-current="page"', nav_m.group(1)), (
+            f"Active nav link aria-current=\"page\" missing for {hp.name}"
+        )
 
     core_pages = ("index.html", "summary.html", "calculator.html", "methodology.html", "data-policy.html")
     for name in core_pages:
@@ -571,8 +592,18 @@ def test_p0_p1_p2_page_content_and_leak_hygiene() -> None:
     """Verify content fixes across summary, index, methodology, data-policy, fragment anchors, and zero local path leaks."""
     summ = (DOCS / "summary.html").read_text(encoding="ascii")
     assert summ.count("@media print") == 1, f"Expected 1 @media print block in summary.html, got {summ.count('@media print')}"
+    summ_no_print = re.sub(r"@media\s+print\s*\{.*?\}\s*\}", "", summ, flags=re.S)
+    assert summ_no_print.count(".s-note {") == 1, "Duplicate .s-note CSS in summary.html"
+    assert summ_no_print.count(".cite-note {") == 1, "Duplicate .cite-note CSS in summary.html"
+    assert summ_no_print.count(".skip-link {") == 1, "Duplicate .skip-link CSS in summary.html"
+    assert "CV 177%" not in summ
+    assert "projected in 2026" not in summ
+    assert "Projected Shortfall in 2026" not in summ
+    assert "Kaitz job-loss risk" not in summ
     for needle in (
         "constant-income",
+        "42.6% in 2026 constant-income stress test",
+        "2026 Stress-Test Shortfall",
         "gamma = 1",
         "PHP 1,500",
         "PHP 4,500",
@@ -580,9 +611,14 @@ def test_p0_p1_p2_page_content_and_leak_hygiene() -> None:
         "25.4%",
         "61.9%",
         "44.2%",
+        "fortified diet and owner-equivalent housing baseline",
         "Ilocos Norte",
         "95% CI",
-        "CV",
+        "very wide margin of error",
+        "income-equivalent extra cost",
+        "modeled job-loss risk",
+        "gross employer payroll bill",
+        "beforeprint",
     ):
         assert needle in summ, f"Missing {needle!r} in summary.html"
 
@@ -609,8 +645,23 @@ def test_p0_p1_p2_page_content_and_leak_hygiene() -> None:
         "SW-MVPF",
         "0.871",
         "1.000",
+        "Ybarra",
+        "Carraro",
+        "Mont, D.",
+        "UNICEF Philippines",
+        "Amendola, N.",
+        "Deaton, A., &amp; Dupriez",
+        "Oxfam Pilipinas",
+        "National Time Transfer Accounts",
+        "Lechene, Pendakur",
     ):
         assert needle in meth, f"Missing {needle!r} in methodology.html"
+
+    # License scope includes derived CSVs in data/fetched/ under CC-BY-4.0
+    lic_txt = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    lic_html = (DOCS / "license.html").read_text(encoding="ascii")
+    for txt_l in (lic_txt, lic_html):
+        assert "CC-BY-4.0" in txt_l and "data/fetched/" in txt_l
 
     # Every methodology.html#fragment link in summary.html must resolve to a real id
     meth_ids = set(re.findall(r'\bid="([^"]+)"', meth))
@@ -623,19 +674,8 @@ def test_p0_p1_p2_page_content_and_leak_hygiene() -> None:
     for needle in ("RA 10173", "12.74", "12.75", "CC-BY-4.0"):
         assert needle in dp, f"Missing {needle!r} in data-policy.html"
 
-    # Zero local Windows workspace path leaks across published HTMLs and markdown docs
-    md_files = [
-        ROOT / fn
-        for fn in (
-            "README.md",
-            "DATA_POLICY.md",
-            "METHODOLOGY.md",
-            "LITERATURE_AND_DATA_ROADMAP.md",
-            "MANUAL_DATASETS_NEEDED.md",
-            "bugs.md",
-        )
-    ]
-    for path in sorted(DOCS.glob("*.html")) + md_files:
+    # Zero local Windows workspace path leaks across generator scripts, markdown docs, and published HTMLs
+    for path in sorted(ROOT.glob("*.py")) + sorted(ROOT.glob("*.md")) + sorted(DOCS.glob("*.html")):
         txt = path.read_text(encoding="utf-8")
         assert "d:\\depdev" not in txt.lower(), f"Local path leak (D:\\Depdev) in {path.name}"
 
@@ -672,25 +712,71 @@ def test_calculator_p0_p2_guards_and_js_syntax() -> None:
         tmp_js.unlink(missing_ok=True)
 
     # Extract and evaluate the exact hMult expression from calculator.html
-    m_hm = re.search(r"(const nKidsAll = .*?;)\s*(const hMult = .*?;)", m_js.group(1), re.S)
-    assert m_hm, "Could not locate nKidsAll / hMult expression in calculator.html"
+    m_hm = re.search(r"(const nNonSr = .*?;)\s*(const hMult = .*?;)", m_js.group(1), re.S)
+    assert m_hm, "Could not locate nNonSr / hMult expression in calculator.html"
     expr_js = (
         "function evalH(am, af, sr, c0, c6, tn, nTot) {\n"
         f"  {m_hm.group(1)}\n"
         f"  {m_hm.group(2)}\n"
         "  return hMult;\n"
         "}\n"
-        "console.log(JSON.stringify({\n"
-        "  sr2_only: evalH(0, 0, 2, 0, 0, 0, 2),\n"
-        "  sr2_kid2: evalH(0, 0, 2, 1, 1, 0, 4),\n"
-        "  std_4:    evalH(1, 1, 0, 1, 1, 0, 4)\n"
-        "}));"
+        "const cases = [\n"
+        "  [0,0,2,0,0,0], [0,0,2,1,1,0], [1,1,0,1,1,0], [0,0,1,1,1,0], [1,0,1,1,1,0]\n"
+        "];\n"
+        "const baseOut = {};\n"
+        "baseOut.sr2_only = evalH(0,0,2,0,0,0,2);\n"
+        "baseOut.sr2_kid2 = evalH(0,0,2,1,1,0,4);\n"
+        "baseOut.std_4    = evalH(1,1,0,1,1,0,4);\n"
+        "baseOut.sr1_k2   = evalH(0,0,1,1,1,0,3);\n"
+        "baseOut.sr1_a1k2 = evalH(1,0,1,1,1,0,4);\n"
+        "baseOut.mono_ok = [[0,0,1,1,1,0], [1,1,0,1,1,0]].every(b => {\n"
+        "  const bSum = b.reduce((a,c)=>a+c, 0);\n"
+        "  const bVal = evalH(...b, bSum);\n"
+        "  return [0,1,2,3,4,5].every(i => {\n"
+        "    const n = b.slice(); n[i] += 1;\n"
+        "    return evalH(...n, bSum + 1) > bVal;\n"
+        "  });\n"
+        "});\n"
+        "console.log(JSON.stringify(baseOut));"
     )
     res = subprocess.run(["node", "-e", expr_js], check=True, capture_output=True, text=True)
     vals = json.loads(res.stdout)
     assert math.isclose(vals["sr2_only"], 2.10, rel_tol=1e-9)
     assert math.isclose(vals["sr2_kid2"], 2.10 + (2.0 / 4.0) ** 0.70, rel_tol=1e-9)
-    assert vals["sr2_kid2"] > vals["sr2_only"], "hMult must scale up when sr > 0, (am+af) === 0, and children > 0"
+    assert vals["sr2_kid2"] > vals["sr2_only"], "hMult must scale up when sr > 0 and children > 0"
+    assert vals["sr1_a1k2"] > vals["sr1_k2"], "Adding a working-age adult to senior+child HH must increase hMult"
+    assert vals["mono_ok"] is True, "hMult must be strictly monotonic when adding any member"
     assert math.isclose(vals["std_4"], 1.0, rel_tol=1e-9)
+
+    # Extract payload D and exact p1 food pricing lines to verify diet="unfort" behavior
+    m_d = re.search(r"(const D = \{.*?\};)", m_js.group(1), re.S)
+    m_p1 = re.search(r"(const ame = .*?;)\s*(const p1Base = .*?;)\s*(const p1 = .*?;)", m_js.group(1), re.S)
+    assert m_d and m_p1, "Could not locate D payload or p1 food pricing block in calculator.html"
+    food_js = (
+        f"{m_d.group(1)}\n"
+        "function evalP1(key, diet, am, af, sr, c0, c6, tn, infl=1.0) {\n"
+        "  const s = D.strata[key];\n"
+        f"  {m_p1.group(1)}\n"
+        f"  {m_p1.group(2)}\n"
+        f"  {m_p1.group(3)}\n"
+        "  return { p1, p1_food_fort: s.p1_food_fort, p1_food_unfort: s.p1_food_unfort };\n"
+        "}\n"
+        "console.log(JSON.stringify({\n"
+        "  fam4_fort:   evalP1('13_1', 'fort',   1,1,0,1,1,0),\n"
+        "  fam4_unfort: evalP1('13_1', 'unfort', 1,1,0,1,1,0),\n"
+        "  sm_fort:     evalP1('13_1', 'fort',   1,0,0,0,0,0),\n"
+        "  sm_unfort:   evalP1('13_1', 'unfort', 1,0,0,0,0,0),\n"
+        "  sr2_fort:    evalP1('13_1', 'fort',   0,0,2,0,0,0),\n"
+        "  sr2_unfort:  evalP1('13_1', 'unfort', 0,0,2,0,0,0),\n"
+        "}));"
+    )
+    fres = subprocess.run(["node", "-e", food_js], check=True, capture_output=True, text=True)
+    fv = json.loads(fres.stdout)
+    assert math.isclose(fv["fam4_fort"]["p1"], fv["fam4_fort"]["p1_food_fort"], abs_tol=1e-6)
+    assert math.isclose(fv["fam4_unfort"]["p1"], fv["fam4_unfort"]["p1_food_unfort"], abs_tol=1e-6)
+    exp_ratio = fv["fam4_unfort"]["p1_food_unfort"] / fv["fam4_fort"]["p1_food_fort"]
+    assert exp_ratio > 1.25
+    assert math.isclose(fv["sm_unfort"]["p1"] / fv["sm_fort"]["p1"], exp_ratio, rel_tol=1e-6)
+    assert math.isclose(fv["sr2_unfort"]["p1"] / fv["sr2_fort"]["p1"], exp_ratio, rel_tol=1e-6)
 
 

@@ -67,10 +67,6 @@ _SUMMARY_CSS = """
     .tbl-grp td { text-align:left; background:#f1f5f9; color:var(--navy); font-weight:700; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; padding:0.42rem 0.6rem; }
     .tbl-total td { background:#f0fdfa; font-weight:600; border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--navy); }
     th.txt, td.txt { text-align:left; }
-    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
-    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
-    .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--navy); color:#fff; padding:0.55rem 0.95rem; font-weight:700; font-size:0.86rem; text-decoration:none; border-radius:0 0 6px 0; }
-    .skip-link:focus { left:0; outline:2px solid #38bdf8; outline-offset:2px; }
     details.dls-list { margin-top:0.45rem; font-size:0.8rem; color:var(--muted); border-top:1px dashed var(--border); padding-top:0.35rem; }
     details.dls-list summary { cursor:pointer; color:var(--blue); font-weight:600; list-style-position:inside; }
     details.dls-list summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:3px; }
@@ -290,7 +286,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
         _pol_row(
             "8b",
             "+PHP 100/day minimum wage hike (Lever 8b)",
-            "Strongest single lift without public fiscal spending; models 30% informal spillover and Kaitz job-loss risk",
+            "Strongest single lift without public fiscal spending; models 30% informal spillover and modeled job-loss risk",
             is_employer_paid=True,
         ),
         f'<tr class="tbl-grp"><td colspan="5">Baseline Protection Already Built Into the {base_p0:.2f}% Floor (Not an Additional Drop)</td></tr>',
@@ -307,7 +303,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     og_desc = (
         f"A decent budget for a Filipino family of 4 costs PHP {dlf4:,.0f}/mo in 2025 "
         f"({dlf_p0:.1f}% below floor vs. {psa_p0:.1f}% official poverty; "
-        f"{m26['p0_dlf_2026_statutory_shock_pct']:.1f}% projected in 2026). "
+        f"{m26['p0_dlf_2026_statutory_shock_pct']:.1f}% in 2026 constant-income stress test). "
         "Plain-English takeaways from 499,213 PSA households."
     )
     og_url = f"{base_url}/summary.html"
@@ -337,6 +333,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
   <p class="subtitle">Findings from our 2021-2026 study of nearly 500,000 Filipino households, in plain language.</p>
   <nav class="meta" aria-label="Primary">
     <span>Updated {html_mod.escape(date_str, quote=True)}</span>
+    <a href="summary.html" aria-current="page">Plain-English Summary</a>
     <a href="calculator.html" class="btn-cta">Open Calculator</a>
     <a href="index.html">Full Report (16 Charts)</a>
     <a href="methodology.html">Methodology</a>
@@ -363,7 +360,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
       <div class="kpi-note">PHP {nat_lw_mo:,.0f}/mo gross (if {nat_fte:.2f} workers share bills). {wa_all['pct_below_lw_emp_fte']:.1f}% of paid workers earn less.</div>
     </div>
     <div class="kpi amber">
-      <div class="kpi-label">Projected Shortfall in 2026</div>
+      <div class="kpi-label">2026 Stress-Test Shortfall</div>
       <div class="kpi-val">{m26['p0_dlf_2026_statutory_shock_pct']:.1f}%</div>
       <div class="kpi-note">Constant-income stress test holding 2025 nominal incomes flat (ignoring 2026 wage growth and consumer substitution): +{tot_pp:.1f} pp (~{_fmt_people(tot_26_k)} more people) vs. 2025 using 2026 prices/tariffs (2026 FIES unreleased).</div>
     </div>
@@ -374,7 +371,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="bar-stack">{"".join(segs)}</div>
     <div class="budget-grid">{"".join(brows)}</div>
     <div class="pill-strip">{"".join(pills)}</div>
-    <p class="s-note">Note: Safe housing (PHP {h_nat:,.0f}/mo) is a national average blending owner-equivalent rent and rural floors (PHP {h_min:,.0f}/mo), whereas NCR starts at PHP {h_ncr:,.0f}/mo. Routine health (PHP {hl_nat:,.0f}/mo) is a non-catastrophic baseline excluding major illness or hospitalization. Across 128 methodological specifications, the 2025 national shortfall spans {mv_p0_min:.1f}%-{mv_p0_max:.1f}% (median {mv_p0_med:.1f}%). Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP {line_sum:,} vs. PHP {dlf4:,.0f} exact total; official poverty {psa_p0:.2f}% + gap {mid_gap:.2f} pp = {dlf_p0:.2f}% below floor).</p>
+    <p class="s-note">Note: Safe housing (PHP {h_nat:,.0f}/mo) is a national average blending owner-equivalent rent and rural floors (PHP {h_min:,.0f}/mo), whereas NCR starts at PHP {h_ncr:,.0f}/mo. Routine health (PHP {hl_nat:,.0f}/mo) is a non-catastrophic baseline excluding major illness or hospitalization. Across 128 methodological specifications, the 2025 national shortfall spans {mv_p0_min:.1f}%-{mv_p0_max:.1f}% (median {mv_p0_med:.1f}%; the {dlf_p0:.1f}% headline sits below the {mv_p0_med:.1f}% median because it uses the fortified diet and owner-equivalent housing baseline). Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP {line_sum:,} vs. PHP {dlf4:,.0f} exact total; official poverty {psa_p0:.2f}% + gap {mid_gap:.2f} pp = {dlf_p0:.2f}% below floor).</p>
   </div>
 
   <h2 id="key-findings">Six Key Findings</h2>
@@ -393,7 +390,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard">
       <div class="tnum">Takeaway 3</div>
       <h3>Your province shapes the odds</h3>
-      <p>Shortfalls are highest in {sf_hi.iloc[0]['region_short']} ({sf_hi.iloc[0]['p0_dlf_inc_pct']:.1f}%), {sf_hi.iloc[1]['region_short']} ({sf_hi.iloc[1]['p0_dlf_inc_pct']:.1f}%), and {sf_hi.iloc[2]['region_short']} ({sf_hi.iloc[2]['p0_dlf_inc_pct']:.1f}%), compared with {sf_lo.iloc[1]['region_short']} ({sf_lo.iloc[1]['p0_dlf_inc_pct']:.1f}%) and {sf_lo.iloc[0]['region_short']} ({sf_lo.iloc[0]['p0_dlf_inc_pct']:.1f}%). Across 112 provinces and major cities, small-area modeled estimates range from {prov_lo['p_eblup_pct']:.1f}% ({prov_lo['atomic_domain'].title()}; 95% CI {prov_lo['ci95_low_pct']:.1f}%-{prov_lo['ci95_high_pct']:.1f}%, CV {prov_lo['cv_eblup_pct']:.0f}%, model-smoothed) to {prov_hi['p_eblup_pct']:.1f}% ({prov_hi['atomic_domain'].title()}).</p>
+      <p>Shortfalls are highest in {sf_hi.iloc[0]['region_short']} ({sf_hi.iloc[0]['p0_dlf_inc_pct']:.1f}%), {sf_hi.iloc[1]['region_short']} ({sf_hi.iloc[1]['p0_dlf_inc_pct']:.1f}%), and {sf_hi.iloc[2]['region_short']} ({sf_hi.iloc[2]['p0_dlf_inc_pct']:.1f}%), compared with {sf_lo.iloc[1]['region_short']} ({sf_lo.iloc[1]['p0_dlf_inc_pct']:.1f}%) and {sf_lo.iloc[0]['region_short']} ({sf_lo.iloc[0]['p0_dlf_inc_pct']:.1f}%). Across 112 provinces and major cities, small-area modeled estimates range from {prov_lo['p_eblup_pct']:.1f}% ({prov_lo['atomic_domain'].title()}; very wide margin of error; 95% CI {prov_lo['ci95_low_pct']:.1f}%-{prov_lo['ci95_high_pct']:.1f}%, model-smoothed) to {prov_hi['p_eblup_pct']:.1f}% ({prov_hi['atomic_domain'].title()}).</p>
     </div>
     <div class="tcard coral">
       <div class="tnum">Takeaway 4</div>
@@ -403,7 +400,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard purple">
       <div class="tnum">Takeaway 5</div>
       <h3>Renters, women, and PWDs face extra costs</h3>
-      <p>Counting hypothetical free rent for homeowners masks +{hph['imputed_rent_illusion_dlf_pp']:.1f} percentage points of cash shortfalls (raising the share below a decent floor from {hph['p0_dlf_full_inc_pct']:.1f}% to {hph['p0_dlf_cash_inc_pct']:.1f}%), and {hph['renter_rim_shelter_poor_pct']:.1f}% of renters are left with too little cash for food and other non-housing basics after paying rent and utilities (residual-income shelter poverty). Unpaid caregiving leaves {tod_nat['pct_female_time_poor']:.1f}% of women time-poor vs. {tod_nat['pct_male_time_poor']:.1f}% of men, adding +{tod_nat['hidden_indiv_limtip_gap_pp']:.1f} pp to the shortfall when time deficits are priced ({tod_nat['pct_below_indiv_limtip_dlf']:.1f}%). Households with a person with disability spend about {dml_pwd:.1f}% more just to reach the same living standard, and need 25% to 55% more for full assistive support.</p>
+      <p>Counting hypothetical free rent for homeowners masks +{hph['imputed_rent_illusion_dlf_pp']:.1f} percentage points of cash shortfalls (raising the share below a decent floor from {hph['p0_dlf_full_inc_pct']:.1f}% to {hph['p0_dlf_cash_inc_pct']:.1f}%), and {hph['renter_rim_shelter_poor_pct']:.1f}% of renters are left with too little cash for food and other non-housing basics after paying rent and utilities (residual-income shelter poverty). Unpaid caregiving leaves {tod_nat['pct_female_time_poor']:.1f}% of women time-poor vs. {tod_nat['pct_male_time_poor']:.1f}% of men, adding +{tod_nat['hidden_indiv_limtip_gap_pp']:.1f} pp to the shortfall when time deficits are priced ({tod_nat['pct_below_indiv_limtip_dlf']:.1f}%). Households with a person with disability face an estimated ~{dml_pwd:.1f}% income-equivalent extra cost just to reach the same living standard, and need 25% to 55% more for full assistive support.</p>
     </div>
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
@@ -418,7 +415,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <thead><tr><th scope="col">Policy Option</th><th scope="col">Public Cost / Yr</th><th scope="col">Shortfall After</th><th scope="col">People Lifted</th><th scope="col" class="txt">Plain Takeaway</th></tr></thead>
     <tbody>{pol_html}</tbody>
   </table></div>
-  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households). Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households); Lever 8b's PHP 0.87 ratio divides by gross employer payroll bill (zero direct public outlay), whereas Levers 2-7 divide by net public fiscal cost. Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
@@ -429,5 +426,20 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
   </div>
 </div></main>
 <footer><div class="wrap"><p style="margin:0;">Updated {html_mod.escape(date_str, quote=True)}. Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0).</p></div></footer>
+<script>
+(function () {{
+  let openedForPrint = [];
+  window.addEventListener("beforeprint", function () {{
+    openedForPrint = [];
+    document.querySelectorAll("details.dls-list").forEach(function (el) {{
+      if (!el.open) {{ el.open = true; openedForPrint.push(el); }}
+    }});
+  }});
+  window.addEventListener("afterprint", function () {{
+    openedForPrint.forEach(function (el) {{ el.open = false; }});
+    openedForPrint = [];
+  }});
+}})();
+</script>
 </body></html>"""
     return to_ascii(page)

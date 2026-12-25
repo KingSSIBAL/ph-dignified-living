@@ -74,7 +74,7 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 |-- METHODOLOGY.md                           # Full v2.0 equations, statutory schedules & references
 |-- DATA_POLICY.md                           # PSA PSADA compliance, non-bypass policy & Tier-1 provenance
 |-- bugs.md                                  # Multi-pass code, schema, statistical & DOI audit log
-`-- LICENSE                                  # MIT (code) / CC-BY-4.0 (docs/ report & figures)
+`-- LICENSE                                  # MIT (code) / CC-BY-4.0 (docs/ report, figures & data/fetched/ derived CSVs)
 ```
 
 ## Quickstart
@@ -92,6 +92,8 @@ python "./run_all.py" --depdev-dir "<LOCAL_DATA_DIR>" --skip-external-fetch
 
 Alkire, S., & Foster, J. (2011). Counting and multidimensional poverty measurement. *Journal of Public Economics*, *95*(7-8), 476-487. https://doi.org/10.1016/j.jpubeco.2010.11.006
 
+Amendola, N., Belotti, F., Edo, M., Ranzani, M., & Vecchi, G. (2024). *Poverty lines and spatial differences in the cost of living* (Policy Research Working Paper No. 10978). World Bank.
+
 Anker, R., & Anker, M. (2017). *Living wages around the world: Manual for measurement*. Edward Elgar Publishing. https://doi.org/10.4337/9781786431462
 
 Arndt, C., & Simler, K. R. (2010). Estimating utility-consistent poverty lines with applications to Egypt and Mozambique. *Economic Development and Cultural Change*, *58*(3), 449-474. https://doi.org/10.1086/650413
@@ -108,6 +110,8 @@ Brunckhorst, B., Dang, H.-A. H., & Lanjouw, P. F. (2026). *Cross-survey imputati
 
 Calvi, R. (2020). Why are older women missing in India? The age profile of bargaining power and poverty. *Journal of Political Economy*, *128*(7), 2453-2501. https://doi.org/10.1086/706983
 
+Carraro, L., Robinson, A., Hakeem, B., Manlapaz, A., & Agcaoili, R. (2023). Disability-related costs of children with disabilities in the Philippines. *International Journal of Environmental Research and Public Health*, *20*(13), 6304.
+
 Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., & Robins, J. (2018). Double/debiased machine learning for treatment and structural parameters. *The Econometrics Journal*, *21*(1), C1-C68. https://doi.org/10.1111/ectj.12097
 
 Corral, P., Molina, I., Cojocaru, A., & Segovia, S. (2022). *Guidelines to small area estimation for poverty mapping*. World Bank.
@@ -119,6 +123,8 @@ Dang, H.-A. H., & Lanjouw, P. F. (2023). Measuring poverty dynamics with synthet
 Datt, G., & Ravallion, M. (1992). Growth and redistribution components of changes in poverty measures: A decomposition with applications to Brazil and India in the 1980s. *Journal of Development Economics*, *38*(2), 275-295. https://doi.org/10.1016/0304-3878(92)90001-P
 
 Davidson, R., & Duclos, J.-Y. (2013). Testing for restricted stochastic dominance. *Econometric Reviews*, *32*(1), 84-125. https://doi.org/10.1080/07474938.2012.690332
+
+Deaton, A., & Dupriez, O. (2011). Purchasing power parity exchange rates for the global poor. *American Economic Journal: Applied Economics*, *3*(2), 137-166.
 
 Diewert, W. E. (1976). Exact and superlative index numbers. *Journal of Econometrics*, *4*(2), 115-145. https://doi.org/10.1016/0304-4076(76)90009-9
 
@@ -164,6 +170,10 @@ Mitra, S., Palmer, M., Kim, H., Mont, D., & Groce, N. (2017). Extra costs of liv
 
 Mohajerin Esfahani, P., & Kuhn, D. (2018). Data-driven distributionally robust optimization using the Wasserstein metric: Performance guarantees and tractable reformulations. *Mathematical Programming*, *171*(1-2), 115-166. https://doi.org/10.1007/s10107-017-1172-1
 
+Mont, D. (2023). Estimating the extra disability expenditures for the design of inclusive social protection policies. *Frontiers in Rehabilitation Science*, *4*, 1179213.
+
+Oxfam Pilipinas, & Philippine Commission on Women. (2021). *2021 National Household Care Survey: Unpaid care and domestic work in the Philippines*. Oxfam Pilipinas.
+
 Prais, S. J. (1959). Whose cost of living? *The Review of Economic Studies*, *26*(2), 126-134. https://doi.org/10.2307/2296170
 
 Pratesi, M., & Salvati, N. (2008). Small area estimation: The EBLUP estimator based on spatially correlated random area effects. *Statistical Methods & Applications*, *17*(1), 113-141. https://doi.org/10.1007/s10260-007-0061-9
@@ -182,9 +192,13 @@ Stone, M. E. (2006). What is housing affordability? The case for the residual in
 
 Wagstaff, A., & van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. *Health Economics*, *12*(11), 921-933. https://doi.org/10.1002/hec.776
 
+UNICEF Philippines, & Department of Social Welfare and Development. (2022). *The cost of raising children with disabilities in the Philippines*. UNICEF Philippines.
+
 Walsh, B., & Hallegatte, S. (2020). Measuring natural risks in the Philippines: Socioeconomic resilience and wellbeing losses. *Economics of Disasters and Climate Change*, *4*(2), 249-293. https://doi.org/10.1007/s41885-019-00047-x
 
 World Health Organization, & World Bank. (2025). *Tracking universal health coverage: 2025 global monitoring report (revised SDG 3.8.2 financial hardship methodology)*. World Health Organization.
+
+Ybarra, L. M. R., & Lohr, S. L. (2008). Small area estimation when auxiliary information is measured with error. *Biometrika*, *95*(4), 919-931.
 
 Yeh, C., Perez, A., Driscoll, A., Azzari, G., Tang, Z., Lobell, D., Ermon, S., & Burke, M. (2020). Using publicly available satellite imagery and deep learning to understand economic well-being in Africa. *Nature Communications*, *11*(1), 2583. https://doi.org/10.1038/s41467-020-16185-w
 

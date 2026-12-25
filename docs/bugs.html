@@ -22,6 +22,7 @@
     .subtitle { font-size:1.03rem; color:#cbd5e1; max-width:860px; margin:0 0 1.2rem; }
     .meta { font-size:0.88rem; color:#cbd5e1; display:flex; flex-wrap:wrap; gap:0.5rem 1.35rem; align-items:center; }
     .meta a { color:#7dd3fc; text-decoration:none; font-weight:600; } .meta a:hover { text-decoration:underline; }
+    .meta a[aria-current="page"] { color:#fff; text-decoration:underline; text-underline-offset:4px; }
     .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-cta:hover { background:#0f766e; }
     main { padding:2.2rem 1.5rem 4rem; }
@@ -54,7 +55,7 @@
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
-    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
 <body>
@@ -63,7 +64,7 @@
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>Verification &amp; Audit Log</h1>
   <p class="subtitle">Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.</p>
-  <nav class="meta" aria-label="Primary"><span>Updated 2026-12-25</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
+  <nav class="meta" aria-label="Primary"><span>Updated 2026-12-25</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html" aria-current="page">Audit Log</a><a href="license.html">License</a><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
 <main id="main-content"><div class="wrap"><p>All pipeline, schema, statistical, numerical, and documentation issues detected and resolved during build:</p>
 <p>1. <strong>DuckDB <code>FIES_PUF_2025_Volume1.CSV</code> String Coercion (<code>BinderException</code>):</strong></p>
@@ -105,7 +106,7 @@
 </ul>
 <p>8. <strong>Anker NFNH Internal Consistency Check (Historical v1.0 Gate):</strong></p>
 <ul>
-<li>Historical v1.0 baseline: bottom-up 10-pillar national 4-pax DLF (<code>PHP 21,896/mo</code>) vs. strict Anker NFNH benchmark (<code>PHP 20,741/mo</code>, divergence <code>+5.57%</code>). Current v2.0.1 after NCR/MWSS calibration: <code>PHP 21,808/mo</code> vs. <code>PHP 20,469/mo</code> (<code>+6.54%</code>, well within the <code>+/- 25%</code> gate).</li>
+<li>Historical v1.0 baseline: bottom-up 10-pillar national 4-pax DLF (<code>PHP 21,896/mo</code>) vs. strict Anker NFNH benchmark (<code>PHP 20,741/mo</code>, divergence <code>+5.57%</code>). As of v2.0.1 after NCR/MWSS calibration: <code>PHP 21,808/mo</code> vs. <code>PHP 20,469/mo</code> (<code>+6.54%</code>, well within the <code>+/- 25%</code> gate).</li>
 </ul>
 <p>9. <strong>Washington Group PWD Extra-Cost Robustness:</strong></p>
 <ul>
@@ -117,7 +118,7 @@
 <p>10. <strong>NCR Urban-Only Stratum &amp; D3/D4 Weight Parity (Planner Review Fix):</strong></p>
 <ul>
 <li><em>Issue:</em> <code>03_bottom_up_dignified_basket.py</code> fell back to all NCR when <code>urb == 2</code> was empty, creating a phantom <code>NCR Rural</code> row and double-counting NCR&#x27;s population (<code>13.86M</code>), while weighting by <code>pop_w</code> instead of <code>mem_w</code>.</li>
-<li><em>Fix:</em> Skipped empty strata (exact <strong>35 real strata</strong>, matching <code>d3_vol2_granular_nonfood.csv</code>) and switched <code>d3</code> weights to <code>mem_w</code>. Post-fix parity at v1.0: <code>d3</code> national 4-pax DLF (<code>PHP 21,553.40/mo</code>) vs. <code>d4</code> multiverse baseline (<code>PHP 21,553.41/mo</code>, diff <code>-PHP 0.01</code>); current v2.0.1 parity after Vol. 2/MWSS updates: <code>PHP 21,808/mo</code>.</li>
+<li><em>Fix:</em> Skipped empty strata (exact <strong>35 real strata</strong>, matching <code>d3_vol2_granular_nonfood.csv</code>) and switched <code>d3</code> weights to <code>mem_w</code>. Post-fix parity at v1.0: <code>d3</code> national 4-pax DLF (<code>PHP 21,553.40/mo</code>) vs. <code>d4</code> multiverse baseline (<code>PHP 21,553.41/mo</code>, diff <code>-PHP 0.01</code>); as of v2.0.1 parity after Vol. 2/MWSS updates: <code>PHP 21,808/mo</code>.</li>
 </ul>
 <p>11. <strong>2-Digit PSOC <code>CC14_MAJOR_OCC</code> Grouping (Planner Review Fix):</strong></p>
 <ul>
@@ -127,9 +128,9 @@
 <p>12. <strong>Elimination of Fortification Double-Counting &amp; Rent+Util Alignment (Planner Review Fix):</strong></p>
 <ul>
 <li><em>Issue:</em> Baseline <code>dlf_yr</code> already incorporates RA 8976 fortified food, so subtracting an additional fortification saving pushed costs below the fortified floor. Lever 4 also capped <code>ACTRENT</code> alone instead of <code>cash_housing_util</code>.</li>
-<li><em>Fix:</em> Reframed Lever 1 as the <strong>averted unfortified gap</strong> (<code>Unfortified -&gt; 90% RA 8976 fortified</code>: v1.0 <code>-9.13 pp</code> / <code>10.40M</code> persons; current v2.0.1 <code>-8.95 pp</code> / <code>10.19M</code> persons at <code>PHP 2.96B/yr</code>), aligned Lever 4 to cap <code>cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT</code> at <code>30%</code> of cash income for B40 renters (<code>-0.02 pp</code>), and defined Lever 9 (<code>Integrated Dignity Package</code>) strictly as <strong>Levers 2-7</strong> (v1.0: <code>-5.17 pp</code>, <code>5.88M</code> lifted, <code>PHP 362.0B/yr</code>; current v2.0.1: <code>-3.56 pp</code>, <code>4.05M</code> lifted, <code>PHP 368.69B/yr</code>).</li>
+<li><em>Fix:</em> Reframed Lever 1 as the <strong>averted unfortified gap</strong> (<code>Unfortified -&gt; 90% RA 8976 fortified</code>: v1.0 <code>-9.13 pp</code> / <code>10.40M</code> persons; as of v2.0.1 <code>-8.95 pp</code> / <code>10.19M</code> persons at <code>PHP 2.96B/yr</code>), aligned Lever 4 to cap <code>cash_housing_util = HOUSING_WATER - IMPUTED_RENT - BIMPUTED_RENT</code> at <code>30%</code> of cash income for B40 renters (<code>-0.02 pp</code>), and defined Lever 9 (<code>Integrated Dignity Package</code>) strictly as <strong>Levers 2-7</strong> (v1.0: <code>-5.17 pp</code>, <code>5.88M</code> lifted, <code>PHP 362.0B/yr</code>; as of v2.0.1: <code>-3.56 pp</code>, <code>4.05M</code> lifted, <code>PHP 368.69B/yr</code>).</li>
 </ul>
-<p>13. <strong>Crossref DOI Verification (Historical v1.0 <code>10/10</code> -&gt; Current v2.0.1 <code>41/41</code> HTTP 200):</strong></p>
+<p>13. <strong>Crossref DOI Verification (Historical v1.0 <code>10/10</code> -&gt; As of v2.0.1 <code>41/41</code> HTTP 200):</strong></p>
 <ul>
 <li>Fixed regex truncation of parenthesized Elsevier DOI <code>10.1016/0304-3878(92)90001-P</code> and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). Expanded bibliography now verifies <code>41/41</code> DOIs HTTP 200 in <code>data/fetched/verified_dois.csv</code>.</li>
 </ul>
@@ -187,8 +188,6 @@
 <li>Applied modular audit-fixes patch splitting out <code>ph_tax_2025.py</code> (exact piecewise centavo inversion across SSS MSC and Pag-IBIG discontinuities), <code>stage01_external.py</code>, <code>stage01_manual.py</code>, <code>stage07_policy.py</code>, and <code>stage09_calculator.py</code>, plus <code>sql_ident</code>/<code>sql_path</code>/<code>atomic_path</code>, HTML XSS escaping and safe DOM rendering, and <code>py_compile</code> + expanded tests (<code>14/14 PASS</code>).</li>
 <li>Fixed three issues surfaced during verification and refresh: (a) escaped <code>&quot;\\u00b7&quot;</code> in <code>stage09_calculator.py</code> so <code>document.createTextNode</code> renders a middle dot rather than literal <code>&amp;#183;</code>; (b) restored dropped <code>rg</code> and removed redundant <code>* 12.0 * ((fs / 4.0) ** 0.73)</code> after <code>attach_basket_col(...)</code> in <code>06_living_wage_and_archetypes.py</code>; (c) upgraded treated-only <code>Moderate PWD</code> / <code>Severe PWD</code> subgroups in <code>06b_intrahousehold_dml_and_rif_wages.py</code> from pooled AIPW <code>phi</code> to a 5-fold PSU-grouped Doubly-Robust ATT vs. non-PWD controls (<code>+3.65%</code>, SE <code>0.90</code>; <code>+2.85%</code>, SE <code>0.79</code>).</li>
 <li>Re-ran Stages <code>04</code>, <code>04b</code>, <code>06</code>, <code>06b</code>, <code>07</code>, <code>08</code>, and <code>09</code> against <code>&lt;LOCAL_DATA_DIR&gt;</code>: weighted <code>q40</code>/<code>q60</code> cutoffs updated Lever 5 (<code>-0.87 pp</code>), Lever 6 (<code>-1.21 pp</code>), and Lever 9 Package (<code>-3.91 pp</code>, <code>4.45M</code> lifted, <code>PHP 391.7B/yr</code>, <code>SW-MVPF=1.43</code>); consistent gross-bill Lever 8b MVPF is <code>0.871</code> (<code>SW-MVPF=0.871</code>); Theorem 4.2 WDRO LP at <code>PHP 150B</code> improves 2026 OOS deficit (<code>PHP 423.33B</code> vs. SAA <code>PHP 423.95B</code>); weighted DFL/KDE updated synthetic panel (<code>32.88%</code> chronic) and informal/formal median RIF gap (<code>15.8%</code> unexplained).</li>
-</ul>
-<ul>
 <li><strong>NDHS 2022 integration:</strong> added <code>stage01_ndhs.py</code> (HR/PR/IR weighted regional aggregates + ADM1-bounded PIP spatial aggregation of <code>PHGE81FL</code>/<code>PHGC81FL</code> into <code>e1_ndhs_2022_spatial_112dom.csv</code>), <code>d2_ndhs_apis_crosscheck.csv</code>, <code>d5_ndhs_health_access.csv</code>, and <code>d7_ndhs_spatial_sae_validation.csv</code> (3 zero-error DHS GIS covariates in Stage 07 Spatial SAR FH); fixed Stage 01 <code>--skip-external-fetch</code> so local feeds refresh the ledger; raw DHS files (<code>PH*DT/</code>, <code>PH*FL/</code>, <code>PHGE*</code>, <code>PHGC*</code>) git-ignored. Note: NDHS 2022 has no anthropometry/anemia variables (all missing).</li>
 </ul>
 <p>24. <strong>Meralco (2022-2026), NEA (2024-2025) &amp; PhilHealth (2022-2026 1H) Local Agency Feeds (<code>13 live OK + 8 OK_LOCAL = 21 OK, 0 ERR, 4 MANUAL</code>):</strong></p>
