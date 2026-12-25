@@ -62,7 +62,7 @@ _SUMMARY_CSS = """
     .tcard p { margin:0; font-size:0.84rem; color:var(--ink); line-height:1.5; }
     .tnum { display:inline-block; font-size:0.7rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.25rem; }
     .cta-row { display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; }
-    .btn-ghost { display:inline-block; border:1px solid var(--teal); color:var(--teal) !important; background:#fff; padding:0.42rem 0.9rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
+    .btn-ghost { display:inline-block; border:1px solid #0f766e; color:#0f766e !important; background:#fff; padding:0.42rem 0.9rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-ghost:hover { background:#f0fdfa; }
     .tbl-grp td { text-align:left; background:#f1f5f9; color:var(--navy); font-weight:700; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; padding:0.42rem 0.6rem; }
     .tbl-total td { background:#f0fdfa; font-weight:600; border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--navy); }

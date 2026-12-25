@@ -4,6 +4,7 @@
 #   "pandas>=2.2",
 #   "numpy>=1.26",
 #   "requests>=2.31",
+#   "scipy>=1.13",
 # ]
 # ///
 """Stage 9: Verify Crossref DOIs, build pure-ASCII docs/index.html, interactive docs/calculator.html, and companion pages."""
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parent
 DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
 DEFAULT_REPO_URL = "https://github.com/KingSSIBAL/ph-dignified-living"
 
-BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
+BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0369a1; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink); background:var(--bg); line-height:1.65; }
     header { background:var(--navy); color:#f8fafc; padding:3rem 1.5rem 2.3rem; border-bottom:4px solid var(--blue); }
@@ -70,7 +71,7 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     pre code { overflow-wrap:normal; word-break:normal; }
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
-    a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    a { color:var(--blue); text-decoration:none; overflow-wrap:anywhere; } a:hover { text-decoration:underline; }
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }

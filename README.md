@@ -22,7 +22,7 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 | **4-Pax Dignified Living Floor (Owner/RENTVAL)** | **PHP 21,808/mo** | Urban `PHP 23,515`, Rural `PHP 19,705` \| Renter `PHP 21,660`; Anker check `PHP 20,469` (`+6.54%`) |
 | **4-Pax Shock-Resilient Line (SRL)** | **PHP 24,345/mo** | Includes 5% Anker + 30-yr IBTrACS/APIS climate surcharge (`2.36%`) + health tail + 6% savings |
 | **Below Dignified Living Floor (`PCINC`, `theta=0.73`)** | **38.58%** | Deficit `PHP 686.9B/yr`; SRL `46.59%`; WB SPL `16.70%`; Prosperity Gap (`$28/d`) `3.87` |
-| **128-Fork Spec Curve (Simonsohn 2020)** | **44.17% median** | Range `25.43%-61.89%` (`124/128` distinct, joint `p=0.0050`); ANOVA: `45.9%` metric, `33.4%` food, `17.7%` buffer |
+| **128-Fork Spec Curve (Simonsohn 2020)** | **44.17% median** | Range `25.43%-61.89%` (`124/128` distinct, joint `p=0.0050`); ANOVA: `45.8%` metric, `33.5%` food, `17.7%` buffer |
 | **APIS 2022 Material DLS & AF `M0`** | **61.21% core / 16.70% all-10** | Alkire-Foster `M0` (`k=2`): `20.17%` (`k=3`: `16.08%`); `531` WP storms (1995-2025) |
 | **Cross-Survey LP Fusion (`APIS 22 <-> FIES 25`)** | **Joint `[9.77%, 38.58%]`** | Brunckhorst (2026) HiGHS LP bounds (CI point `24.4%`); Union `[59.39%, 88.20%]` |
 | **Synthetic Panel Mobility (`2023 -> 2025`)** | **32.88% chronic** | Dang & Lanjouw (2023, `rho=0.680`): `16.50%` escape, `5.74%` slippage, `44.89%` secure |

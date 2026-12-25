@@ -73,12 +73,18 @@ def test_statutory_2025_tax_engine() -> None:
     t_100k_no13 = gross_to_net_2025(100000.0, include_13th_month=False)
     assert t_100k["tax_mo"] > t_100k_no13["tax_mo"]
 
-    # Zero, negative, and NaN sanitization
-    for bad in (0.0, -500.0, float("nan"), float("inf")):
+    # Zero, negative, and non-finite sanitization (matching JS solveGross zero guard)
+    expected_keys = set(gross_to_net_2025(0.0).keys())
+    for bad in (0.0, -100.0, -500.0, float("nan"), float("inf"), float("-inf")):
         r = gross_to_net_2025(bad)
         assert r["gross_mo"] == 0.0 and r["net_mo"] == -500.0
-        inv0 = solve_gross_from_net_2025(bad)
-        assert inv0["gross_mo"] == 505.05 and inv0["net_mo"] == 0.0
+        for inc13 in (False, True):
+            inv0 = solve_gross_from_net_2025(bad, include_13th_month=inc13)
+            assert set(inv0.keys()) == expected_keys
+            assert inv0["gross_mo"] == 0.0 and inv0["net_mo"] == 0.0
+            assert all(v == 0.0 for v in inv0.values())
+    assert solve_gross_from_net_2025(0)["gross_mo"] == 0.0
+    assert solve_gross_from_net_2025(-100)["gross_mo"] == 0.0
 
 
 def test_calculator_js_tax_parity() -> None:
@@ -104,6 +110,9 @@ def test_calculator_js_tax_parity() -> None:
         if row["g"] == "NaN" or py_fn["net_mo"] <= 0:
             assert row["inv"]["gross"] == 0 and row["inv"]["net"] == 0 and row["inv"]["er_cost"] == 0, (
                 f"Expected zero guard for solveGross at {row['g']}, got {row['inv']}"
+            )
+            assert py_inv["gross_mo"] == 0.0 and py_inv["net_mo"] == 0.0 and py_inv["employer_cost_mo"] == 0.0, (
+                f"Expected zero guard for Python solve_gross_from_net_2025 at {row['g']}, got {py_inv}"
             )
         else:
             assert abs(row["inv"]["gross"] - py_inv["gross_mo"]) <= 0.01, f"Inverse mismatch at {row['g']}"
@@ -591,6 +600,10 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
         assert ".table-wrap { overflow:visible; }" in txt, f"Missing print .table-wrap overflow:visible in {hp.name}"
         assert ".btn-cta { display:inline-block; background:#0f766e;" in txt, f"Missing WCAG AA .btn-cta background in {hp.name}"
         assert ".btn-cta:hover { background:#115e59; }" in txt, f"Missing darkened .btn-cta:hover background in {hp.name}"
+        assert "--blue:#0369a1;" in txt, f"Missing WCAG AA --blue:#0369a1 in {hp.name}"
+        assert "a { color:var(--blue); text-decoration:none; overflow-wrap:anywhere; }" in txt, (
+            f"Missing overflow-wrap:anywhere on links in {hp.name}"
+        )
         assert "outline:3px solid #0284c7;" in txt, f"Missing high-contrast .skip-link:focus outline in {hp.name}"
         assert "outline:2px solid #38bdf8;" not in txt, f"Low-contrast .skip-link:focus outline still present in {hp.name}"
         bare_th = re.findall(r'<th\b(?![^>]*scope="col")[^>]*>', txt)
@@ -629,7 +642,17 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
             assert needle in txt, f"Missing {needle!r} in {name}"
         assert re.search(r'property="og:image" content="https://', txt), f"Non-absolute og:image in {name}"
 
+    summ_a11y = (DOCS / "summary.html").read_text(encoding="ascii")
+    assert ".btn-ghost { display:inline-block; border:1px solid #0f766e; color:#0f766e !important;" in summ_a11y, (
+        "Missing WCAG AA #0f766e on .btn-ghost in summary.html"
+    )
     calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+    assert ".field select, .field input[type=number] { width:100%; padding:0.45rem 0.6rem; border:1px solid #64748b;" in calc, (
+        "Missing WCAG 1.4.11 #64748b border on calculator inputs/selects"
+    )
+    assert ".presets button { padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #64748b;" in calc, (
+        "Missing WCAG 1.4.11 #64748b border on calculator preset buttons"
+    )
     for tid in ("tbl_pillars", "tbl_tax"):
         assert re.search(rf'<table[^>]*id="{tid}"[^>]*>\s*<caption>.*?</caption>', calc, re.S), (
             f"Missing <caption> on #{tid} in calculator.html"

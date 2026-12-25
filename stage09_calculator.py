@@ -146,11 +146,11 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   .calc-fieldset legend {{ font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); font-weight:700; margin-bottom:0.45rem; padding:0; }}
   .field {{ margin-bottom:0.85rem; }}
   .field label, .group-lbl {{ display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }}
-  .field select, .field input[type=number] {{ width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:5px; font-size:0.9rem; color:var(--ink); background:#fff; }}
+  .field select, .field input[type=number] {{ width:100%; padding:0.45rem 0.6rem; border:1px solid #64748b; border-radius:5px; font-size:0.9rem; color:var(--ink); background:#fff; }}
   .mem-grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; }}
   .mem-grid .field {{ margin-bottom:0.4rem; }}
   .presets {{ display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem; }}
-  .presets button {{ padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #cbd5e1; background:var(--tint); color:var(--navy); border-radius:4px; cursor:pointer; font-weight:600; }}
+  .presets button {{ padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #64748b; background:var(--tint); color:var(--navy); border-radius:4px; cursor:pointer; font-weight:600; }}
   .presets button:hover {{ border-color:var(--blue); background:#e0f2fe; }}
   .toggle-row {{ display:flex; align-items:flex-start; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }}
   .toggle-row input[type=checkbox] {{ margin-top:0.2rem; flex-shrink:0; }}

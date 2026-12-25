@@ -123,6 +123,24 @@ def solve_gross_from_net_2025(target_net_mo: float, include_13th_month: bool = F
     order so downward net-pay jumps at bracket boundaries never cause overshoot.
     """
     target = _clean_nonneg(target_net_mo)
+    if target <= 0.0:
+        return {
+            "gross_mo": 0.0,
+            "sss_ee": 0.0,
+            "sss_er": 0.0,
+            "sss_ec": 0.0,
+            "philhealth_ee": 0.0,
+            "philhealth_er": 0.0,
+            "pagibig_ee": 0.0,
+            "pagibig_er": 0.0,
+            "ee_contrib_mo": 0.0,
+            "er_contrib_mo": 0.0,
+            "tax_mo": 0.0,
+            "net_mo": 0.0,
+            "net_basic_mo": 0.0,
+            "total_wedge_mo": 0.0,
+            "employer_cost_mo": 0.0,
+        }
 
     def _net_c(cents: int) -> float:
         return gross_to_net_2025(cents / 100.0, include_13th_month=include_13th_month)["net_mo"]
