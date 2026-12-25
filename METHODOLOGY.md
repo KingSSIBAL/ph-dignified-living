@@ -17,9 +17,11 @@ All survey waves (FIES 2021/2023/2025, FIES-LFS 2025, APIS 2019/2020/2022) are h
 
 Population statistics use PSA calibrated person weights (`MEM_RFACT`) and domain-level ultimate-cluster Taylor linearization SEs (`RPROV` x `RPSU`). Exact PSA `tab16` replication is a hard regression gate in Stage 04 (`17.88%` in 2021, `15.54%` in 2023, `9.73%` in 2025).
 
-## 3. APIS 2022 Rao-Min 10-Indicator DLS & PAVA Capability Curves (Stage 02)
+## 3. APIS 2022 Rao-Min 10-Indicator DLS & PAVA Capability Curves (Stage 02) {#apis-dls}
 
-Each household in APIS 2022 (`N = 43,517`) is scored on 10 binary indicators (`1 = achieved`, `0 = deprived`): durable shelter materials (`I2`, `I3`, `I4`), non-crowded space (`I6 >= max(24, 10 * FSIZE)` sqm), secure tenure (`I5` not in `{5, 7}`), safely managed drinking water (`WS1`, `WS3`, `WS4`, `WS7`), private improved toilet plus water and soap (`WS11A`, `WS15`, `HW2`, `HW3`), electricity + refrigerator (`I8`, `I9J`), smartphone + internet (`I9N`, `K6`/`I9BB`), public transport access (`I10`), PhilHealth + zero OOSC 6-15 (`G13_PHEALTH`, `CHLD`/`EDUC`), and climate shock resilience (no unrecovered disaster `G16B_RECOV==2` and no debt-financed recovery `G16C_HELP_A==1`).
+Each household in APIS 2022 (`N = 43,517`, the latest available PSA APIS wave) is scored on 10 binary indicators (`1 = achieved`, `0 = deprived`): durable shelter materials (`I2`, `I3`, `I4`), non-crowded space (`I6 >= max(24, 10 * FSIZE)` sqm), secure tenure (`I5` not in `{5, 7}`), safely managed drinking water (`WS1`, `WS3`, `WS4`, `WS7`), private improved toilet plus water and soap (`WS11A`, `WS15`, `HW2`, `HW3`), electricity + refrigerator (`I8`, `I9J`), smartphone + internet (`I9N`, `K6`/`I9BB`), public transport access (`I10`), PhilHealth + zero OOSC 6-15 (`G13_PHEALTH`, `CHLD`/`EDUC`), and climate shock resilience (no unrecovered disaster `G16B_RECOV==2` and no debt-financed recovery `G16C_HELP_A==1`).
+
+Two headline attainment rates are reported from APIS 2022: the **4 core basics** subset (`dls_core_ok = 61.21%`: durable shelter materials, safely managed drinking water, private improved toilet with water and soap, and electricity) and the **all-10** rate (`dls_all_10_ok = 16.70%`: households meeting all 10 indicators simultaneously).
 
 CPI-adjusted 2025 monthly per-capita income (`K5 / FSIZE * ratio_22_25`) is partitioned into 25 weighted ventiles. Exact weighted **Pool Adjacent Violators Algorithm (PAVA)** (Barlow et al., 1972) enforces monotonicity in expected deprivation count and zero-deprivation attainment. Regional climate-risk surcharges (`0.5%` to `4.5%`) are calibrated directly from APIS 2022 regional disaster exposure, displacement, unrecovered-shock incidence, and debt-financed coping rates.
 
@@ -35,7 +37,7 @@ For each of the **35 real strata** (`18 regions x Urban/Rural`; NCR is 100% urba
 - **P7. Digital Connectivity:** `max(broadband floor + 2 mobile + 2 phone amort., DLS-reference median COMMUNICATION)`.
 - **P8. Clothing, Footwear & Personal Hygiene:** DLS-reference `CLOTH` + hygiene share of `MISCELLANEOUS` (calibrated from FIES 2023 Vol. 2 COICOP `13.1`).
 - **P9. Furnishings & Social Participation:** DLS-reference `FURNISHING` + modest `RECREATION` (excl. alcohol/tobacco).
-- **P10. Emergency & Resilience Buffer:** **Dignified Living Floor (DLF)** adds `5%` Anker margin. **Shock-Resilient Line (SRL)** adds `5% + regional_climate_surcharge + 4% health_tail_reserve + 6% asset/savings`.
+- **P10. Emergency & Resilience Buffer:** **Dignified Living Floor (DLF)** adds `5%` Anker margin. **Shock-Resilient Line (SRL)** adds `5% + regional_climate_surcharge + 4% health_tail_reserve + 6% asset/savings`, an extra **`+PHP 2,537/mo`** above DLF (`PHP 21,808/mo` DLF -> `PHP 24,345/mo` SRL, covering the `2.36%` IBTrACS/APIS climate surcharge, `4%` health-tail reserve, and `6%` asset/emergency savings).
 
 **Strict Anker Cross-Check:** Computes `Anker_DLF = (Food + Housing/Utilities + NFNH_ratio * Food) * 1.05` independently using 30th-50th percentile NFNH ratios. National divergence is `+6.54%` (`PHP 21,808` bottom-up vs. `PHP 20,469` Anker), within `+/- 25%`.
 
@@ -45,7 +47,7 @@ Across all **499,213 FIES households (2021-2025)**, household thresholds apply e
 
 ## 6. Housing, Health Shocks & Climate Resilience (Stage 05)
 
-- **Imputed-Rent Illusion:** Compares full PSA `TOINC` vs. cash income `TOINC - IMPUTED_RENT - BIMPUTED_RENT`.
+- **Imputed-Rent Illusion:** Compares full PSA `TOINC` vs. cash income `TOINC - IMPUTED_RENT - BIMPUTED_RENT`, where `IMPUTED_RENT` is owner-occupied imputed rent and `BIMPUTED_RENT` is rent-free/benefit imputed rent. Excluding both raises official PSA poverty by `+3.42 pp` (`9.73% -> 13.16%`) and the sub-DLF shortfall by **`+6.81 pp`** (`38.58%` full income -> `45.39%` cash income).
 - **DHSUD-DEPDev JMC 2025-001 4PH Affordability:** Standard 30-year monthly mortgage formula evaluated at Pag-IBIG `6.25%` and subsidized 4PH `3.0%` across FIES 2025 household income deciles against the `30%` affordability cap.
 - **Catastrophic Health Expenditure (CHE):** Exact Wagstaff & van Doorslaer (2003) indicators: `HEALTH/TOTEX > 0.10`, `> 0.25`, and `HEALTH/(TOTEX-FOOD) > 0.40`, plus headcount impoverishment (`>= Z` before OOP, `< Z` after OOP) for both PSA PT and Dignified Living Floor.
 
@@ -73,6 +75,21 @@ Monthly employee deductions follow enacted 2025 schedules:
 
 Exact piecewise centavo search (`PHP 0.01` resolution across SSS MSC step boundaries) inverts net monthly earnings per worker (`DLF_4pax / Empirical_FTE`) into gross monthly & daily living wages (`26.08` workdays/mo NWPC 6-day statutory factor; `21.75` 5-day factor also reported).
 
+### Unpaid Caregiving & LIMTIP Time Poverty {#limtip-time-poverty}
+
+Following Zacharias (2011) and Ilkkaracan et al. (2021), we construct a household production time norm calibrated to PH NTTA / 2021 Oxfam-PCW NHCS (`06_living_wage_and_archetypes.py`):
+
+`ReqHH_hrs = 14 + 3.5*N_mem + I(N_lt6>=1)*(14 + 7*(N_lt6-1)) + 4*I(N_6_14>=1) + 7*I(N_65p>=1) + 14*I(N_pwd>=1)` hr/wk
+
+where `N_mem` is household size, `N_lt6` counts children under 6, `N_6_14` counts children ages 6-14, `N_65p` counts adults ages 65+, and `N_pwd` counts members meeting Washington Group `WG-SS >= 3`.
+
+For gender-disaggregated individual LIMTIP, mixed-sex adult households assign a `70%` female / `30%` male unpaid care share (`s_f = 0.70`, `s_m = 0.30`; single-sex households assign `1.0` to the present sex), yielding weekly deficits above the `84` hr/wk personal-care/sleep-adjusted threshold per capable adult (incl. `5` hr/wk commuting per employed adult):
+
+- `D_f = max(0, Paid_f + 5*Emp_f + s_f*ReqHH_hrs - 84*N_f)`
+- `D_m = max(0, Paid_m + 5*Emp_m + s_m*ReqHH_hrs - 84*N_m)`
+
+Deficits are monetized annually at `52 * w_rep * (D_f + D_m)`, where `w_rep` is the regional informal median hourly replacement wage (fallback `PHP 55/hr`), and deducted from `TOINC`. In `d6_time_overwork_dignity.csv`, **`9.4%` (`9.42%`) of women** are time-poor vs. **`3.7%` (`3.70%`) of men**; pooled LIMTIP raises sub-DLF from `38.58%` to `39.09%` (`+0.51 pp`), while individual gender-disaggregated LIMTIP raises it to **`40.08%` (`40.1%`, `+1.50 pp` hidden gap)**.
+
 ## 8. Washington Group Disability Extra Cost (Stage 06)
 
 Using FIES-LFS 2025 Washington Group Short Set items (`C47_SEEING`-`C52_UNDERSTAND`, age `>= 5`; primary cutoff score `>= 3`), we estimate the Zaidi & Burchardt (2005) / Mitra et al. (2017) Standard-of-Living (SoL) equivalence model via WLS with PSU-clustered CR1 sandwich SEs:
@@ -81,11 +98,16 @@ Using FIES-LFS 2025 Washington Group Short Set items (`C47_SEEING`-`C52_UNDERSTA
 
 where `SoL_i` excludes `HEALTH` spending (3 proxies: composite non-health index, inverse non-health food share, discretionary non-health share) and `X_i` controls for `ln(FSIZE)`, child shares (`<6`, `6-17`), elderly 65+ share, head age/sex/years of schooling, and urbanicity. Extra cost is `(exp(-beta_d / beta_y) - 1) * 100%` with delta-method SEs.
 
+Because observed expenditure equivalence (Track 1 SoL) only captures what cash-constrained households actually spend (a lower bound), Stage 06 pairs it with Track 2 normative adequacy based on **GSR (Goods and Services Required)** (`+25%` moderate adult, `+45%` severe adult, `+55%` child with disability; Carraro et al., 2023; Mont, 2023; UNICEF-DSWD, 2022), covering assistive devices, personal assistance, therapy, and accessible shelter/mobility.
+
 ## 9. Fay-Herriot Arcsin-REML SAE, DLS-CPI & Policy Counterfactuals (Stage 07)
 
 - **SAE v2.0 (Spatial SAR + External Covariates + Bootstrap MSE):** Uses external covariates (`PO_2024` Census urbanization/density/HH-size, Meta `Relative Wealth Index` mean & SD, log BIR residential zonal values, and 3 zero-error NDHS 2022 GIS covariates `ndhs_aridity_2020`, `ndhs_lst_day_2020`, `ln_ndhs_travel` across 112 atomic domains), Corral (2022) GVF variance smoothing, Pratesi & Salvati (2008) Spatial SAR Fay-Herriot REML (`kNN-4 W`, `rho = 0.455`, LRT `p = 0.00117`, `sigma_u2 = 0.014058`), Harmening et al. (2023) 25-node Gauss-Hermite exact arcsin back-transformation, Gonzalez-Manteiga et al. (2008) `B = 250` parametric bootstrap probability-scale MSE, and Yeh et al. (2020) leave-one-region-out (LORO) spatial CV (`LORO R2 = 0.532`, calibration slope `1.0086`, `65/112` SEs reduced, median CV `5.86% -> 5.52%`).
-- **DLS-CPI & Prais Democratic/Plutocratic Indices:** Fixed-weight Laspeyres index combining the 10-pillar dignified basket shares with monthly PSA OpenSTAT COICOP CPI (`Jan 2021 - Nov 2026`, `71` months), reporting regional-weighted `2025->2026` inflation (`+5.78%`), HH-specific CoL microsimulation (`+3.75 pp` `P0_DLF` vs. uniform `+4.15 pp`), post-Sept 28, 2026 statutory shock (`P0_DLF = 42.62%`, `+4.04 pp` vs. 2025), and TRAIN `PHP 250,000` bracket-creep exposure (`3.46%` of HHs).
-- **Unified MVPF & WDRO Optimal Policy Portfolio:** Microsimulated on FIES-LFS 2025 (`N = 170,916`), adding Hendren & Sprung-Keyser (2020) Marginal Value of Public Funds (CRRA insurance WTP + 12% VAT & payroll fiscal externalities, zero `NaN`s on minimum wage via private-incidence welfare ratio `0.871` unweighted / `0.871` SW `gamma=1` on gross payroll bill) and Mohajerin Esfahani & Kuhn (2018) Wasserstein Distributionally Robust Optimization (`eps = 0.05`) with Theorem 4.2 dual-norm coupling via HiGHS LP across `180` region x decile cells.
+- **DLS-CPI & Prais Democratic/Plutocratic Indices:** Fixed-weight Laspeyres index combining the 10-pillar dignified basket shares with monthly PSA OpenSTAT COICOP CPI (`Jan 2021 - Nov 2026`, `71` months), reporting regional-weighted `2025->2026` inflation (`+5.78%`), HH-specific CoL microsimulation (`+3.75 pp` `P0_DLF` vs. uniform `+4.15 pp`), and TRAIN `PHP 250,000` bracket-creep exposure (`3.46%` of HHs). The **constant-income 2026 nowcast** holds 2025 FIES-LFS nominal household incomes flat (ignoring 2026 wage growth and consumer substitution because 2026 FIES is unreleased), applying COICOP-specific 2025->2026 inflation plus the Sept 28, 2026 **LTFRB fare hike (`+11.3%` weighted 10-km mix)** and **CY 2026 MWSS-RO water hike (`+6.0%` / `6.01%` 15 m3 bill in NCR/R3/R4)**, raising sub-DLF to `42.62%` (`+4.04 pp`, adding `+333k` / `332.7k` extra persons beyond CPI).
+- **Unified MVPF & WDRO Optimal Policy Portfolio:** Microsimulated on FIES-LFS 2025 (`N = 170,916`), adding Hendren & Sprung-Keyser (2020) Marginal Value of Public Funds (CRRA insurance WTP + 12% VAT & payroll fiscal externalities) and Mohajerin Esfahani & Kuhn (2018) Wasserstein Distributionally Robust Optimization (`eps = 0.05`) with Theorem 4.2 dual-norm coupling via HiGHS LP across `180` region x decile cells. Formally:
+  - `MVPF = (WTP_direct + WTP_insurance) / (Direct_Cost + Fiscal_Externalities)` with `Fiscal_Externalities = -(0.09 * Net_Gain + Payroll_FE)` (where `0.09 = 0.12 VAT * 0.75 MPC`).
+  - Normalized CRRA welfare weights: `eta_h = (TOINC_h / DLF_h)^(-gamma)` (clipped to `[0.15, 10.0]` and mean-1 normalized), benefit-weighted mean `eta_bar = sum(w_h * max(0, gain_h) * eta_h) / sum(w_h * max(0, gain_h))`, and `SW-MVPF(gamma=1) = eta_bar * MVPF`.
+  - For Lever 8b (`+PHP 100/day` minimum wage, zero direct Treasury outlay), avoiding `NaN` via private-incidence valuation gives `WTP / Gross_Payroll_Bill = 297.41 / 341.56 = 0.871` (below `1` due to Kaitz-indexed disemployment losses); because the benefit-weighted mean welfare weight across recipients equals `eta_bar_gamma1 = 1.000`, both the unweighted and `gamma=1` ratios equal **`0.871`** (whereas `gamma=2` yields `0.811`).
 
 ## 10. Extended Econometric Modules (Stages 02-06b)
 

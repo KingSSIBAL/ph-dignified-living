@@ -67,6 +67,10 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
+    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
+    .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }"""
 
@@ -80,6 +84,50 @@ _MD_TO_HTML = {
     "bugs.md": "bugs.html",
     "LICENSE": "license.html",
 }
+
+
+def _social_meta_tags(title: str, desc: str, url: str, og_type: str, og_img: str) -> str:
+    t = html_mod.escape(title, quote=True)
+    d = html_mod.escape(desc, quote=True)
+    u = html_mod.escape(url, quote=True)
+    i = html_mod.escape(og_img, quote=True)
+    ot = html_mod.escape(og_type, quote=True)
+    return "\n".join([
+        f'<meta name="description" content="{d}">',
+        f'<link rel="canonical" href="{u}">',
+        f'<meta property="og:type" content="{ot}">',
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{d}">',
+        f'<meta property="og:url" content="{u}">',
+        f'<meta property="og:image" content="{i}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{d}">',
+        f'<meta name="twitter:image" content="{i}">',
+    ])
+
+
+def _plain_heading_text(raw: str) -> str:
+    txt = re.sub(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)", r"\2", raw)
+    txt = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", txt)
+    txt = re.sub(r"\*\*([^*]+)\*\*", r"\1", txt)
+    txt = re.sub(r"\*([^*]+)\*", r"\1", txt)
+    return txt.strip()
+
+
+def _parse_heading(raw: str, seen_ids: dict[str, int]) -> tuple[str, str, str]:
+    m = re.match(r"^(.*?)\s*\{#([A-Za-z0-9][A-Za-z0-9_-]*)\}\s*$", raw)
+    if m:
+        heading_md = m.group(1).strip()
+        base_id = m.group(2)
+    else:
+        heading_md = raw.strip()
+        base_id = re.sub(r"[^a-z0-9]+", "-", _plain_heading_text(heading_md).lower()).strip("-") or "section"
+    plain = _plain_heading_text(heading_md)
+    cnt = seen_ids.get(base_id, 0)
+    seen_ids[base_id] = cnt + 1
+    hid = base_id if cnt == 0 else f"{base_id}-{cnt + 1}"
+    return heading_md, hid, plain
 
 
 def _inline_md(s: str) -> str:
@@ -104,12 +152,12 @@ def _inline_md(s: str) -> str:
         return f"\x00L{idx}\x00"
 
     def _stash_rel_link(m: re.Match) -> str:
-        lbl, target = m.group(1), m.group(2)
+        lbl, target, frag = m.group(1), m.group(2), m.group(3) or ""
         mapped = _MD_TO_HTML.get(target)
         if not mapped:
             return m.group(0)
         idx = len(md_links)
-        md_links.append(f'<a href="{mapped}">{lbl}</a>')
+        md_links.append(f'<a href="{mapped}{frag}">{lbl}</a>')
         return f"\x00L{idx}\x00"
 
     def _bare_url(m: re.Match) -> str:
@@ -128,7 +176,7 @@ def _inline_md(s: str) -> str:
         return f'<a href="{clean}" target="_blank" rel="noopener noreferrer">{clean}</a>{tail}'
 
     s = re.sub(r'\[([^\]]+)\]\((https?://(?:(?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s()"\x27<>])|\((?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s()"\x27<>])*\))+)\)', _stash_ext_link, s)
-    s = re.sub(r'\[([^\]]+)\]\(([A-Za-z0-9_.-]+(?:\.md)?)\)', _stash_rel_link, s)
+    s = re.sub(r'\[([^\]]+)\]\(([A-Za-z0-9_.-]+(?:\.md)?)(#[A-Za-z0-9_-]+)?\)', _stash_rel_link, s)
     s = re.sub(r'(https?://(?:(?!&quot;|&#x27;|&lt;|&gt;)[^\s<"\x27])+)', _bare_url, s)
     for i, lk in enumerate(md_links):
         s = s.replace(f"\x00L{i}\x00", lk)
@@ -137,7 +185,21 @@ def _inline_md(s: str) -> str:
     return s
 
 
-def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = False) -> str:
+def _render_md_page(
+    title: str,
+    subtitle: str,
+    md_text: str,
+    is_pre: bool = False,
+    slug: str = "",
+    date_str: str = "",
+    site_url: str = DEFAULT_SITE_URL,
+) -> str:
+    safe_date = html_mod.escape(date_str.strip() or dt.date.today().isoformat(), quote=True)
+    base_url = (site_url.strip() if site_url and site_url.strip().startswith(("http://", "https://")) else DEFAULT_SITE_URL).rstrip("/")
+    page_url = f"{base_url}/{slug}" if slug else f"{base_url}/"
+    og_img_name = "fig3_apis_dls_capability_curves.png" if slug == "methodology.html" else "fig1_living_standards_ladder.png"
+    og_img = f"{base_url}/figures/{og_img_name}"
+    meta_tags = _social_meta_tags(f"{title} | Philippine Dignified Living Cost", subtitle, page_url, "article", og_img)
     if is_pre:
         body = f"<pre>{html_mod.escape(md_text)}</pre>"
     else:
@@ -147,6 +209,8 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
         in_tbl = False
         tbl_rows: list[list[str]] = []
         code_buf: list[str] = []
+        seen_ids: dict[str, int] = {}
+        last_heading_plain = title
 
         def _flush_tbl() -> None:
             nonlocal in_tbl, tbl_rows
@@ -154,9 +218,10 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
                 in_tbl = False; return
             hdr = tbl_rows[0]
             body_r = [r for r in tbl_rows[1:] if not all(re.fullmatch(r":?-+:?", c.strip()) for c in r)]
-            th = "".join(f"<th>{_inline_md(c.strip())}</th>" for c in hdr)
+            th = "".join(f'<th scope="col">{_inline_md(c.strip())}</th>' for c in hdr)
             tb = "".join("<tr>" + "".join(f"<td>{_inline_md(c.strip())}</td>" for c in r) + "</tr>" for r in body_r)
-            parts.append(f'<div class="table-wrap"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>')
+            cap = f"<caption>{html_mod.escape(last_heading_plain, quote=True)}</caption>" if last_heading_plain else ""
+            parts.append(f'<div class="table-wrap"><table>{cap}<thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>')
             tbl_rows = []; in_tbl = False
 
         for line in md_text.splitlines():
@@ -184,10 +249,14 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
                 continue
             if st.startswith("### "):
                 if in_ul: parts.append("</ul>"); in_ul = False
-                parts.append(f"<h3>{_inline_md(st[4:])}</h3>")
+                h_md, hid, h_plain = _parse_heading(st[4:], seen_ids)
+                last_heading_plain = h_plain
+                parts.append(f'<h3 id="{html_mod.escape(hid, quote=True)}">{_inline_md(h_md)}</h3>')
             elif st.startswith("## "):
                 if in_ul: parts.append("</ul>"); in_ul = False
-                parts.append(f"<h2>{_inline_md(st[3:])}</h2>")
+                h_md, hid, h_plain = _parse_heading(st[3:], seen_ids)
+                last_heading_plain = h_plain
+                parts.append(f'<h2 id="{html_mod.escape(hid, quote=True)}">{_inline_md(h_md)}</h2>')
             elif st.startswith("# "):
                 continue
             elif st.startswith(("- ", "* ")):
@@ -204,18 +273,23 @@ def _render_md_page(title: str, subtitle: str, md_text: str, is_pre: bool = Fals
             _flush_tbl()
         body = "\n".join(parts)
     return _ascii(f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{meta_tags}
 <title>{html_mod.escape(title)} | Philippine Dignified Living Cost</title>
 <style>{BASE_CSS}</style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>{html_mod.escape(title)}</h1>
   <p class="subtitle">{html_mod.escape(subtitle)}</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
+  <nav class="meta" aria-label="Primary"><span>Updated {safe_date}</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a><a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main><div class="wrap">{body}</div></main>
-<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Built strictly from PSADA-compliant summary CSVs.</div></footer>
+<main id="main-content"><div class="wrap">{body}</div></main>
+<footer><div class="wrap">
+  <p>Updated {safe_date} &middot; Companion pages: <a href="index.html">Main Report</a> &middot; <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
+  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
+</div></footer>
 </body></html>""")
 
 
@@ -307,7 +381,7 @@ def _ndhs_html(out_dir: Path) -> tuple[str, str]:
         med = xc.drop_duplicates("pillar")["region_rank_spearman"].median()
         rows += (
             "<tr><td>NDHS 2022 vs APIS 2022 cross-check</td>"
-            f"<td>Water gap {w['gap_pp']:+.1f} pp; sanitation+hygiene gap {s['gap_pp']:+.1f} pp</td>"
+            f"<td>Water gap {w['gap_pp']:+.2f} pp; sanitation+hygiene gap {s['gap_pp']:+.2f} pp</td>"
             f"<td>Median regional Spearman = {med:.2f} across {xc['pillar'].nunique()} pillars (APIS minus NDHS)</td></tr>\n"
         )
     tbl4 = ""
@@ -352,10 +426,19 @@ def _ndhs_html(out_dir: Path) -> tuple[str, str]:
         fd = f(hmap.loc[rg, "ndhs_facility_delivery_pct"]) if hmap is not None and rg in hmap.index else "n/a"
         db = f(hmap.loc[rg, "ndhs_distance_barrier_pct"]) if hmap is not None and rg in hmap.index else "n/a"
         body.append(f"<tr><td>{html_mod.escape(name)}</td>{''.join(cells)}<td>{fd}</td><td>{db}</td></tr>")
+    w_gap_note = ""
+    if "Safe/basic water" in nat.index:
+        w0 = nat.loc["Safe/basic water"]
+        w_gap_note = (
+            f" Table 3 gaps use unrounded 2-decimal values "
+            f"(e.g., water {float(w0['apis_2022_pct']):.2f}% - {float(w0['ndhs_2022_pct']):.2f}% "
+            f"= {float(w0['gap_pp']):+.2f} pp vs. 1-decimal display "
+            f"{f(w0['apis_2022_pct'])} / {f(w0['ndhs_2022_pct'])})."
+        )
     tbl4 = (
         "<div class=\"table-wrap\"><table>\n"
-        "<caption>Table 4. NDHS 2022 vs APIS 2022 regional cross-check (% of population or women; APIS / NDHS). NIR is a pooled W. and C. Visayas proxy. NDHS aggregates only.</caption>\n"
-        "<thead><tr><th>Region</th><th>Safe/basic water</th><th>Sanitation + hygiene</th><th>Durable shelter</th><th>PhilHealth</th><th>NDHS facility delivery</th><th>NDHS distance barrier</th></tr></thead>\n"
+        f"<caption>Table 4. NDHS 2022 vs APIS 2022 regional cross-check (% of population or women; APIS / NDHS). NIR is a pooled W. and C. Visayas proxy. NDHS aggregates only.{w_gap_note}</caption>\n"
+        '<thead><tr><th scope="col">Region</th><th scope="col">Safe/basic water</th><th scope="col">Sanitation + hygiene</th><th scope="col">Durable shelter</th><th scope="col">PhilHealth</th><th scope="col">NDHS facility delivery</th><th scope="col">NDHS distance barrier</th></tr></thead>\n'
         f"<tbody>{''.join(body)}</tbody>\n</table></div>"
     )
     return rows, tbl4
@@ -382,7 +465,7 @@ def _agency_diag_rows(out_dir: Path) -> str:
             rows += (
                 f"<tr><td>Meralco Monthly Tariffs (2022-2026, {len(md)} mos)</td>"
                 f"<td>2025 150kWh avg PHP {r25_150:.2f}/kWh (200kWh {r25_200:.2f})</td>"
-                f"<td>2026 avg PHP {r26_200:.2f} (+{(r26_200/r25_200-1)*100:.1f}% vs 2025 avg); Dec 2026 PHP {d26_200:.2f} (+{(d26_200/r25_200-1)*100:.1f}% vs 2025 avg, GC {d26_gc:.2f}); Apr 2026 0-50kWh lifeline = PHP 0</td></tr>\n"
+                f"<td>2026 200kWh avg PHP {r26_200:.2f}/kWh (+{(r26_200/r25_200-1)*100:.1f}% vs 2025 200kWh avg); Dec 2026 200kWh PHP {d26_200:.2f}/kWh (+{(d26_200/r25_200-1)*100:.1f}% vs 2025 200kWh avg, GC {d26_gc:.2f}); Apr 2026 0-50kWh lifeline = PHP 0</td></tr>\n"
             )
     nea_p = out_dir / "e1_nea_ec_2024_2025.csv"
     if nea_p.exists():
@@ -496,8 +579,33 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
             f"<td>{mv_txt}</td></tr>"
         )
 
-    safe_site = site_url.strip() if site_url.strip().startswith(("http://", "https://")) else ""
-    og_img = f'{safe_site.rstrip("/")}/figures/fig1_living_standards_ladder.png' if safe_site else "figures/fig1_living_standards_ladder.png"
+    pol_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in pol.iterrows()}
+    pol1 = pol_by_k["1"]
+    pol1_after = float(pol1["p0_dlf_after_pct"])
+    pol1_delta = float(pol1["delta_p0_pp"])
+    pol1_unfort = pol1_after - pol1_delta
+    lev27_sum_b = sum(float(pol_by_k[k]["fiscal_cost_php_b"]) for k in ("2", "3", "4", "5", "6", "7"))
+    pkg_cost_b = float(pkg["fiscal_cost_php_b"])
+    table2_note = (
+        f'<p class="s-note"><strong>Notes:</strong> Row 1 ({html_mod.escape(str(pol1["lever_name"]), quote=True)}): '
+        f'<code>P0_DLF After</code> stays at {pol1_after:.2f}% because fortification is already built into the 2025 baseline; '
+        f'{pol1_delta:+.2f} pp ({float(pol1["persons_lifted_k"]):,.0f}k persons, '
+        f'PHP {float(pol1["deficit_reduction_php_b"]):,.1f}B/yr deficit avoided) is the averted counterfactual gap '
+        f'(without fortification, the 2025 shortfall would be {pol1_unfort:.2f}%). '
+        f'Individual Lever 2-7 fiscal costs sum to PHP {lev27_sum_b:,.2f}B, rounded to PHP {pkg_cost_b:,.1f}B in Row 9.</p>'
+    )
+
+    safe_date = html_mod.escape(date_str, quote=True)
+    base_url = (site_url.strip() if site_url and site_url.strip().startswith(("http://", "https://")) else DEFAULT_SITE_URL).rstrip("/")
+    og_url = f"{base_url}/"
+    og_img = f"{base_url}/figures/fig1_living_standards_ladder.png"
+    idx_title = "Philippine Dignified Living Cost & Living Wage Audit (2021-2026)"
+    idx_desc = (
+        f"4-pax 2025 Dignified Living Floor: PHP {dlf4:,.0f}/mo ({inc25['p0_dlf_eoscale_pct']:.2f}% below floor vs. "
+        f"{inc25['cum_p0_psa_pct']:.2f}% official PSA poverty). Gross living wage (emp. FTE): PHP {nat_lw:,.0f}/mo "
+        f"({nat_lw/nat_nw:.2f}x NWPC min.). 18 regions, 112 provinces/HUCs, 499,213 FIES households."
+    )
+    meta_tags = _social_meta_tags(idx_title, idx_desc, og_url, "website", og_img)
     figs = [
         ("fig1_living_standards_ladder.png", "Figure 1. 5-Rung Living Standards Ladder (2021-2025) &amp; 2025 Regional Dignity Shortfall vs. Official PSA Poverty."),
         ("fig2_dignified_basket_10pillars.png", "Figure 2. 10-Pillar Dignified Monthly Budget (Urban vs. Rural 4-pax) &amp; Strict Anker NFNH Cross-Check across 18 Regions."),
@@ -523,18 +631,18 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
 
     refs_html = _extract_refs_html()
     page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:title" content="Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)">
-<meta property="og:image" content="{html_mod.escape(og_img, quote=True)}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{meta_tags}
 <title>Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)</title>
 <style>{BASE_CSS}</style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
-  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds &middot; 8 Local Agency Feeds</div>
+  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds &middot; 7 Local Sources (8 OK_LOCAL Feeds)</div>
   <h1>The Cost of a Dignified Life in the Philippines (2021-2026)</h1>
   <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces and HUCs. Combines Rao &amp; Min (2018) Decent Living Standards and Anker living-income costing with spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
-  <div class="meta">
-    <span>Updated {html_mod.escape(date_str)}</span>
+  <nav class="meta" aria-label="Primary">
+    <span>Updated {safe_date}</span>
     <a href="calculator.html" class="btn-cta">Open Interactive Calculator</a>
     <a href="summary.html">Plain-English Summary</a>
     <a href="roadmap.html">Literature &amp; Data</a>
@@ -543,10 +651,11 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <a href="data-policy.html">Data Policy</a>
     <a href="bugs.html">Audit Log</a>
     <a href="license.html">License</a>
-  </div>
+    <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+  </nav>
 </div></header>
 
-<main><div class="wrap">
+<main id="main-content"><div class="wrap">
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-label">4-Pax Dignified Floor (2025)</div><div class="kpi-val">PHP {dlf4:,.0f}/mo</div><div class="kpi-note">Anker NFNH check: PHP {nat_ank:,.0f} ({ank_div:+.1f}%); SRL: PHP {srl4:,.0f}/mo</div></div>
     <div class="kpi coral"><div class="kpi-label">Below Dignified Floor (PCINC)</div><div class="kpi-val">{inc25['p0_dlf_eoscale_pct']:.2f}%</div><div class="kpi-note">vs. PSA tab16 exact {inc25['cum_p0_psa_pct']:.2f}% | PCEXP: {exp25['p0_dlf_eoscale_pct']:.2f}%</div></div>
@@ -560,7 +669,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <a href="calculator.html" class="btn-cta">Launch Calculator &rarr;</a>
   </div>
 
-  <h2>1. Executive Summary &amp; Headline Findings</h2>
+  <h2 id="executive-summary">1. Executive Summary &amp; Headline Findings</h2>
   <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>{inc25['cum_p0_psa_pct']:.2f}%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds, replicated using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong> (2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) puts nearly two in five Filipinos below a dignified living floor. The basket uses palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules:</p>
   <ul>
     <li><strong>5-Rung Living Standards Ladder (2025, PCINC, theta = 0.73):</strong> {inc25['cum_p0_psa_pct']:.2f}% official poor, <strong>{inc25['p0_dlf_eoscale_pct'] - inc25['cum_p0_psa_pct']:.2f} pp</strong> above PSA PT yet below the Dignified Living Floor, and <strong>{100.0 - inc25['p0_srl_pct']:.2f}%</strong> above the shock-resilient line (aggregate dignity deficit: <strong>PHP {inc25['national_dignity_deficit_php_b']:,.1f}B/yr</strong>).</li>
@@ -571,27 +680,28 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <li><strong>Cross-Survey Fusion, Dynamics &amp; Intrahousehold Equity:</strong> Brunckhorst (2026) HiGHS LP fusion bounds joint sub-DLF &amp; 2+ DLS deprivations at <strong>[{fus_nat['joint_lb_pct']:.1f}%, {fus_nat['joint_ub_pct']:.1f}%]</strong>. Dang-Lanjouw (2023) synthetic panels (<code>2023-&gt;2025</code>) find <strong>{syn_nat['chronic_sub_dlf_pct']:.1f}%</strong> chronic, <strong>{syn_nat['upward_escape_pct']:.1f}%</strong> escape, <strong>{syn_nat['downward_slippage_pct']:.1f}%</strong> slippage. LPW/Calvi assignable clothing (100% Vol. 2 join) estimates shares M <strong>{lpw_all.iloc[0]['lpw_resource_share']:.3f}</strong> / W <strong>{lpw_all.iloc[1]['lpw_resource_share']:.3f}</strong> / C <strong>{lpw_all.iloc[2]['lpw_resource_share']:.3f}</strong>.</li>
   </ul>
 
-  <h2>2. Empirical Results &amp; Visual Evidence (16 Figures)</h2>
+  <h2 id="figures">2. Empirical Results &amp; Visual Evidence (16 Figures)</h2>
   {figs_html}
 
-  <h2>3. Regional Living Wage &amp; Dignity Shortfall Table (2025)</h2>
+  <h2 id="regional-living-wage">3. Regional Living Wage &amp; Dignity Shortfall Table (2025)</h2>
   <div class="table-wrap"><table>
     <caption>Table 1. 2025 Regional Dignified Living Floor (4-pax, Owner/RENTVAL), Gross Living Wage (Empirical FTE), NWPC Minimum Wage, and Population Shortfalls.</caption>
-    <thead><tr><th>Region</th><th>Net DLF (4-pax)</th><th>Emp. FTE</th><th>Gross LW/mo</th><th>Gross LW/d (26d)</th><th>NWPC/d</th><th>LW / NWPC</th><th>PSA PT P0</th><th>DLF P0</th></tr></thead>
+    <thead><tr><th scope="col">Region</th><th scope="col">Net DLF (4-pax)</th><th scope="col">Emp. FTE</th><th scope="col">Gross LW/mo</th><th scope="col">Gross LW/d (26.08d)</th><th scope="col">NWPC/d</th><th scope="col">LW / NWPC</th><th scope="col">PSA PT P0</th><th scope="col">DLF P0</th></tr></thead>
     <tbody>{"".join(lw_rows)}</tbody>
   </table></div>
 
-  <h2>4. Policy Counterfactuals &amp; MVPF Ranking (FIES-LFS 2025)</h2>
+  <h2 id="policy-counterfactuals">4. Policy Counterfactuals &amp; MVPF Ranking (FIES-LFS 2025)</h2>
   <div class="table-wrap"><table>
     <caption>Table 2. Simulated 2025 National Impact of Individual Policy Levers, Minimum Wage Hikes, Integrated Dignity Package, and Social-Welfare MVPF (gamma = 1, MEM_RFACT-weighted).</caption>
-    <thead><tr><th>Policy Lever</th><th>Est. Fiscal Cost/yr</th><th>P0_DLF After</th><th>Change</th><th>Persons Lifted</th><th>Deficit Cut/yr</th><th>SW-MVPF (&gamma;=1)</th></tr></thead>
+    <thead><tr><th scope="col">Policy Lever</th><th scope="col">Est. Fiscal Cost/yr</th><th scope="col">P0_DLF After</th><th scope="col">Change</th><th scope="col">Persons Lifted</th><th scope="col">Deficit Cut/yr</th><th scope="col">SW-MVPF (&gamma;=1)</th></tr></thead>
     <tbody>{"".join(pol_rows)}</tbody>
   </table></div>
+  {table2_note}
 
-  <h2>5. Extended Econometric Diagnostics</h2>
+  <h2 id="econometric-diagnostics">5. Extended Econometric Diagnostics</h2>
   <div class="table-wrap"><table>
     <caption>Table 3. Key diagnostics from Stages 04b, 06b, and 07.</caption>
-    <thead><tr><th>Module</th><th>Primary Metric</th><th>Key Diagnostic / Robustness</th></tr></thead>
+    <thead><tr><th scope="col">Module</th><th scope="col">Primary Metric</th><th scope="col">Key Diagnostic / Robustness</th></tr></thead>
     <tbody>
       <tr><td>Spatial SAR Fay-Herriot SAE (112 dom.)</td><td>rho = {sae_d['spatial_rho']:.3f} (p = {sae_d['spatial_lrt_p']:.5f})</td><td>LORO R2 = {sae_d['loro_r2_external']:.3f}; cal. slope = {sae_d['calibration_slope_dir_on_eblup']:.3f}; {int(sae_s['n_se_reduced'])}/{int(sae_s['n_domains'])} SEs cut</td></tr>
       <tr><td>Brunckhorst (2026) HiGHS LP Fusion</td><td>Joint [{fus_nat['joint_lb_pct']:.2f}%, {fus_nat['joint_ub_pct']:.2f}%]</td><td>CI point = {fus_nat['joint_ci_point_pct']:.2f}%; Union [{fus_nat['union_lb_pct']:.2f}%, {fus_nat['union_ub_pct']:.2f}%]</td></tr>
@@ -606,13 +716,16 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </table></div>
   {ndhs_table4}
 
-  <h2>6. Key Limitations &amp; Manual Datasets</h2>
+  <h2 id="limitations">6. Key Limitations &amp; Manual Datasets</h2>
   <p>FIES 2025 Vol. 2 is not yet out, so granular sub-items use 2023 Vol. 2 CPI-updated to 2025. APIS 2022 also precedes RA 12000 (NIR). Alongside 13 live Tier-1 open feeds (including WB/JMP WASH &amp; nutrition), the pipeline ingests 7 local official agency sources (8 <code>OK_LOCAL</code> feeds): signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), BSP RREPI (2016-2024), NDHS 2022 (DHS Program; weighted aggregates only, with no anthropometry or anemia biomarkers in the 2022 round), Meralco monthly rate schedules (2022-2026, 60 mos / 180 PDFs), NEA 2024-2025 Annual Reports (121 ECs), and PhilHealth Stats &amp; Charts (2022-2026 1H, 5 PDFs). Only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. Raw microdata stay out of the repo under PSA PSADA and DHS Program terms.</p>
 
-  <h2>7. References</h2>
+  <h2 id="references">7. References</h2>
   <div class="refs">{refs_html}</div>
 </div></main>
-<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Companion pages: <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</div></footer>
+<footer><div class="wrap">
+  <p>Updated {safe_date} &middot; Companion pages: <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
+  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
+</div></footer>
 </body></html>"""
     return _ascii(page)
 
@@ -635,7 +748,7 @@ def main() -> None:
     atomic_write_text("", docs_dir / ".nojekyll")
     atomic_write_text(_build_index_html(out_dir, args.date, args.site_url), docs_dir / "index.html", encoding="ascii")
     atomic_write_text(build_summary_html(out_dir, BASE_CSS, args.date, args.site_url), docs_dir / "summary.html", encoding="ascii")
-    atomic_write_text(build_calculator_html(out_dir, BASE_CSS, args.site_url), docs_dir / "calculator.html", encoding="ascii")
+    atomic_write_text(build_calculator_html(out_dir, BASE_CSS, args.site_url, args.date), docs_dir / "calculator.html", encoding="ascii")
 
     for md_name, html_name, title, subtitle, is_pre in [
         ("LITERATURE_AND_DATA_ROADMAP.md", "roadmap.html", "Literature & Open Data Roadmap", "Literature matrix from early foundations to 2020-2026 methods (Crossref-verified DOIs) and Philippine open data inventory.", False),
@@ -660,7 +773,7 @@ def main() -> None:
                         nt = str(lr["note"]).replace("|", "/") if pd.notna(lr["note"]) else ""
                         lines.append(f"| `{lr['dataset_id']}` | **{lr['status']}** | {int(lr['rows'])} | `{lf}` | {nt} |")
                     md_txt += "\n".join(lines)
-            atomic_write_text(_render_md_page(title, subtitle, md_txt, is_pre=is_pre), docs_dir / html_name, encoding="ascii")
+            atomic_write_text(_render_md_page(title, subtitle, md_txt, is_pre=is_pre, slug=html_name, date_str=args.date, site_url=args.site_url), docs_dir / html_name, encoding="ascii")
 
     # Strict pure-ASCII check across all generated HTML pages
     for hp in sorted(docs_dir.glob("*.html")):

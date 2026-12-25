@@ -2,7 +2,7 @@
 
 A reproducible analysis estimating the cost of a dignified life in the Philippines (2021-2026), built on the data and replication structure of [KingSSIBAL/ph-poverty-audit](https://github.com/KingSSIBAL/ph-poverty-audit).
 
-The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), and 124,671 APIS households (2019, 2020, 2022). It adds 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`) and 7 local official agency sources (MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI, DHS Program NDHS 2022 aggregates, Meralco 2022-2026 monthly rates archive [60 mos / 180 PDFs], NEA 2024-2025 Annual Reports [121 ECs], PhilHealth Stats & Charts 2022-2026 1H [5 PDFs]). It pairs these with 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
+The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), and 124,671 APIS households (2019, 2020, 2022). It adds 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`) and 7 local official agency sources (8 `OK_LOCAL` feeds, since NDHS 2022 yields both regional and spatial-domain feeds: MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI, DHS Program NDHS 2022 aggregates, Meralco 2022-2026 monthly rates archive [60 mos / 180 PDFs], NEA 2024-2025 Annual Reports [121 ECs], PhilHealth Stats & Charts 2022-2026 1H [5 PDFs]). It pairs these with 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
 
 **Published Report & Interactive Calculator:**
 - **Plain-English Summary (1-Page Takeaways):** [https://kingssibal.github.io/ph-dignified-living/summary.html](https://kingssibal.github.io/ph-dignified-living/summary.html)
@@ -11,7 +11,7 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 - Served from `docs/` via GitHub Pages alongside `summary.html`, `roadmap.html`, `manual-datasets.html`, `methodology.html`, `data-policy.html`, `bugs.html`, and `license.html`.
 
 - **Literature & Open Data Roadmap:** [LITERATURE_AND_DATA_ROADMAP.md](LITERATURE_AND_DATA_ROADMAP.md) (1959-2026 literature matrix & open data inventory)
-- **NDHS 2022 (DHS Program):** `stage01_ndhs.py` aggregates local `PH*82DT`, `PHGE81FL`, and `PHGC81FL` files in `D:\Depdev\` into domain and regional summaries only (raw files git-ignored). Outputs cross-check against APIS (`d2_ndhs_apis_crosscheck.csv`, `d5_ndhs_health_access.csv`) and feed Stage 07 Spatial SAR SAE (`e1_ndhs_2022_spatial_112dom.csv`, `d7_ndhs_spatial_sae_validation.csv`).
+- **NDHS 2022 (DHS Program):** `stage01_ndhs.py` aggregates local `PH*82DT`, `PHGE81FL`, and `PHGC81FL` files in `<LOCAL_DATA_DIR>` into domain and regional summaries only (raw files git-ignored). Outputs cross-check against APIS (`d2_ndhs_apis_crosscheck.csv`, `d5_ndhs_health_access.csv`) and feed Stage 07 Spatial SAR SAE (`e1_ndhs_2022_spatial_112dom.csv`, `d7_ndhs_spatial_sae_validation.csv`).
 - **Manual Datasets Needed (Blocked/Restricted Portals):** [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) (clickable links for all WAF/403 & PSADA/registration datasets)
 
 ## Headline Results (v2.0 Build, 2025-2026)
@@ -33,15 +33,21 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 | **Health Shocks (2025 Revised SDG 3.8.2)** | **28.65% / CHE10 4.90%** | Cylus `CTP40` `25.36%`; OOP pushes `2.07 pp` below DLF; Vol. 2 CHE>10% `43.9%` meds / `34.7%` inpatient |
 | **PWD Extra Cost (Dual-Track + DML/DR-Learner)** | **`+2.19%` / `+7.76%` DML** | Asset/Housing SoL `+8.13%` (DML `+7.76%`, Q1 `+3.93%` to Q5 `+14.17%`); DR-ATT mod `+3.65%`, sev `+2.85%`; Track 2 GSR `+25%/+45%/+55%` |
 | **Spatial SAR Fay-Herriot SAE (`112` domains)** | **65/112 SEs cut** | `rho=0.455` (`p=0.00117`), `LORO R2=0.532`, med CV `5.86% -> 5.52%`, external PO_2024+RWI+BIR+NDHS GIS |
-| **DLS-CPI 2025->2026 & Crisis Microsim** | **`+5.78%` / `+3.75 pp` P0** | Regional-weighted `71` months; HH-specific `P0_DLF` shock `+3.75 pp` (vs. uniform `+4.15 pp`) |
-| **Top MVPF Lever & Dignity Package** | **Fortif. `MVPF = inf`** | Levers 2-7 package: `-3.91 pp` (`4.45M` lifted, `PHP 391.7B/yr`, `SW-MVPF=1.43`); Lever 8b MW: `SW-MVPF=0.87` |
+| **DLS-CPI 2025->2026 & Crisis Microsim** | **`+5.78%` / `+3.75 pp` P0** | Regional-weighted `71` months; HH-specific `P0_DLF` shock `+3.75 pp` (vs. uniform `+4.15 pp`). Post-Sept-2026 statutory-shock constant-income stress test (holding 2025 nominal incomes flat): **`42.62%` (`42.6%`, `+4.04 pp` / `+4.0 pp`, `+333k` extra persons beyond CPI** from LTFRB `+11.3%` & MWSS `+6.0%`) |
+| **Top MVPF Lever & Dignity Package** | **Fortif. `MVPF = inf`** | Fortif. already built into `38.58%` baseline (averted `-8.95 pp` / `10.2M` counterfactual gap); Levers 2-7 package: `-3.91 pp` (`4.45M` lifted, `PHP 391.7B/yr`, `SW-MVPF=1.43`); Lever 8b MW: `SW-MVPF=0.87` |
 
 ## Repository Structure (11-Stage v2.0 Pipeline)
 
 ```text
 .
-|-- dls_io.py                                # Loaders (incl. FIES-LFS 2023), Taylor SE, PAVA, 2025 statutory tax engine
-|-- 01_fetch_and_benchmarks.py               # 13 live Tier-1 + 8 local agency feeds, tariffs/benchmarks & ledger
+|-- dls_io.py                                # Loaders (incl. FIES-LFS 2023), Taylor SE, PAVA, path/SQL helpers
+|-- ph_tax_2025.py                           # Exact 2025 SSS/PhilHealth/Pag-IBIG/TRAIN piecewise centavo tax engine
+|-- scrape_meralco_rates.py                  # Public Meralco 2022-2026 rates archive PDF downloader (git-ignored raw cache)
+|-- 01_fetch_and_benchmarks.py               # Stage 01 orchestrator: 13 live + 7 local sources (8 OK_LOCAL feeds) & ledger
+|-- stage01_external.py                      # Stage 01 live Tier-1 API/HDX/NOAA/HuggingFace/WB/GTFS fetchers
+|-- stage01_manual.py                        # Stage 01 local agency parser (MWSS-RO, LTFRB, BSP RREPI) & dispatcher
+|-- stage01_ndhs.py                          # Stage 01 DHS NDHS 2022 HR/PR/IR & spatial GPS/GIS aggregate builder
+|-- stage01_agencies.py                      # Stage 01 local agency parsers (Meralco, NEA 121 ECs, PhilHealth)
 |-- 02_apis_dls_deprivation.py               # APIS 2019-2022 DLS, Alkire-Foster M0, PAVA curves & 30-yr IBTrACS climate
 |-- 03_bottom_up_dignified_basket.py         # 10-pillar basket (35 strata), Vol. 2 items, cooling add-on, Anker/GLWC check
 |-- 04_living_standards_ladder.py            # 5-rung ladder, Diewert superlative indices, 128-fork Spec Curve, RSD
@@ -49,10 +55,16 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 |-- 05_housing_health_climate_shocks.py      # Stone/Ballesteros RIM, Kutty, 4PH+HOA, SDG 3.8.2 CHE, Vol. 2 OOP, resilience
 |-- 06_living_wage_and_archetypes.py         # 18-reg LW & tax wedge, OWS check, indiv LIMTIP, 7 archetypes, Dual-Track PWD
 |-- 06b_intrahousehold_dml_and_rif_wages.py  # LPW/Calvi resource shares, DML/DR-Learner PWD & ECCD, RIF-OLS wage gaps
-|-- 07_sae_inflation_and_policy.py           # Spatial SAR FH SAE (GH-25, boot MSE), Prais CPI, MVPF & WDRO HiGHS LP
+|-- 07_sae_inflation_and_policy.py           # Spatial SAR FH SAE (GH-25, boot MSE) & DLS-CPI/2026 nowcast
+|-- stage07_policy.py                        # Policy counterfactuals, unified MVPF & WDRO HiGHS LP module
 |-- 08_make_figures.py                       # Renders 16 300-DPI PNGs (incl. PH 112-domain choropleth)
-|-- 09_sync_report.py                        # Verifies Crossref DOIs & builds pure-ASCII docs/*.html + calculator.html
+|-- 09_sync_report.py                        # Verifies Crossref DOIs & builds pure-ASCII docs/*.html
+|-- stage09_calculator.py                    # Builds client-side interactive docs/calculator.html
+|-- stage09_summary.py                       # Builds plain-English docs/summary.html
 |-- run_all.py                               # End-to-end orchestrator (Stages 01-09 incl. 04b & 06b)
+|-- requirements.txt                         # Python package dependencies
+|-- tests/test_invariants.py                 # Automated invariance, tax-parity, security & publication-gate tests
+|-- .github/workflows/ci.yml                 # GitHub Actions CI workflow
 |-- data/fetched/                            # Frozen summary CSVs (d1..d7_*, d4b_*, d6b_*, e1_*, verified_dois.csv)
 |-- data/external_cache/                     # Gitignored raw external downloads (>1 MB)
 |-- data/manual/                             # Gitignored drop-in folder for WAF/403 & PSADA manual downloads
@@ -72,8 +84,8 @@ The pipeline combines PSA household surveys: 499,213 FIES households (2021, 2023
 uv run "./08_make_figures.py"
 python "./09_sync_report.py" --skip-doi-network
 
-# 2. Run the full v2.0 pipeline from local PSA PUFs in D:\Depdev
-python "./run_all.py" --depdev-dir "D:\Depdev" --skip-external-fetch
+# 2. Run the full v2.0 pipeline from local PSA PUFs in <LOCAL_DATA_DIR>
+python "./run_all.py" --depdev-dir "<LOCAL_DATA_DIR>" --skip-external-fetch
 ```
 
 ## References

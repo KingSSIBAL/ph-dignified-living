@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html as html_mod
+import re
 from pathlib import Path
 
 import numpy as np
@@ -68,8 +69,47 @@ _SUMMARY_CSS = """
     th.txt, td.txt { text-align:left; }
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
-    @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
+    .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--navy); color:#fff; padding:0.55rem 0.95rem; font-weight:700; font-size:0.86rem; text-decoration:none; border-radius:0 0 6px 0; }
+    .skip-link:focus { left:0; outline:2px solid #38bdf8; outline-offset:2px; }
+    details.dls-list { margin-top:0.45rem; font-size:0.8rem; color:var(--muted); border-top:1px dashed var(--border); padding-top:0.35rem; }
+    details.dls-list summary { cursor:pointer; color:var(--blue); font-weight:600; list-style-position:inside; }
+    details.dls-list summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:3px; }
+    details.dls-list p { margin:0.3rem 0 0; font-size:0.78rem; color:var(--ink); line-height:1.45; }
+    @media print {
+      .skip-link { display:none; }
+      header { background:#fff; color:#000; border-bottom:2px solid #000; }
+      figure, .kpi, .callout, .tcard, .card-box, details.dls-list { break-inside:avoid; }
+      .takeaway-grid { grid-template-columns:repeat(2,1fr); }
+    }
 """
+
+
+def _strip_media_print(css: str) -> str:
+    """Remove @media print { ... } blocks while respecting nested braces."""
+    out: list[str] = []
+    i = 0
+    n = len(css)
+    while i < n:
+        m = re.search(r"@media\s+print\s*\{", css[i:])
+        if not m:
+            out.append(css[i:])
+            break
+        start = i + m.start()
+        out.append(css[i:start])
+        brace_pos = i + m.end() - 1
+        depth = 0
+        j = brace_pos
+        while j < n:
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    j += 1
+                    break
+            j += 1
+        i = j
+    return "".join(out)
 
 
 def _fmt_people(k_val: float) -> str:
@@ -80,13 +120,16 @@ def _fmt_people(k_val: float) -> str:
 
 def _fmt_cost(b_val: float) -> str:
     if b_val <= 0.05:
-        return "PHP 0 (employer-paid)"
+        return "Employer-paid (excl. public payroll & price pass-through)"
     return f"PHP {b_val:,.1f}B"
 
 
 def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: str = DEFAULT_SITE_URL) -> str:
     ns = pd.read_csv(out_dir / "d3_national_pillar_summary.csv").set_index("pillar_key")
+    bk = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
     lad = pd.read_csv(out_dir / "d4_living_standards_ladder.csv")
+    mv = pd.read_csv(out_dir / "d4_multiverse_sensitivity.csv")
+    scj = pd.read_csv(out_dir / "d4_spec_curve_joint_inference.csv").iloc[0]
     sf = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
     dls_n = pd.read_csv(out_dir / "d2_apis_dls_national.csv").set_index("indicator")
     hph = pd.read_csv(out_dir / "d5_housing_burden_and_4ph.csv").query("regn == 0").iloc[0]
@@ -110,14 +153,23 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     dlf4_r = float(ns.loc["dlf_4_owner_mo", "rural_4pax_mo"])
     srl4 = float(ns.loc["srl_4_owner_mo", "national_4pax_mo"])
     srl_diff = srl4 - dlf4
+    h_nat = float(ns.loc["p2_housing_owner", "national_4pax_mo"])
+    h_min = float(bk["p2_housing_owner"].min())
+    h_ncr = float(bk.loc[bk["regn"] == 13, "p2_housing_owner"].iloc[0])
+    hl_nat = float(ns.loc["p4_health", "national_4pax_mo"])
+    mv_p0_min = float(mv["p0_pct"].min())
+    mv_p0_max = float(mv["p0_pct"].max())
+    mv_p0_med = float(scj["obs_median_p0_pct"])
 
     inc25 = lad[(lad["year"] == 2025) & (lad["metric"] == "PCINC")].iloc[0]
     psa_p0 = float(inc25["cum_p0_psa_pct"])
     dlf_p0 = float(inc25["p0_dlf_eoscale_pct"])
     mid_gap = dlf_p0 - psa_p0
     pop_k_2025 = float(inc25["pop_m_total"]) * 1000.0
-    tot_26_k = float(m26["delta_p0_statutory_vs_base_pp"]) / 100.0 * pop_k_2025
-    infl_26_k = float(m26["delta_p0_hh_specific_pp"]) / 100.0 * pop_k_2025
+    tot_pp = float(m26["delta_p0_statutory_vs_base_pp"])
+    infl_pp = float(m26["delta_p0_hh_specific_pp"])
+    tot_26_k = tot_pp / 100.0 * pop_k_2025
+    infl_26_k = infl_pp / 100.0 * pop_k_2025
     stat_26_k = float(m26["extra_persons_statutory_shock_k"])
 
     all10_pct = float(dls_n.loc["dls_all_10_ok", "achieved_pop_pct"])
@@ -195,7 +247,8 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
             unfort_p0 = p0_after - float(pr["delta_p0_pp"])
             val_txt = (
                 f"Already built into the {p0_after:.2f}% baseline (without fortification, shortfall would be "
-                f"{unfort_p0:.2f}%). More than pays for itself in saved health & nutrition costs (SW-MVPF = inf)."
+                f"{unfort_p0:.2f}%). Modeled diet-cost gap avoided (~PHP {float(pr['deficit_reduction_php_b']):,.1f}B/yr "
+                f"on PHP {float(pr['fiscal_cost_php_b']):,.1f}B/yr outlay) far exceeds program cost."
             )
         else:
             after_txt = f"{p0_after:.2f}%"
@@ -203,7 +256,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
             if mr is not None:
                 sv = str(mr["sw_mvpf_gamma1"])
                 if sv == "inf":
-                    val_txt = "More than pays for itself in saved health & nutrition costs."
+                    val_txt = "Modeled benefits far exceed program outlay."
                 elif is_employer_paid:
                     val_txt = f"{why} (~PHP {float(sv):.2f} in family value per PHP 1 of employer/economic cost)."
                 else:
@@ -260,8 +313,9 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     og_url = f"{base_url}/summary.html"
     og_img = f"{base_url}/figures/fig1_living_standards_ladder.png"
 
+    combined_css = _strip_media_print(base_css) + _SUMMARY_CSS
     page = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
 <link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
 <meta property="og:type" content="article">
@@ -274,23 +328,24 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
 <meta name="twitter:description" content="{html_mod.escape(og_desc, quote=True)}">
 <meta name="twitter:image" content="{html_mod.escape(og_img, quote=True)}">
 <title>Plain-English Summary | Philippine Dignified Living Cost</title>
-<style>{base_css}{_SUMMARY_CSS}</style></head>
+<style>{combined_css}</style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Quick Guide &middot; Plain-English Summary</div>
   <h1>What Does a Decent Life Cost in the Philippines?</h1>
   <p class="subtitle">Findings from our 2021-2026 study of nearly 500,000 Filipino households, in plain language.</p>
-  <div class="meta">
+  <nav class="meta" aria-label="Primary">
     <span>Updated {html_mod.escape(date_str, quote=True)}</span>
     <a href="calculator.html" class="btn-cta">Open Calculator</a>
     <a href="index.html">Full Report (16 Charts)</a>
     <a href="methodology.html">Methodology</a>
     <a href="data-policy.html">Data Policy</a>
     <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-  </div>
+  </nav>
 </div></header>
 
-<main><div class="wrap">
+<main id="main-content"><div class="wrap">
   <div class="kpi-grid">
     <div class="kpi">
       <div class="kpi-label">Decent Monthly Budget (4 People)</div>
@@ -310,24 +365,25 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="kpi amber">
       <div class="kpi-label">Projected Shortfall in 2026</div>
       <div class="kpi-val">{m26['p0_dlf_2026_statutory_shock_pct']:.1f}%</div>
-      <div class="kpi-note">+{m26['delta_p0_statutory_vs_base_pp']:.1f} pp (~{_fmt_people(tot_26_k)} more people) vs. 2025; nowcasted from 2025 FIES-LFS + 2026 prices/tariffs (2026 FIES unreleased).</div>
+      <div class="kpi-note">Constant-income stress test holding 2025 nominal incomes flat (ignoring 2026 wage growth and consumer substitution): +{tot_pp:.1f} pp (~{_fmt_people(tot_26_k)} more people) vs. 2025 using 2026 prices/tariffs (2026 FIES unreleased).</div>
     </div>
   </div>
 
-  <h2>Where Every Peso Goes (Family of 4, 2025)</h2>
+  <h2 id="where-every-peso-goes">Where Every Peso Goes (Family of 4, 2025)</h2>
   <div class="card-box">
     <div class="bar-stack">{"".join(segs)}</div>
     <div class="budget-grid">{"".join(brows)}</div>
     <div class="pill-strip">{"".join(pills)}</div>
-    <p class="s-note">Note: Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP {line_sum:,} vs. PHP {dlf4:,.0f} exact total; official poverty {psa_p0:.2f}% + gap {mid_gap:.2f} pp = {dlf_p0:.2f}% below floor).</p>
+    <p class="s-note">Note: Safe housing (PHP {h_nat:,.0f}/mo) is a national average blending owner-equivalent rent and rural floors (PHP {h_min:,.0f}/mo), whereas NCR starts at PHP {h_ncr:,.0f}/mo. Routine health (PHP {hl_nat:,.0f}/mo) is a non-catastrophic baseline excluding major illness or hospitalization. Across 128 methodological specifications, the 2025 national shortfall spans {mv_p0_min:.1f}%-{mv_p0_max:.1f}% (median {mv_p0_med:.1f}%). Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP {line_sum:,} vs. PHP {dlf4:,.0f} exact total; official poverty {psa_p0:.2f}% + gap {mid_gap:.2f} pp = {dlf_p0:.2f}% below floor).</p>
   </div>
 
-  <h2>Six Key Findings</h2>
+  <h2 id="key-findings">Six Key Findings</h2>
   <div class="takeaway-grid">
     <div class="tcard coral">
       <div class="tnum">Takeaway 1</div>
       <h3>Official poverty only counts survival</h3>
-      <p>PSA's line covers only bare minimum food and basics, putting poverty at {psa_p0:.1f}%. Add decent housing, clean water, transit, and internet, and {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met <a href="methodology.html" title="APIS 2022 10 DLS standards: (1) durable shelter, (2) non-crowded space, (3) secure tenure, (4) safe water, (5) private sanitation + soap, (6) electricity + fridge, (7) smartphone + internet, (8) public transit, (9) PhilHealth + zero out-of-school kids 6-15, (10) climate shock resilience">all 10 basic home standards</a> ({core_pct:.1f}% met the 4 core basics: durable shelter, safe water, private sanitation, and electricity).</p>
+      <p>PSA's line covers only bare minimum food and basics, putting poverty at {psa_p0:.1f}%. Add decent housing, clean water, transit, and internet, and {dlf_p0:.1f}% fall short. In APIS 2022 (the latest available PSA wave), only {all10_pct:.1f}% met all 10 basic home standards ({core_pct:.1f}% met the 4 core basics: durable shelter, safe water, private sanitation, and electricity).</p>
+      <details class="dls-list"><summary>all 10 basic home standards</summary><p>(1) durable shelter, (2) non-crowded space, (3) secure tenure, (4) safe water, (5) private sanitation + soap, (6) electricity + fridge, (7) smartphone + internet, (8) public transit, (9) PhilHealth + zero out-of-school kids 6-15, (10) climate shock resilience. <a href="methodology.html#apis-dls">Full definitions in Methodology</a>.</p></details>
     </div>
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
@@ -337,7 +393,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard">
       <div class="tnum">Takeaway 3</div>
       <h3>Your province shapes the odds</h3>
-      <p>Shortfalls are highest in {sf_hi.iloc[0]['region_short']} ({sf_hi.iloc[0]['p0_dlf_inc_pct']:.1f}%), {sf_hi.iloc[1]['region_short']} ({sf_hi.iloc[1]['p0_dlf_inc_pct']:.1f}%), and {sf_hi.iloc[2]['region_short']} ({sf_hi.iloc[2]['p0_dlf_inc_pct']:.1f}%), compared with {sf_lo.iloc[1]['region_short']} ({sf_lo.iloc[1]['p0_dlf_inc_pct']:.1f}%) and {sf_lo.iloc[0]['region_short']} ({sf_lo.iloc[0]['p0_dlf_inc_pct']:.1f}%). Across 112 provinces and major cities, estimates range from {prov_lo['p_eblup_pct']:.1f}% ({prov_lo['atomic_domain'].title()}) to {prov_hi['p_eblup_pct']:.1f}% ({prov_hi['atomic_domain'].title()}).</p>
+      <p>Shortfalls are highest in {sf_hi.iloc[0]['region_short']} ({sf_hi.iloc[0]['p0_dlf_inc_pct']:.1f}%), {sf_hi.iloc[1]['region_short']} ({sf_hi.iloc[1]['p0_dlf_inc_pct']:.1f}%), and {sf_hi.iloc[2]['region_short']} ({sf_hi.iloc[2]['p0_dlf_inc_pct']:.1f}%), compared with {sf_lo.iloc[1]['region_short']} ({sf_lo.iloc[1]['p0_dlf_inc_pct']:.1f}%) and {sf_lo.iloc[0]['region_short']} ({sf_lo.iloc[0]['p0_dlf_inc_pct']:.1f}%). Across 112 provinces and major cities, small-area modeled estimates range from {prov_lo['p_eblup_pct']:.1f}% ({prov_lo['atomic_domain'].title()}; 95% CI {prov_lo['ci95_low_pct']:.1f}%-{prov_lo['ci95_high_pct']:.1f}%, CV {prov_lo['cv_eblup_pct']:.0f}%, model-smoothed) to {prov_hi['p_eblup_pct']:.1f}% ({prov_hi['atomic_domain'].title()}).</p>
     </div>
     <div class="tcard coral">
       <div class="tnum">Takeaway 4</div>
@@ -352,17 +408,17 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
       <h3>2026 price hikes add pressure</h3>
-      <p>Because 2026 FIES microdata is not yet released, 2026 is projected by applying 2026 prices and tariffs to 2025 FIES-LFS households. Overall, the shortfall jumps +{m26['delta_p0_statutory_vs_base_pp']:.1f} pp ({m26['p0_dlf_2025_base_pct']:.1f}% to {m26['p0_dlf_2026_statutory_shock_pct']:.1f}%, about {_fmt_people(tot_26_k)} more people): general +{m26['uniform_dls_infl_25_26_pct']:.1f}% basket inflation drives +{m26['delta_p0_hh_specific_pp']:.1f} pp (~{_fmt_people(infl_26_k)}), and the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(stat_26_k)} extra people below a decent floor.</p>
+      <p>Because 2026 FIES microdata is not yet released, 2026 is a constant-income stress test holding 2025 nominal incomes flat (ignoring 2026 wage growth and consumer substitution) while applying 2026 prices and tariffs to 2025 FIES-LFS households. Overall, the shortfall jumps +{tot_pp:.1f} pp ({m26['p0_dlf_2025_base_pct']:.1f}% to {m26['p0_dlf_2026_statutory_shock_pct']:.1f}%, about {_fmt_people(tot_26_k)} more people): general +{m26['uniform_dls_infl_25_26_pct']:.1f}% basket inflation drives +{infl_pp:.1f} pp (~{_fmt_people(infl_26_k)}), and the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(stat_26_k)} extra people below a decent floor.</p>
     </div>
   </div>
 
-  <h2>What Policies Help the Most?</h2>
+  <h2 id="policy-options">What Policies Help the Most?</h2>
   <div class="table-wrap" style="margin-top:0.6rem;"><table>
     <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data (baseline shortfall: {base_p0:.2f}%; matches Full Report Table 2).</caption>
-    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>Shortfall After</th><th>People Lifted</th><th class="txt">Plain Takeaway</th></tr></thead>
+    <thead><tr><th scope="col">Policy Option</th><th scope="col">Public Cost / Yr</th><th scope="col">Shortfall After</th><th scope="col">People Lifted</th><th scope="col" class="txt">Plain Takeaway</th></tr></thead>
     <tbody>{pol_html}</tbody>
   </table></div>
-  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households). Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
@@ -372,6 +428,6 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     </div>
   </div>
 </div></main>
-<footer><div class="wrap"><p style="margin:0;">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report &amp; figures: CC-BY-4.0).</p></div></footer>
+<footer><div class="wrap"><p style="margin:0;">Updated {html_mod.escape(date_str, quote=True)}. Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0).</p></div></footer>
 </body></html>"""
     return to_ascii(page)

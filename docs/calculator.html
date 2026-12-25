@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Interactive browser calculator: estimate 10-pillar dignified household budgets and 2025/2026 gross living wages across 18 Philippine regions, family sizes, disability tracks, and policy options.">
 <link rel="canonical" href="https://kingssibal.github.io/ph-dignified-living/calculator.html">
 <meta property="og:type" content="website">
@@ -52,21 +52,32 @@
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
+    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
+    .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }
+  .skip-link { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+  .skip-link:focus { position:fixed; left:0.75rem; top:0.75rem; width:auto; height:auto; padding:0.55rem 0.9rem; background:var(--navy); color:#fff; z-index:1000; border-radius:4px; font-weight:700; text-decoration:none; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
   .calc-grid { display:grid; grid-template-columns:360px 1fr; gap:1.5rem; align-items:start; }
   @media (max-width:860px) { .calc-grid { grid-template-columns:1fr; } }
   .panel { background:#fff; border:1px solid var(--border); border-radius:8px; padding:1.2rem; }
-  .panel h3 { margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }
+  .panel h2 { font-family:inherit; margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }
+  .calc-fieldset { border:0; padding:0; margin:0 0 0.75rem; min-width:0; }
+  .calc-fieldset legend { font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); font-weight:700; margin-bottom:0.45rem; padding:0; }
   .field { margin-bottom:0.85rem; }
-  .field label { display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }
+  .field label, .group-lbl { display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }
   .field select, .field input[type=number] { width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:5px; font-size:0.9rem; color:var(--ink); background:#fff; }
   .mem-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; }
   .mem-grid .field { margin-bottom:0.4rem; }
   .presets { display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem; }
   .presets button { padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #cbd5e1; background:var(--tint); color:var(--navy); border-radius:4px; cursor:pointer; font-weight:600; }
   .presets button:hover { border-color:var(--blue); background:#e0f2fe; }
-  .toggle-row { display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }
+  .toggle-row { display:flex; align-items:flex-start; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }
+  .toggle-row input[type=checkbox] { margin-top:0.2rem; flex-shrink:0; }
+  .stat-hint { color:var(--muted); font-size:0.75rem; font-style:italic; }
   .out-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.8rem; margin-bottom:1.2rem; }
   .okpi { background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.75rem 0.9rem; }
   .okpi.teal { border-top-color:var(--teal); } .okpi.coral { border-top-color:var(--coral); } .okpi.amber { border-top-color:var(--amber); }
@@ -81,60 +92,75 @@
   @media (max-width:700px) { .two-col { grid-template-columns:1fr; } }
 </style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Interactive Client-Side Tool &middot; Zero Server Calls</div>
   <h1>Philippine Dignified Living Cost &amp; Living Wage Calculator</h1>
-  <p class="subtitle">Estimate 10-pillar household budgets and 2025 RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a></div>
+  <p class="subtitle">Estimate 2025-2026 10-pillar household budgets and RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
+  <nav class="meta" aria-label="Primary"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><span>Updated 2026-12-25</span><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main><div class="wrap">
+<main id="main-content"><div class="wrap">
   <div class="calc-grid">
     <div class="panel">
-      <h3>Household &amp; Policy Inputs</h3>
-      <div class="field"><label for="regn">Region (18 PSGC 2025 Regions)</label><select id="regn"></select></div>
-      <div class="two-col">
-        <div class="field"><label for="urb">Area</label><select id="urb"><option value="1">Urban</option><option value="2">Rural</option></select></div>
-        <div class="field"><label for="year">Price Year</label><select id="year"><option value="2025">2025 (Base)</option><option value="2026">2026 (DLS-CPI Proj.)</option></select></div>
-      </div>
-      <div class="field"><label>Quick Archetype Presets</label>
-        <div class="presets">
-          <button type="button" data-p="single">Single 1A</button>
-          <button type="button" data-p="solo1">Solo + 1C</button>
-          <button type="button" data-p="couple">Couple 2A</button>
-          <button type="button" data-p="fam4">Family 2A+2C</button>
-          <button type="button" data-p="fam5">Family 2A+3C</button>
-          <button type="button" data-p="senior">Seniors 2x65+</button>
+      <h2 id="inputs-heading">Household &amp; Policy Inputs</h2>
+      <fieldset class="calc-fieldset">
+        <legend>Location &amp; Price Year</legend>
+        <div class="field"><label for="regn">Region (18 PSGC 2025 Regions)</label><select id="regn"></select></div>
+        <div class="two-col">
+          <div class="field"><label for="urb">Area</label><select id="urb"><option value="1">Urban</option><option value="2">Rural</option></select></div>
+          <div class="field"><label for="year">Price Year</label><select id="year"><option value="2025">2025 (Base)</option><option value="2026">2026 (DLS-CPI Proj.)</option></select></div>
         </div>
-      </div>
-      <div class="mem-grid">
-        <div class="field"><label for="m_am">Adult M</label><input id="m_am" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_af">Adult F</label><input id="m_af" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_sr">Senior 65+</label><input id="m_sr" type="number" min="0" max="6" value="0"></div>
-        <div class="field"><label for="m_c0">Child &lt;6</label><input id="m_c0" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_c6">Child 6-14</label><input id="m_c6" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_tn">Teen 15-17</label><input id="m_tn" type="number" min="0" max="6" value="0"></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="tenure">Housing Tenure</label><select id="tenure"><option value="owner">Owner/RENTVAL</option><option value="renter">Cash Renter</option></select></div>
-        <div class="field"><label for="tier">Security Tier</label><select id="tier"><option value="dlf">Dignified Floor (+5%)</option><option value="srl">Shock-Resilient</option></select></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="diet">Diet Standard</label><select id="diet"><option value="fort">Palatable RA 8976</option><option value="unfort">Palatable Unfortified</option><option value="raw">Raw MILP Corner</option></select></div>
-        <div class="field"><label for="earners">Earners (FTE)</label><select id="earners"><option value="emp">Regional Emp. FTE</option><option value="1">1.0 (Single)</option><option value="2">2.0 (Dual)</option></select></div>
-      </div>
-      <div class="field"><label for="hh_inc">Optional: Your Monthly HH Income (PHP)</label><input id="hh_inc" type="number" min="0" step="500" placeholder="e.g. 25000"></div>
-      <h3 style="margin-top:1rem;">Special Needs, Climate &amp; Policy What-If</h3>
-      <div class="field"><label for="pwd_mode">PWD Extra-Cost Track (Dual-Track)</label><select id="pwd_mode"><option value="none">None</option><option value="obs">Observed Composite SoL</option><option value="dml">DML Asset/Housing SoL</option><option value="gsr_mod">Track 2 GSR Moderate Adult (+25%)</option><option value="gsr_sev">Track 2 GSR Severe Adult (+45%)</option><option value="gsr_child">Track 2 GSR Child w/ Disability (+55%)</option></select></div>
-      <label class="toggle-row"><input type="checkbox" id="chk_cool"> Mastrucci et al. (2021) Tropical Cooling Add-on</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_stat26"> Apply Sept 28, 2026 LTFRB Fare &amp; CY 2026 MWSS Water Hikes</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_childcare"> Working-Parent Childcare Add-on (if child &lt;6)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_cc"> Policy: Public Childcare / ECCD (kids &lt;6 care relief)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_tr"> Policy: Commuter Transit Pass (-30% fare)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ph"> Policy: PhilHealth Zero-Balance (-50% routine OOP)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ut"> Policy: Lifeline Elec + PHP 300 LPG Voucher</label>
+      </fieldset>
+      <fieldset class="calc-fieldset">
+        <legend>Household Composition</legend>
+        <div class="field"><div class="group-lbl" id="presets_lbl">Quick Archetype Presets</div>
+          <div class="presets" role="group" aria-labelledby="presets_lbl">
+            <button type="button" data-p="single">Single 1A</button>
+            <button type="button" data-p="solo1">Solo + 1C</button>
+            <button type="button" data-p="couple">Couple 2A</button>
+            <button type="button" data-p="fam4">Family 2A+2C</button>
+            <button type="button" data-p="fam5">Family 2A+3C</button>
+            <button type="button" data-p="senior">Seniors 2x65+</button>
+          </div>
+        </div>
+        <div class="mem-grid">
+          <div class="field"><label for="m_am">Adult M</label><input id="m_am" type="number" min="0" max="8" value="1"></div>
+          <div class="field"><label for="m_af">Adult F</label><input id="m_af" type="number" min="0" max="8" value="1"></div>
+          <div class="field"><label for="m_sr">Senior 65+</label><input id="m_sr" type="number" min="0" max="6" value="0"></div>
+          <div class="field"><label for="m_c0">Child &lt;6</label><input id="m_c0" type="number" min="0" max="6" value="1"></div>
+          <div class="field"><label for="m_c6">Child 6-14</label><input id="m_c6" type="number" min="0" max="6" value="1"></div>
+          <div class="field"><label for="m_tn">Teen 15-17</label><input id="m_tn" type="number" min="0" max="6" value="0"></div>
+        </div>
+      </fieldset>
+      <fieldset class="calc-fieldset">
+        <legend>Housing, Diet &amp; Earners</legend>
+        <div class="two-col">
+          <div class="field"><label for="tenure">Housing Tenure</label><select id="tenure"><option value="owner">Owner/RENTVAL</option><option value="renter">Cash Renter</option></select></div>
+          <div class="field"><label for="tier">Security Tier</label><select id="tier"><option value="dlf">Dignified Floor (+5%)</option><option value="srl">Shock-Resilient</option></select></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label for="diet">Diet Standard</label><select id="diet"><option value="fort">Palatable RA 8976</option><option value="unfort">Palatable Unfortified</option><option value="raw">Raw MILP Corner</option></select></div>
+          <div class="field"><label for="earners">Earners (FTE)</label><select id="earners"><option value="emp">Regional Emp. FTE</option><option value="1">1.0 (Single)</option><option value="2">2.0 (Dual)</option></select></div>
+        </div>
+        <div class="field"><label for="hh_inc">Optional: Your Monthly HH Income (PHP)</label><input id="hh_inc" type="number" min="0" step="500" placeholder="e.g. 25000"></div>
+      </fieldset>
+      <h2 id="policy-heading" style="margin-top:1rem;">Special Needs, Climate &amp; Policy What-If</h2>
+      <fieldset class="calc-fieldset" style="margin-bottom:0;">
+        <legend class="sr-only">Special Needs, Climate &amp; Policy What-If</legend>
+        <div class="field"><label for="pwd_mode">PWD Extra-Cost Track (Dual-Track)</label><select id="pwd_mode"><option value="none">None</option><option value="obs">Observed Composite SoL</option><option value="dml">DML Asset/Housing SoL</option><option value="gsr_mod">Track 2 GSR Moderate Adult (+25%)</option><option value="gsr_sev">Track 2 GSR Severe Adult (+45%)</option><option value="gsr_child">Track 2 GSR Child w/ Disability (+55%)</option></select></div>
+        <label class="toggle-row"><input type="checkbox" id="chk_cool"><span>Mastrucci et al. (2021) Tropical Cooling Add-on</span></label>
+        <label class="toggle-row"><input type="checkbox" id="chk_stat26"><span>Apply Sept 28, 2026 LTFRB Fare &amp; CY 2026 MWSS Water Hikes <span id="stat26_hint" class="stat-hint"></span></span></label>
+        <label class="toggle-row"><input type="checkbox" id="chk_childcare"><span>Working-Parent Childcare Add-on (if child &lt;6)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_cc"><span>Policy: Public Childcare / ECCD (kids &lt;6 care relief)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_tr"><span>Policy: Commuter Transit Pass (-30% fare)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_ph"><span>Policy: PhilHealth 10%-OOP Cap Proxy (-50% routine OOP; simplified proxy for Lever 2)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_ut"><span>Policy: Lifeline Elec + PHP 300 LPG Voucher</span></label>
+      </fieldset>
     </div>
 
-    <div>
+    <div aria-live="polite">
+      <div id="zero_hh_warn" class="callout" role="alert" style="display:none;margin-top:0;border-left-color:var(--coral);background:#fef2f2;"></div>
+
       <div class="out-kpis">
         <div class="okpi"><div class="okpi-lbl">Net Dignified Monthly</div><div class="okpi-val" id="o_net_mo">-</div><div class="okpi-sub" id="o_net_yr">-</div></div>
         <div class="okpi teal"><div class="okpi-lbl">Gross Living Wage / Earner</div><div class="okpi-val" id="o_gross_mo">-</div><div class="okpi-sub" id="o_gross_day">-</div></div>
@@ -145,24 +171,27 @@
       <div id="income_status" class="callout" style="display:none;margin-top:0;"></div>
 
       <div class="panel" style="margin-bottom:1.2rem;">
-        <h3>10-Pillar Monthly Budget Breakdown</h3>
+        <h2 id="pillars-heading">10-Pillar Monthly Budget Breakdown</h2>
         <div class="bar-stack" id="bar_stack"></div>
         <div class="table-wrap" style="margin:0;">
-          <table id="tbl_pillars"><thead><tr><th>Pillar</th><th>Monthly (PHP)</th><th>Annual (PHP)</th><th>Share</th></tr></thead><tbody></tbody></table>
+          <table id="tbl_pillars"><caption>Monthly and annual 10-pillar household budget breakdown (PHP)</caption><thead><tr><th scope="col">Pillar</th><th scope="col">Monthly (PHP)</th><th scope="col">Annual (PHP)</th><th scope="col">Share</th></tr></thead><tbody></tbody></table>
         </div>
       </div>
 
       <div class="panel">
-        <h3>2025 Statutory Tax &amp; Contribution Wedge (Per Earner, Monthly)</h3>
+        <h2 id="tax-heading">2025 Statutory Tax &amp; Contribution Wedge (Per Earner, Monthly)</h2>
         <div class="table-wrap" style="margin:0;">
-          <table id="tbl_tax"><thead><tr><th>Component</th><th>Employee (EE)</th><th>Employer (ER)</th><th>Statutory Basis</th></tr></thead><tbody></tbody></table>
+          <table id="tbl_tax"><caption>Monthly statutory employee and employer contributions per earner (PHP)</caption><thead><tr><th scope="col">Component</th><th scope="col">Employee (EE)</th><th scope="col">Employer (ER)</th><th scope="col">Statutory Basis</th></tr></thead><tbody></tbody></table>
         </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin:0.7rem 0 0;">Daily rates shown at 26.08 workdays/month (NWPC 313-day 6-day week factor). Official PSA line &amp; DEPDev PHP 20k/mo benchmarks are included for reference. No user input leaves your browser.</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0.7rem 0 0;">Daily rates shown at 26.08 workdays/month (NWPC 313-day 6-day week factor). Official PSA poverty line benchmark is shown when you enter a monthly household income above. No user input leaves your browser.</p>
       </div>
     </div>
   </div>
 </div></main>
-<footer><div class="wrap">Philippine Dignified Living Cost Project (2026) &middot; Data baked from frozen PSADA-compliant pipeline CSVs.</div></footer>
+<footer><div class="wrap">
+  Philippine Dignified Living Cost Project (2026) &middot; Updated 2026-12-25 &middot; Data baked from frozen PSADA-compliant pipeline CSVs.<br>
+  <strong>About / Cite &amp; Verify:</strong> Full code, pipeline scripts, and derived CSVs are published at <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">https://github.com/KingSSIBAL/ph-dignified-living</a>. License: Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0.
+</div></footer>
 <script>
 const D = {"regions":[{"regn":13,"name":"NCR"},{"regn":14,"name":"CAR"},{"regn":1,"name":"Ilocos"},{"regn":2,"name":"Cagayan Valley"},{"regn":3,"name":"Central Luzon"},{"regn":4,"name":"CALABARZON"},{"regn":17,"name":"MIMAROPA"},{"regn":5,"name":"Bicol"},{"regn":6,"name":"W. Visayas"},{"regn":18,"name":"NIR"},{"regn":7,"name":"C. Visayas"},{"regn":8,"name":"E. Visayas"},{"regn":9,"name":"Zamboanga"},{"regn":10,"name":"N. Mindanao"},{"regn":11,"name":"Davao"},{"regn":12,"name":"SOCCSKSARGEN"},{"regn":16,"name":"Caraga"},{"regn":19,"name":"BARMM"}],"strata":{"13_1":{"regn":13,"region":"NCR","urb":1,"urb_label":"Urban","p1_food_fort":9718.22,"p1_food_unfort":12589.85,"p1_food_raw":6239.6,"p2_housing_owner":4500.0,"p2_housing_renter":4500.0,"p3_utilities":3692.35,"p3_elec":2016.7,"p3_water":700.03,"p3_cooling_addon":446.25,"childcare_mo":900.0,"p4_health":611.79,"p5_transport":1697.45,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1437.8,"p9_furn_social":863.21,"srl_mult":1.171,"climate_pct":2.1,"emp_fte":1.643,"nwpc_daily":667.88,"infl_25_26":1.0442,"p0_psa":1.22,"p0_dlf":21.47,"psa_pt_pc_mo":3368.3174999999997},"14_1":{"regn":14,"region":"CAR","urb":1,"urb_label":"Urban","p1_food_fort":8809.11,"p1_food_unfort":11412.11,"p1_food_raw":5770.99,"p2_housing_owner":4997.63,"p2_housing_renter":5020.7,"p3_utilities":3296.83,"p3_elec":1770.0,"p3_water":510.0,"p3_cooling_addon":413.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1501.0,"p6_education":1486.03,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1792,"climate_pct":2.92,"emp_fte":1.655,"nwpc_daily":470.19,"infl_25_26":1.0619,"p0_psa":4.53,"p0_dlf":31.05,"psa_pt_pc_mo":2902.138333333334},"14_2":{"regn":14,"region":"CAR","urb":2,"urb_label":"Rural","p1_food_fort":8781.74,"p1_food_unfort":11376.65,"p1_food_raw":5770.99,"p2_housing_owner":2183.61,"p2_housing_renter":2509.22,"p3_utilities":2824.83,"p3_elec":1298.0,"p3_water":510.0,"p3_cooling_addon":236.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1265.18,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1792,"climate_pct":2.92,"emp_fte":1.655,"nwpc_daily":470.19,"infl_25_26":1.0619,"p0_psa":4.53,"p0_dlf":31.05,"psa_pt_pc_mo":2902.138333333334},"1_1":{"regn":1,"region":"Ilocos","urb":1,"urb_label":"Urban","p1_food_fort":8849.15,"p1_food_unfort":11463.98,"p1_food_raw":5731.61,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3356.83,"p3_elec":1860.0,"p3_water":480.0,"p3_cooling_addon":434.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1235.44,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1781,"climate_pct":2.81,"emp_fte":1.559,"nwpc_daily":472.36,"infl_25_26":1.047,"p0_psa":6.1,"p0_dlf":31.93,"psa_pt_pc_mo":3066.17},"1_2":{"regn":1,"region":"Ilocos","urb":2,"urb_label":"Rural","p1_food_fort":8757.61,"p1_food_unfort":11345.39,"p1_food_raw":5731.61,"p2_housing_owner":1832.87,"p2_housing_renter":1500.0,"p3_utilities":2860.83,"p3_elec":1364.0,"p3_water":480.0,"p3_cooling_addon":248.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1090.54,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1781,"climate_pct":2.81,"emp_fte":1.559,"nwpc_daily":472.36,"infl_25_26":1.047,"p0_psa":6.1,"p0_dlf":31.93,"psa_pt_pc_mo":3066.17},"2_1":{"regn":2,"region":"Cagayan Valley","urb":1,"urb_label":"Urban","p1_food_fort":8353.15,"p1_food_unfort":10821.42,"p1_food_raw":5513.05,"p2_housing_owner":2755.15,"p2_housing_renter":2500.0,"p3_utilities":3401.83,"p3_elec":1935.0,"p3_water":450.0,"p3_cooling_addon":451.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1513.6,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1314.97,"p9_furn_social":800.0,"srl_mult":1.1838,"climate_pct":3.38,"emp_fte":1.563,"nwpc_daily":483.12,"infl_25_26":1.0535,"p0_psa":6.74,"p0_dlf":32.92,"psa_pt_pc_mo":3054.630833333333},"2_2":{"regn":2,"region":"Cagayan Valley","urb":2,"urb_label":"Rural","p1_food_fort":8299.5,"p1_food_unfort":10751.92,"p1_food_raw":5513.05,"p2_housing_owner":2010.53,"p2_housing_renter":1500.0,"p3_utilities":2885.83,"p3_elec":1419.0,"p3_water":450.0,"p3_cooling_addon":258.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1275.8,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1838,"climate_pct":3.38,"emp_fte":1.563,"nwpc_daily":483.12,"infl_25_26":1.0535,"p0_psa":6.74,"p0_dlf":32.92,"psa_pt_pc_mo":3054.630833333333},"3_1":{"regn":3,"region":"Central Luzon","urb":1,"urb_label":"Urban","p1_food_fort":9073.41,"p1_food_unfort":11754.51,"p1_food_raw":6006.28,"p2_housing_owner":3249.8,"p2_housing_renter":2932.84,"p3_utilities":3371.83,"p3_elec":1845.0,"p3_water":510.0,"p3_cooling_addon":430.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1741.1,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1448.8,"p9_furn_social":919.81,"srl_mult":1.1739,"climate_pct":2.39,"emp_fte":1.631,"nwpc_daily":546.26,"infl_25_26":1.0438,"p0_psa":3.03,"p0_dlf":21.35,"psa_pt_pc_mo":3375.1075},"3_2":{"regn":3,"region":"Central Luzon","urb":2,"urb_label":"Rural","p1_food_fort":8945.21,"p1_food_unfort":11588.43,"p1_food_raw":6006.28,"p2_housing_owner":2537.61,"p2_housing_renter":2499.79,"p3_utilities":2879.83,"p3_elec":1353.0,"p3_water":510.0,"p3_cooling_addon":246.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1393.22,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1396.53,"p9_furn_social":867.32,"srl_mult":1.1739,"climate_pct":2.39,"emp_fte":1.631,"nwpc_daily":546.26,"infl_25_26":1.0438,"p0_psa":3.03,"p0_dlf":21.35,"psa_pt_pc_mo":3375.1075},"4_1":{"regn":4,"region":"CALABARZON","urb":1,"urb_label":"Urban","p1_food_fort":9557.24,"p1_food_unfort":12381.31,"p1_food_raw":6266.18,"p2_housing_owner":3468.66,"p2_housing_renter":3045.66,"p3_utilities":3424.33,"p3_elec":1912.5,"p3_water":495.0,"p3_cooling_addon":446.25,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1926.75,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1485.58,"p9_furn_social":865.6,"srl_mult":1.1717,"climate_pct":2.17,"emp_fte":1.63,"nwpc_daily":569.64,"infl_25_26":1.0515,"p0_psa":4.23,"p0_dlf":24.58,"psa_pt_pc_mo":3264.83},"4_2":{"regn":4,"region":"CALABARZON","urb":2,"urb_label":"Rural","p1_food_fort":9431.99,"p1_food_unfort":12219.04,"p1_food_raw":6266.18,"p2_housing_owner":2760.9,"p2_housing_renter":1932.63,"p3_utilities":2914.33,"p3_elec":1402.5,"p3_water":495.0,"p3_cooling_addon":255.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1354.34,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1285.98,"p9_furn_social":800.0,"srl_mult":1.1717,"climate_pct":2.17,"emp_fte":1.63,"nwpc_daily":569.64,"infl_25_26":1.0515,"p0_psa":4.23,"p0_dlf":24.58,"psa_pt_pc_mo":3264.83},"17_1":{"regn":17,"region":"MIMAROPA","urb":1,"urb_label":"Urban","p1_food_fort":8658.36,"p1_food_unfort":11216.82,"p1_food_raw":5871.4,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3836.83,"p3_elec":2280.0,"p3_water":540.0,"p3_cooling_addon":532.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1323.56,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1788,"climate_pct":2.88,"emp_fte":1.499,"nwpc_daily":430.0,"infl_25_26":1.038,"p0_psa":16.58,"p0_dlf":58.14,"psa_pt_pc_mo":2670.035},"17_2":{"regn":17,"region":"MIMAROPA","urb":2,"urb_label":"Rural","p1_food_fort":8658.36,"p1_food_unfort":11216.82,"p1_food_raw":5871.4,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":3228.83,"p3_elec":1672.0,"p3_water":540.0,"p3_cooling_addon":304.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1115.62,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1788,"climate_pct":2.88,"emp_fte":1.499,"nwpc_daily":430.0,"infl_25_26":1.038,"p0_psa":16.58,"p0_dlf":58.14,"psa_pt_pc_mo":2670.035},"5_1":{"regn":5,"region":"Bicol","urb":1,"urb_label":"Urban","p1_food_fort":8693.02,"p1_food_unfort":11261.72,"p1_food_raw":5859.59,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3701.83,"p3_elec":2160.0,"p3_water":525.0,"p3_cooling_addon":504.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1739.65,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1783,"climate_pct":2.83,"emp_fte":1.478,"nwpc_daily":411.55,"infl_25_26":1.0671,"p0_psa":23.32,"p0_dlf":61.19,"psa_pt_pc_mo":3002.388333333334},"5_2":{"regn":5,"region":"Bicol","urb":2,"urb_label":"Rural","p1_food_fort":8693.02,"p1_food_unfort":11261.72,"p1_food_raw":5859.59,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":3125.83,"p3_elec":1584.0,"p3_water":525.0,"p3_cooling_addon":288.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1466.34,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1783,"climate_pct":2.83,"emp_fte":1.478,"nwpc_daily":411.55,"infl_25_26":1.0671,"p0_psa":23.32,"p0_dlf":61.19,"psa_pt_pc_mo":3002.388333333334},"6_1":{"regn":6,"region":"W. Visayas","urb":1,"urb_label":"Urban","p1_food_fort":8380.42,"p1_food_unfort":10856.75,"p1_food_raw":5591.81,"p2_housing_owner":2605.36,"p2_housing_renter":2500.0,"p3_utilities":3698.0,"p3_elec":2070.0,"p3_water":540.0,"p3_cooling_addon":483.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1493.39,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1228.5,"p9_furn_social":800.0,"srl_mult":1.177,"climate_pct":2.7,"emp_fte":1.545,"nwpc_daily":517.36,"infl_25_26":1.0624,"p0_psa":7.74,"p0_dlf":35.71,"psa_pt_pc_mo":2936.5925},"6_2":{"regn":6,"region":"W. Visayas","urb":2,"urb_label":"Rural","p1_food_fort":8274.38,"p1_food_unfort":10719.37,"p1_food_raw":5591.81,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":3146.0,"p3_elec":1518.0,"p3_water":540.0,"p3_cooling_addon":276.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1258.77,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.177,"climate_pct":2.7,"emp_fte":1.545,"nwpc_daily":517.36,"infl_25_26":1.0624,"p0_psa":7.74,"p0_dlf":35.71,"psa_pt_pc_mo":2936.5925},"18_1":{"regn":18,"region":"NIR","urb":1,"urb_label":"Urban","p1_food_fort":8192.86,"p1_food_unfort":10613.76,"p1_food_raw":5421.5,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3698.0,"p3_elec":2085.0,"p3_water":525.0,"p3_cooling_addon":486.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1594.42,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1739,"climate_pct":2.39,"emp_fte":1.517,"nwpc_daily":515.03,"infl_25_26":1.041,"p0_psa":20.39,"p0_dlf":57.67,"psa_pt_pc_mo":3003.5008333333335},"18_2":{"regn":18,"region":"NIR","urb":2,"urb_label":"Rural","p1_food_fort":8052.01,"p1_food_unfort":10431.3,"p1_food_raw":5421.5,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":3142.0,"p3_elec":1529.0,"p3_water":525.0,"p3_cooling_addon":278.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1343.93,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1739,"climate_pct":2.39,"emp_fte":1.517,"nwpc_daily":515.03,"infl_25_26":1.041,"p0_psa":20.39,"p0_dlf":57.67,"psa_pt_pc_mo":3003.5008333333335},"7_1":{"regn":7,"region":"C. Visayas","urb":1,"urb_label":"Urban","p1_food_fort":8367.62,"p1_food_unfort":10840.16,"p1_food_raw":5524.87,"p2_housing_owner":2875.3,"p2_housing_renter":2500.0,"p3_utilities":3698.0,"p3_elec":2040.0,"p3_water":570.0,"p3_cooling_addon":476.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1362.98,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1755,"climate_pct":2.55,"emp_fte":1.601,"nwpc_daily":510.51,"infl_25_26":1.0886,"p0_psa":12.13,"p0_dlf":41.12,"psa_pt_pc_mo":2895.2775},"7_2":{"regn":7,"region":"C. Visayas","urb":2,"urb_label":"Rural","p1_food_fort":8160.71,"p1_food_unfort":10572.11,"p1_food_raw":5524.87,"p2_housing_owner":1518.68,"p2_housing_renter":1500.0,"p3_utilities":3154.0,"p3_elec":1496.0,"p3_water":570.0,"p3_cooling_addon":272.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1039.01,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1755,"climate_pct":2.55,"emp_fte":1.601,"nwpc_daily":510.51,"infl_25_26":1.0886,"p0_psa":12.13,"p0_dlf":41.12,"psa_pt_pc_mo":2895.2775},"8_1":{"regn":8,"region":"E. Visayas","urb":1,"urb_label":"Urban","p1_food_fort":8087.24,"p1_food_unfort":10476.93,"p1_food_raw":5462.85,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3713.0,"p3_elec":2115.0,"p3_water":510.0,"p3_cooling_addon":493.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1289.28,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1823,"climate_pct":3.23,"emp_fte":1.503,"nwpc_daily":429.91,"infl_25_26":1.0674,"p0_psa":18.19,"p0_dlf":53.99,"psa_pt_pc_mo":2900.5658333333336},"8_2":{"regn":8,"region":"E. Visayas","urb":2,"urb_label":"Rural","p1_food_fort":8087.24,"p1_food_unfort":10476.93,"p1_food_raw":5462.85,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":3149.0,"p3_elec":1551.0,"p3_water":510.0,"p3_cooling_addon":282.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1086.73,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1823,"climate_pct":3.23,"emp_fte":1.503,"nwpc_daily":429.91,"infl_25_26":1.0674,"p0_psa":18.19,"p0_dlf":53.99,"psa_pt_pc_mo":2900.5658333333336},"9_1":{"regn":9,"region":"Zamboanga","urb":1,"urb_label":"Urban","p1_food_fort":7588.2,"p1_food_unfort":9830.43,"p1_food_raw":5145.85,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3425.33,"p3_elec":1815.0,"p3_water":465.0,"p3_cooling_addon":423.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1252.63,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1604,"climate_pct":1.04,"emp_fte":1.479,"nwpc_daily":414.0,"infl_25_26":1.0674,"p0_psa":14.43,"p0_dlf":55.27,"psa_pt_pc_mo":2869.568333333333},"9_2":{"regn":9,"region":"Zamboanga","urb":2,"urb_label":"Rural","p1_food_fort":7588.2,"p1_food_unfort":9830.43,"p1_food_raw":5145.85,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2941.33,"p3_elec":1331.0,"p3_water":465.0,"p3_cooling_addon":242.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1055.84,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1604,"climate_pct":1.04,"emp_fte":1.479,"nwpc_daily":414.0,"infl_25_26":1.0674,"p0_psa":14.43,"p0_dlf":55.27,"psa_pt_pc_mo":2869.568333333333},"10_1":{"regn":10,"region":"N. Mindanao","urb":1,"urb_label":"Urban","p1_food_fort":8126.05,"p1_food_unfort":10527.22,"p1_food_raw":5355.54,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3335.33,"p3_elec":1740.0,"p3_water":450.0,"p3_cooling_addon":406.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1418.62,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.163,"climate_pct":1.3,"emp_fte":1.54,"nwpc_daily":460.31,"infl_25_26":1.057,"p0_psa":20.31,"p0_dlf":51.94,"psa_pt_pc_mo":2987.59},"10_2":{"regn":10,"region":"N. Mindanao","urb":2,"urb_label":"Rural","p1_food_fort":8126.05,"p1_food_unfort":10527.22,"p1_food_raw":5355.54,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2871.33,"p3_elec":1276.0,"p3_water":450.0,"p3_cooling_addon":232.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1195.74,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.163,"climate_pct":1.3,"emp_fte":1.54,"nwpc_daily":460.31,"infl_25_26":1.057,"p0_psa":20.31,"p0_dlf":51.94,"psa_pt_pc_mo":2987.59},"11_1":{"regn":11,"region":"Davao","urb":1,"urb_label":"Urban","p1_food_fort":7828.82,"p1_food_unfort":10142.16,"p1_food_raw":5274.81,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3335.33,"p3_elec":1710.0,"p3_water":480.0,"p3_cooling_addon":399.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1334.36,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1608,"climate_pct":1.08,"emp_fte":1.553,"nwpc_daily":504.84,"infl_25_26":1.0771,"p0_psa":8.13,"p0_dlf":40.96,"psa_pt_pc_mo":2781.575833333334},"11_2":{"regn":11,"region":"Davao","urb":2,"urb_label":"Rural","p1_food_fort":7807.22,"p1_food_unfort":10114.17,"p1_food_raw":5274.81,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2879.33,"p3_elec":1254.0,"p3_water":480.0,"p3_cooling_addon":228.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1124.72,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1608,"climate_pct":1.08,"emp_fte":1.553,"nwpc_daily":504.84,"infl_25_26":1.0771,"p0_psa":8.13,"p0_dlf":40.96,"psa_pt_pc_mo":2781.575833333334},"12_1":{"regn":12,"region":"SOCCSKSARGEN","urb":1,"urb_label":"Urban","p1_food_fort":7104.22,"p1_food_unfort":9203.45,"p1_food_raw":4668.38,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3350.33,"p3_elec":1770.0,"p3_water":435.0,"p3_cooling_addon":413.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1416.16,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1606,"climate_pct":1.06,"emp_fte":1.527,"nwpc_daily":433.75,"infl_25_26":1.0704,"p0_psa":14.15,"p0_dlf":52.68,"psa_pt_pc_mo":2525.3641666666667},"12_2":{"regn":12,"region":"SOCCSKSARGEN","urb":2,"urb_label":"Rural","p1_food_fort":7022.25,"p1_food_unfort":9097.26,"p1_food_raw":4668.38,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2878.33,"p3_elec":1298.0,"p3_water":435.0,"p3_cooling_addon":236.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1193.68,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1606,"climate_pct":1.06,"emp_fte":1.527,"nwpc_daily":433.75,"infl_25_26":1.0704,"p0_psa":14.15,"p0_dlf":52.68,"psa_pt_pc_mo":2525.3641666666667},"16_1":{"regn":16,"region":"Caraga","urb":1,"urb_label":"Urban","p1_food_fort":8236.51,"p1_food_unfort":10670.31,"p1_food_raw":5591.81,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3395.33,"p3_elec":1800.0,"p3_water":450.0,"p3_cooling_addon":420.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1216.31,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1742,"climate_pct":2.42,"emp_fte":1.525,"nwpc_daily":428.34,"infl_25_26":1.0776,"p0_psa":11.32,"p0_dlf":52.23,"psa_pt_pc_mo":2674.0325},"16_2":{"regn":16,"region":"Caraga","urb":2,"urb_label":"Rural","p1_food_fort":8232.79,"p1_food_unfort":10665.5,"p1_food_raw":5591.81,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2915.33,"p3_elec":1320.0,"p3_water":450.0,"p3_cooling_addon":240.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1025.22,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1742,"climate_pct":2.42,"emp_fte":1.525,"nwpc_daily":428.34,"infl_25_26":1.0776,"p0_psa":11.32,"p0_dlf":52.23,"psa_pt_pc_mo":2674.0325},"19_1":{"regn":19,"region":"BARMM","urb":1,"urb_label":"Urban","p1_food_fort":7525.71,"p1_food_unfort":9749.48,"p1_food_raw":5024.76,"p2_housing_owner":2500.0,"p2_housing_renter":2500.0,"p3_utilities":3290.33,"p3_elec":1725.0,"p3_water":420.0,"p3_cooling_addon":402.5,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1474.57,"p6_education":800.0,"p7_digital":1499.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1613,"climate_pct":1.13,"emp_fte":1.534,"nwpc_daily":384.01,"infl_25_26":1.0772,"p0_psa":18.43,"p0_dlf":66.88,"psa_pt_pc_mo":2691.7608333333333},"19_2":{"regn":19,"region":"BARMM","urb":2,"urb_label":"Rural","p1_food_fort":7503.64,"p1_food_unfort":9720.89,"p1_food_raw":5024.76,"p2_housing_owner":1500.0,"p2_housing_renter":1500.0,"p3_utilities":2830.33,"p3_elec":1265.0,"p3_water":420.0,"p3_cooling_addon":230.0,"childcare_mo":900.0,"p4_health":600.0,"p5_transport":1242.91,"p6_education":600.0,"p7_digital":1199.0,"p8_cloth_hygiene":1200.0,"p9_furn_social":800.0,"srl_mult":1.1613,"climate_pct":1.13,"emp_fte":1.534,"nwpc_daily":384.01,"infl_25_26":1.0772,"p0_psa":18.43,"p0_dlf":66.88,"psa_pt_pc_mo":2691.7608333333333}},"pwd_extra_pct":2.19,"pwd_dml_pct":7.76,"ltfrb_hike_25_26":0.113,"mwss_hike_25_26":0.0601,"f_fort_ratio":0.9366,"f_unfort_ratio":1.893,"raw_food_ratio":0.7315,"ame4_fort":3.2366,"days_6wk":26.0833,"days_5wk":21.75};
 const COLORS = ["#0284c7","#0f172a","#0d9488","#dc2626","#d97706","#7c3aed","#2563eb","#db2777","#64748b","#94a3b8"];
@@ -237,8 +266,14 @@ function recalc() {
   }
   const urb = urbEl.value;
   const yr = document.getElementById("year").value;
+  const statEl = document.getElementById("chk_stat26");
+  const statHint = document.getElementById("stat26_hint");
+  const isYr26 = (yr === "2026");
+  statEl.disabled = !isYr26;
+  statHint.textContent = isYr26 ? "" : "(requires 2026 Price Year)";
+  const applyStat26 = isYr26 && statEl.checked;
   const s = D.strata[rg + "_" + urb] || D.strata[rg + "_1"];
-  const infl = yr === "2026" ? s.infl_25_26 : 1.0;
+  const infl = isYr26 ? s.infl_25_26 : 1.0;
 
   const posInt = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
   const am = posInt("m_am");
@@ -247,7 +282,21 @@ function recalc() {
   const c0 = posInt("m_c0");
   const c6 = posInt("m_c6");
   const tn = posInt("m_tn");
-  const nTot = Math.max(1, am + af + sr + c0 + c6 + tn);
+  const rawTot = am + af + sr + c0 + c6 + tn;
+  const zeroWarn = document.getElementById("zero_hh_warn");
+  if (rawTot === 0) {
+    zeroWarn.textContent = "Please enter at least 1 household member (adults, seniors, or children) to calculate a budget.";
+    zeroWarn.style.display = "block";
+    ["o_net_mo", "o_gross_mo", "o_nwpc_ratio", "o_er_cost"].forEach(id => document.getElementById(id).textContent = "-");
+    ["o_net_yr", "o_gross_day", "o_nwpc_sub", "o_fte_sub"].forEach(id => document.getElementById(id).textContent = "Add at least 1 member");
+    document.getElementById("bar_stack").replaceChildren();
+    document.querySelector("#tbl_pillars tbody").replaceChildren();
+    document.querySelector("#tbl_tax tbody").replaceChildren();
+    document.getElementById("income_status").style.display = "none";
+    return;
+  }
+  zeroWarn.style.display = "none";
+  const nTot = rawTot;
   const nKidsSch = c6 + tn;
   const nAdults = am + af + sr;
 
@@ -261,14 +310,21 @@ function recalc() {
   const p2 = (tenure === "renter" ? s.p2_housing_renter : s.p2_housing_owner) * Math.pow(nTot / 4, 0.35) * infl;
   const utilScale = Math.pow(nTot / 4, 0.45);
   let p3 = s.p3_utilities * utilScale * infl;
-  if (document.getElementById("chk_stat26").checked && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * utilScale * (D.mwss_hike_25_26 || 0);
+  // mwss_hike_25_26 = bill_2026 / bill_2025 - 1 from signed MWSS-RO CY 2025-2026 tariffs
+  // is already a nominal 2025->2026 peso delta on 2025 base water s.p3_water (avoiding
+  // double-compounding infl), unlike p3_cooling_addon and pol_ut which are 2025-peso
+  // amounts scaled by infl.
+  if (applyStat26 && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * utilScale * (D.mwss_hike_25_26 || 0);
   if (document.getElementById("chk_cool").checked) p3 += (s.p3_cooling_addon || 0) * utilScale * infl;
   if (document.getElementById("pol_ut").checked) p3 = Math.max(0, p3 - (0.25 * (s.p3_elec || s.p3_utilities * 0.50) * utilScale + 300) * infl);
-  const hMult = (sr > 0 && (am + af) === 0) ? 2.10 * Math.pow(sr / 2.0, 0.70) : Math.pow(nTot / 4, 0.70);
+  const nKidsAll = c0 + c6 + tn;
+  const hMult = (sr > 0 && (am + af) === 0)
+    ? 2.10 * Math.pow(sr / 2.0, 0.70) + (nKidsAll > 0 ? Math.pow(nKidsAll / 4.0, 0.70) : 0)
+    : Math.pow(nTot / 4.0, 0.70);
   let p4 = s.p4_health * hMult * infl;
   if (document.getElementById("pol_ph").checked) p4 *= 0.50;
   let p5 = s.p5_transport * Math.pow(Math.max(1, nAdults * 0.8 + nKidsSch * 0.25) / 2.1, 0.75) * infl;
-  if (document.getElementById("chk_stat26").checked) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
+  if (applyStat26) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
   if (document.getElementById("pol_tr").checked) p5 *= 0.70;
   let p6 = (nKidsSch > 0 ? s.p6_education * (nKidsSch / 2.0) : 0) * infl;
   let ccAdd = 0;
@@ -304,7 +360,7 @@ function recalc() {
   document.getElementById("o_net_mo").textContent = php(netMo);
   document.getElementById("o_net_yr").textContent = php(netMo * 12) + "/yr (" + nTot + " pax)";
   document.getElementById("o_gross_mo").textContent = php(gRes.gross);
-  document.getElementById("o_gross_day").textContent = php(daily26) + "/day @26d";
+  document.getElementById("o_gross_day").textContent = php(daily26) + "/day @26.08d";
   document.getElementById("o_nwpc_ratio").textContent = ratio.toFixed(2) + "x";
   document.getElementById("o_nwpc_sub").textContent = "NWPC 2025: PHP " + Math.round(s.nwpc_daily) + "/d";
   document.getElementById("o_er_cost").textContent = php(gRes.er_cost);

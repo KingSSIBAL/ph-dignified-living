@@ -418,7 +418,11 @@ def test_summary_policy_reconciles_with_index_table2() -> None:
         mr = mv_by_k[key]
         p0_after = f"{float(pr['p0_dlf_after_pct']):.2f}%"
         cost_val = float(pr["fiscal_cost_php_b"])
-        cost_str = "PHP 0 (employer-paid)" if cost_val <= 0.05 else f"PHP {cost_val:,.1f}B"
+        cost_str = (
+            "Employer-paid (excl. public payroll &amp; price pass-through)"
+            if key == "8b" or cost_val <= 0.05
+            else f"PHP {cost_val:,.1f}B"
+        )
         idx_cost = f"PHP {cost_val:,.1f}B"
         assert idx_cost in t2_html, f"Missing {idx_cost} for lever {key} in index.html Table 2"
         assert p0_after in t2_html, f"Missing {p0_after} for lever {key} in index.html Table 2"
@@ -429,8 +433,9 @@ def test_summary_policy_reconciles_with_index_table2() -> None:
             assert p0_after in summ, f"Missing {p0_after} for lever {key} in summary.html"
 
         sv = str(mr["sw_mvpf_gamma1"])
-        if sv == "inf":
-            assert "SW-MVPF = inf" in summ
+        if key == "1" or sv == "inf":
+            assert "SW-MVPF = inf" not in summ
+            assert "Modeled diet-cost gap avoided" in summ
         elif key == "8b":
             assert f"~PHP {float(sv):.2f} in family value per PHP 1 of employer/economic cost" in summ
         else:
@@ -457,9 +462,12 @@ def test_summary_clarity_attribution_and_social_meta() -> None:
     summ = (DOCS / "summary.html").read_text(encoding="ascii")
     calc = (DOCS / "calculator.html").read_text(encoding="ascii")
 
-    # Item 1: 4 core basics named inline + 10 standards tooltip/link
+    # Item 1: 4 core basics named inline + expandable 10 standards details linking to #apis-dls
     assert "durable shelter, safe water, private sanitation, and electricity" in summ
-    assert '<a href="methodology.html" title="APIS 2022 10 DLS standards:' in summ
+    assert "<details" in summ
+    assert "<summary>all 10 basic home standards</summary>" in summ
+    assert 'href="methodology.html#apis-dls"' in summ
+    assert "latest available PSA wave" in summ
     assert "(10) climate shock resilience" in summ
 
     # Item 3c: KPI 1 shock-resilient difference (+PHP 2,537)
@@ -510,4 +518,179 @@ def test_summary_clarity_attribution_and_social_meta() -> None:
             'name="twitter:card" content="summary_large_image"',
         ):
             assert tag in html_txt, f"Missing {tag} in {slug}"
+
+
+def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
+    """Verify UTF-8 meta (with strict ASCII bytes), scope=col, captions, nav/skip links, and social/footer parity."""
+    htmls = sorted(DOCS.glob("*.html"))
+    assert len(htmls) == 9
+    for hp in htmls:
+        txt = hp.read_text(encoding="ascii")
+        assert '<meta charset="utf-8">' in txt, f"Missing utf-8 meta in {hp.name}"
+        assert '<meta charset="ascii">' not in txt, f"Stale ascii meta in {hp.name}"
+        bare_th = re.findall(r'<th\b(?![^>]*scope="col")[^>]*>', txt)
+        assert not bare_th, f"Bare <th> without scope=\"col\" in {hp.name}: {bare_th[:3]}"
+
+    core_pages = ("index.html", "summary.html", "calculator.html", "methodology.html", "data-policy.html")
+    for name in core_pages:
+        txt = (DOCS / name).read_text(encoding="ascii")
+        assert re.search(r'<nav\b[^>]*aria-label="Primary"', txt), f"Missing primary nav in {name}"
+        assert 'href="#main-content"' in txt and 'id="main-content"' in txt, f"Missing skip link/target in {name}"
+        for needle in (
+            '<meta name="description"',
+            '<link rel="canonical"',
+            'property="og:type"',
+            'property="og:title"',
+            'property="og:description"',
+            'property="og:url"',
+            'name="twitter:card" content="summary_large_image"',
+            'name="twitter:title"',
+            'name="twitter:description"',
+            'name="twitter:image"',
+            "Updated 2026-12-25",
+            "About / Cite &amp; Verify:",
+            "https://github.com/KingSSIBAL/ph-dignified-living",
+            "MIT",
+            "CC-BY-4.0",
+        ):
+            assert needle in txt, f"Missing {needle!r} in {name}"
+        assert re.search(r'property="og:image" content="https://', txt), f"Non-absolute og:image in {name}"
+
+    calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+    for tid in ("tbl_pillars", "tbl_tax"):
+        assert re.search(rf'<table[^>]*id="{tid}"[^>]*>\s*<caption>.*?</caption>', calc, re.S), (
+            f"Missing <caption> on #{tid} in calculator.html"
+        )
+    dp = (DOCS / "data-policy.html").read_text(encoding="ascii")
+    assert re.search(r"<caption>.*e1_external_fetch_status\.csv.*</caption>", dp, re.S), (
+        "Missing ledger table <caption> in data-policy.html"
+    )
+
+
+def test_p0_p1_p2_page_content_and_leak_hygiene() -> None:
+    """Verify content fixes across summary, index, methodology, data-policy, fragment anchors, and zero local path leaks."""
+    summ = (DOCS / "summary.html").read_text(encoding="ascii")
+    assert summ.count("@media print") == 1, f"Expected 1 @media print block in summary.html, got {summ.count('@media print')}"
+    for needle in (
+        "constant-income",
+        "gamma = 1",
+        "PHP 1,500",
+        "PHP 4,500",
+        "non-catastrophic",
+        "25.4%",
+        "61.9%",
+        "44.2%",
+        "Ilocos Norte",
+        "95% CI",
+        "CV",
+    ):
+        assert needle in summ, f"Missing {needle!r} in summary.html"
+
+    idx = (DOCS / "index.html").read_text(encoding="ascii")
+    for needle in ("Gross LW/d (26.08d)", "without fortification", "391.72B", "-5.75 pp", "200kWh"):
+        assert needle in idx, f"Missing {needle!r} in index.html"
+
+    meth = (DOCS / "methodology.html").read_text(encoding="ascii")
+    for needle in (
+        'id="apis-dls"',
+        'id="limtip-time-poverty"',
+        "9.4%",
+        "3.7%",
+        "40.08%",
+        "Ilkkaracan",
+        "Zacharias",
+        "4 core basics",
+        "constant-income",
+        "+PHP 2,537",
+        "IMPUTED_RENT",
+        "BIMPUTED_RENT",
+        "+6.81 pp",
+        "Goods and Services Required",
+        "SW-MVPF",
+        "0.871",
+        "1.000",
+    ):
+        assert needle in meth, f"Missing {needle!r} in methodology.html"
+
+    # Every methodology.html#fragment link in summary.html must resolve to a real id
+    meth_ids = set(re.findall(r'\bid="([^"]+)"', meth))
+    frags = sorted(set(re.findall(r'href="methodology\.html#([^"]+)"', summ)))
+    assert frags, "Expected at least one methodology.html#fragment link in summary.html"
+    for frag in frags:
+        assert frag in meth_ids, f"Broken anchor methodology.html#{frag} referenced from summary.html"
+
+    dp = (DOCS / "data-policy.html").read_text(encoding="ascii")
+    for needle in ("RA 10173", "12.74", "12.75", "CC-BY-4.0"):
+        assert needle in dp, f"Missing {needle!r} in data-policy.html"
+
+    # Zero local Windows workspace path leaks across published HTMLs and markdown docs
+    md_files = [
+        ROOT / fn
+        for fn in (
+            "README.md",
+            "DATA_POLICY.md",
+            "METHODOLOGY.md",
+            "LITERATURE_AND_DATA_ROADMAP.md",
+            "MANUAL_DATASETS_NEEDED.md",
+            "bugs.md",
+        )
+    ]
+    for path in sorted(DOCS.glob("*.html")) + md_files:
+        txt = path.read_text(encoding="utf-8")
+        assert "d:\\depdev" not in txt.lower(), f"Local path leak (D:\\Depdev) in {path.name}"
+
+
+def test_calculator_p0_p2_guards_and_js_syntax() -> None:
+    """Verify calculator.html labels, a11y, 2026 statutory guard, zero-HH guard, JS syntax, and hMult scaling."""
+    calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+    assert "DEPDev PHP 20k/mo" not in calc
+    for needle in (
+        "@26.08d",
+        "2025-2026",
+        "Lever 2",
+        'aria-live="polite"',
+        "<fieldset",
+        "<legend",
+        "chk_stat26",
+        "statEl.disabled = !isYr26;",
+        "isYr26 && statEl.checked",
+        "rawTot === 0",
+        'id="zero_hh_warn"',
+    ):
+        assert needle in calc, f"Missing {needle!r} in calculator.html"
+    assert not re.search(r"<h3\b", calc), "Unexpected <h3> heading skip in calculator.html"
+
+    # Syntax-check inline <script> via node --check
+    m_js = re.search(r"<script\b[^>]*>(.*?)</script>", calc, re.S)
+    assert m_js, "Could not locate <script> block in calculator.html"
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+        tf.write(m_js.group(1))
+        tmp_js = Path(tf.name)
+    try:
+        subprocess.run(["node", "--check", str(tmp_js)], check=True, capture_output=True, text=True)
+    finally:
+        tmp_js.unlink(missing_ok=True)
+
+    # Extract and evaluate the exact hMult expression from calculator.html
+    m_hm = re.search(r"(const nKidsAll = .*?;)\s*(const hMult = .*?;)", m_js.group(1), re.S)
+    assert m_hm, "Could not locate nKidsAll / hMult expression in calculator.html"
+    expr_js = (
+        "function evalH(am, af, sr, c0, c6, tn, nTot) {\n"
+        f"  {m_hm.group(1)}\n"
+        f"  {m_hm.group(2)}\n"
+        "  return hMult;\n"
+        "}\n"
+        "console.log(JSON.stringify({\n"
+        "  sr2_only: evalH(0, 0, 2, 0, 0, 0, 2),\n"
+        "  sr2_kid2: evalH(0, 0, 2, 1, 1, 0, 4),\n"
+        "  std_4:    evalH(1, 1, 0, 1, 1, 0, 4)\n"
+        "}));"
+    )
+    res = subprocess.run(["node", "-e", expr_js], check=True, capture_output=True, text=True)
+    vals = json.loads(res.stdout)
+    assert math.isclose(vals["sr2_only"], 2.10, rel_tol=1e-9)
+    assert math.isclose(vals["sr2_kid2"], 2.10 + (2.0 / 4.0) ** 0.70, rel_tol=1e-9)
+    assert vals["sr2_kid2"] > vals["sr2_only"], "hMult must scale up when sr > 0, (am+af) === 0, and children > 0"
+    assert math.isclose(vals["std_4"], 1.0, rel_tol=1e-9)
+
 

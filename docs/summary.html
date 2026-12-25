@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A decent budget for a Filipino family of 4 costs PHP 21,808/mo in 2025 (38.6% below floor vs. 9.7% official poverty; 42.6% projected in 2026). Plain-English takeaways from 499,213 PSA households.">
 <link rel="canonical" href="https://kingssibal.github.io/ph-dignified-living/summary.html">
 <meta property="og:type" content="article">
@@ -51,8 +51,12 @@
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
+    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
+    .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
-    @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }
+    
     header { padding:2.2rem 1.5rem 1.7rem; }
     .wrap { max-width:960px; }
     main { padding:1.7rem 1.5rem 3rem; }
@@ -95,24 +99,36 @@
     th.txt, td.txt { text-align:left; }
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
-    @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
+    .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--navy); color:#fff; padding:0.55rem 0.95rem; font-weight:700; font-size:0.86rem; text-decoration:none; border-radius:0 0 6px 0; }
+    .skip-link:focus { left:0; outline:2px solid #38bdf8; outline-offset:2px; }
+    details.dls-list { margin-top:0.45rem; font-size:0.8rem; color:var(--muted); border-top:1px dashed var(--border); padding-top:0.35rem; }
+    details.dls-list summary { cursor:pointer; color:var(--blue); font-weight:600; list-style-position:inside; }
+    details.dls-list summary:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:3px; }
+    details.dls-list p { margin:0.3rem 0 0; font-size:0.78rem; color:var(--ink); line-height:1.45; }
+    @media print {
+      .skip-link { display:none; }
+      header { background:#fff; color:#000; border-bottom:2px solid #000; }
+      figure, .kpi, .callout, .tcard, .card-box, details.dls-list { break-inside:avoid; }
+      .takeaway-grid { grid-template-columns:repeat(2,1fr); }
+    }
 </style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Quick Guide &middot; Plain-English Summary</div>
   <h1>What Does a Decent Life Cost in the Philippines?</h1>
   <p class="subtitle">Findings from our 2021-2026 study of nearly 500,000 Filipino households, in plain language.</p>
-  <div class="meta">
+  <nav class="meta" aria-label="Primary">
     <span>Updated 2026-12-25</span>
     <a href="calculator.html" class="btn-cta">Open Calculator</a>
     <a href="index.html">Full Report (16 Charts)</a>
     <a href="methodology.html">Methodology</a>
     <a href="data-policy.html">Data Policy</a>
     <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-  </div>
+  </nav>
 </div></header>
 
-<main><div class="wrap">
+<main id="main-content"><div class="wrap">
   <div class="kpi-grid">
     <div class="kpi">
       <div class="kpi-label">Decent Monthly Budget (4 People)</div>
@@ -132,24 +148,25 @@
     <div class="kpi amber">
       <div class="kpi-label">Projected Shortfall in 2026</div>
       <div class="kpi-val">42.6%</div>
-      <div class="kpi-note">+4.0 pp (~4.6M more people) vs. 2025; nowcasted from 2025 FIES-LFS + 2026 prices/tariffs (2026 FIES unreleased).</div>
+      <div class="kpi-note">Constant-income stress test holding 2025 nominal incomes flat (ignoring 2026 wage growth and consumer substitution): +4.0 pp (~4.6M more people) vs. 2025 using 2026 prices/tariffs (2026 FIES unreleased).</div>
     </div>
   </div>
 
-  <h2>Where Every Peso Goes (Family of 4, 2025)</h2>
+  <h2 id="where-every-peso-goes">Where Every Peso Goes (Family of 4, 2025)</h2>
   <div class="card-box">
     <div class="bar-stack"><div class="bar-seg" style="width:39.63%;background:#0284c7;" title="Food (everyday nutritious meals): PHP 8,642 (39.6%)"></div><div class="bar-seg" style="width:15.02%;background:#0d9488;" title="Electricity, clean water &amp; cooking gas: PHP 3,276 (15.0%)"></div><div class="bar-seg" style="width:11.97%;background:#0f172a;" title="Safe housing (rent or equivalent): PHP 2,611 (12.0%)"></div><div class="bar-seg" style="width:6.62%;background:#d97706;" title="Public transit &amp; commuting: PHP 1,443 (6.6%)"></div><div class="bar-seg" style="width:6.26%;background:#2563eb;" title="Internet &amp; mobile phones: PHP 1,365 (6.3%)"></div><div class="bar-seg" style="width:5.92%;background:#db2777;" title="Clothes, shoes &amp; hygiene: PHP 1,291 (5.9%)"></div><div class="bar-seg" style="width:4.76%;background:#94a3b8;" title="Emergency buffer (5%): PHP 1,038 (4.8%)"></div><div class="bar-seg" style="width:3.79%;background:#64748b;" title="Home upkeep &amp; social life: PHP 826 (3.8%)"></div><div class="bar-seg" style="width:3.28%;background:#7c3aed;" title="Schooling (2 kids): PHP 714 (3.3%)"></div><div class="bar-seg" style="width:2.76%;background:#dc2626;" title="Routine health &amp; medicine: PHP 601 (2.8%)"></div></div>
     <div class="budget-grid"><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0284c7;"></span>Food (everyday nutritious meals)</span><span class="brow-val">PHP 8,642 <span class="brow-pct">(39.6%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0d9488;"></span>Electricity, clean water &amp; cooking gas</span><span class="brow-val">PHP 3,276 <span class="brow-pct">(15.0%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0f172a;"></span>Safe housing (rent or equivalent)</span><span class="brow-val">PHP 2,611 <span class="brow-pct">(12.0%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#d97706;"></span>Public transit &amp; commuting</span><span class="brow-val">PHP 1,443 <span class="brow-pct">(6.6%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#2563eb;"></span>Internet &amp; mobile phones</span><span class="brow-val">PHP 1,365 <span class="brow-pct">(6.3%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#db2777;"></span>Clothes, shoes &amp; hygiene</span><span class="brow-val">PHP 1,291 <span class="brow-pct">(5.9%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#94a3b8;"></span>Emergency buffer (5%)</span><span class="brow-val">PHP 1,038 <span class="brow-pct">(4.8%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#64748b;"></span>Home upkeep &amp; social life</span><span class="brow-val">PHP 826 <span class="brow-pct">(3.8%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#7c3aed;"></span>Schooling (2 kids)</span><span class="brow-val">PHP 714 <span class="brow-pct">(3.3%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#dc2626;"></span>Routine health &amp; medicine</span><span class="brow-val">PHP 601 <span class="brow-pct">(2.8%)</span></span></div></div>
     <div class="pill-strip"><span class="pill">Single adult: <strong>PHP 9,097/mo</strong></span><span class="pill">Solo parent + 1 kid: <strong>PHP 13,592/mo</strong></span><span class="pill">Senior couple: <strong>PHP 13,870/mo</strong></span><span class="pill">Family of 4: <strong>PHP 21,808/mo</strong></span><span class="pill">Family of 5: <strong>PHP 26,266/mo</strong></span></div>
-    <p class="s-note">Note: Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP 21,807 vs. PHP 21,808 exact total; official poverty 9.73% + gap 28.85 pp = 38.58% below floor).</p>
+    <p class="s-note">Note: Safe housing (PHP 2,611/mo) is a national average blending owner-equivalent rent and rural floors (PHP 1,500/mo), whereas NCR starts at PHP 4,500/mo. Routine health (PHP 601/mo) is a non-catastrophic baseline excluding major illness or hospitalization. Across 128 methodological specifications, the 2025 national shortfall spans 25.4%-61.9% (median 44.2%). Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP 21,807 vs. PHP 21,808 exact total; official poverty 9.73% + gap 28.85 pp = 38.58% below floor).</p>
   </div>
 
-  <h2>Six Key Findings</h2>
+  <h2 id="key-findings">Six Key Findings</h2>
   <div class="takeaway-grid">
     <div class="tcard coral">
       <div class="tnum">Takeaway 1</div>
       <h3>Official poverty only counts survival</h3>
-      <p>PSA's line covers only bare minimum food and basics, putting poverty at 9.7%. Add decent housing, clean water, transit, and internet, and 38.6% fall short. In APIS 2022, only 16.7% met <a href="methodology.html" title="APIS 2022 10 DLS standards: (1) durable shelter, (2) non-crowded space, (3) secure tenure, (4) safe water, (5) private sanitation + soap, (6) electricity + fridge, (7) smartphone + internet, (8) public transit, (9) PhilHealth + zero out-of-school kids 6-15, (10) climate shock resilience">all 10 basic home standards</a> (61.2% met the 4 core basics: durable shelter, safe water, private sanitation, and electricity).</p>
+      <p>PSA's line covers only bare minimum food and basics, putting poverty at 9.7%. Add decent housing, clean water, transit, and internet, and 38.6% fall short. In APIS 2022 (the latest available PSA wave), only 16.7% met all 10 basic home standards (61.2% met the 4 core basics: durable shelter, safe water, private sanitation, and electricity).</p>
+      <details class="dls-list"><summary>all 10 basic home standards</summary><p>(1) durable shelter, (2) non-crowded space, (3) secure tenure, (4) safe water, (5) private sanitation + soap, (6) electricity + fridge, (7) smartphone + internet, (8) public transit, (9) PhilHealth + zero out-of-school kids 6-15, (10) climate shock resilience. <a href="methodology.html#apis-dls">Full definitions in Methodology</a>.</p></details>
     </div>
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
@@ -159,7 +176,7 @@
     <div class="tcard">
       <div class="tnum">Takeaway 3</div>
       <h3>Your province shapes the odds</h3>
-      <p>Shortfalls are highest in BARMM (66.9%), Bicol (61.2%), and MIMAROPA (58.1%), compared with NCR (21.5%) and Central Luzon (21.4%). Across 112 provinces and major cities, estimates range from 0.8% (Ilocos Norte) to 87.4% (Maguindanao Del Sur).</p>
+      <p>Shortfalls are highest in BARMM (66.9%), Bicol (61.2%), and MIMAROPA (58.1%), compared with NCR (21.5%) and Central Luzon (21.4%). Across 112 provinces and major cities, small-area modeled estimates range from 0.8% (Ilocos Norte; 95% CI 0.0%-4.2%, CV 177%, model-smoothed) to 87.4% (Maguindanao Del Sur).</p>
     </div>
     <div class="tcard coral">
       <div class="tnum">Takeaway 4</div>
@@ -174,14 +191,14 @@
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
       <h3>2026 price hikes add pressure</h3>
-      <p>Because 2026 FIES microdata is not yet released, 2026 is projected by applying 2026 prices and tariffs to 2025 FIES-LFS households. Overall, the shortfall jumps +4.0 pp (38.6% to 42.6%, about 4.6M more people): general +5.8% basket inflation drives +3.8 pp (~4.3M), and the September 2026 jeepney and bus fare hikes (+11.3%) and Manila water hike (+6.0%) push roughly 333k extra people below a decent floor.</p>
+      <p>Because 2026 FIES microdata is not yet released, 2026 is a constant-income stress test holding 2025 nominal incomes flat (ignoring 2026 wage growth and consumer substitution) while applying 2026 prices and tariffs to 2025 FIES-LFS households. Overall, the shortfall jumps +4.0 pp (38.6% to 42.6%, about 4.6M more people): general +5.8% basket inflation drives +3.8 pp (~4.3M), and the September 2026 jeepney and bus fare hikes (+11.3%) and Manila water hike (+6.0%) push roughly 333k extra people below a decent floor.</p>
     </div>
   </div>
 
-  <h2>What Policies Help the Most?</h2>
+  <h2 id="policy-options">What Policies Help the Most?</h2>
   <div class="table-wrap" style="margin-top:0.6rem;"><table>
     <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data (baseline shortfall: 38.58%; matches Full Report Table 2).</caption>
-    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>Shortfall After</th><th>People Lifted</th><th class="txt">Plain Takeaway</th></tr></thead>
+    <thead><tr><th scope="col">Policy Option</th><th scope="col">Public Cost / Yr</th><th scope="col">Shortfall After</th><th scope="col">People Lifted</th><th scope="col" class="txt">Plain Takeaway</th></tr></thead>
     <tbody><tr class="tbl-grp"><td colspan="5">Direct Public-Service Programs (Levers 2-7 -- incremental drops below the 38.58% baseline)</td></tr>
 <tr><td><strong>PhilHealth 10%-OOP health cap (Lever 2)</strong></td><td>PHP 93.3B</td><td>38.44%</td><td>157k</td><td class="txt">Caps family medical bills at 10% of spending (~PHP 0.86 in family value per PHP 1 of net public cost).</td></tr>
 <tr><td><strong>Public childcare / ECCD for kids under 6 (Lever 3)</strong></td><td>PHP 78.4B</td><td>37.97%</td><td>699k</td><td class="txt">Helps second earners and solo parents work more (~PHP 1.47 in family value per PHP 1 of net public cost).</td></tr>
@@ -191,11 +208,11 @@
 <tr><td><strong>PHP 50B targeted cash + disability grant (Lever 7)</strong></td><td>PHP 50.0B</td><td>37.74%</td><td>961k</td><td class="txt">Extra PHP 1,000/mo for disability homes plus cash top-up (~PHP 1.55 in family value per PHP 1 of net public cost).</td></tr>
 <tr class="tbl-total"><td><strong>Combined public services package (Levers 2-7)</strong></td><td>PHP 391.7B</td><td>34.67%</td><td>4.5M</td><td class="txt">Combines all 6 public-service programs above (Levers 2-7; excludes fortification and wage hike) (~PHP 1.43 in family value per PHP 1 of net public cost).</td></tr>
 <tr class="tbl-grp"><td colspan="5">Employer-Paid Wage Policy (separate from the public-services package)</td></tr>
-<tr><td><strong>+PHP 100/day minimum wage hike (Lever 8b)</strong></td><td>PHP 0 (employer-paid)</td><td>35.57%</td><td>3.4M</td><td class="txt">Strongest single lift without public fiscal spending; models 30% informal spillover and Kaitz job-loss risk (~PHP 0.87 in family value per PHP 1 of employer/economic cost).</td></tr>
+<tr><td><strong>+PHP 100/day minimum wage hike (Lever 8b)</strong></td><td>Employer-paid (excl. public payroll &amp; price pass-through)</td><td>35.57%</td><td>3.4M</td><td class="txt">Strongest single lift without public fiscal spending; models 30% informal spillover and Kaitz job-loss risk (~PHP 0.87 in family value per PHP 1 of employer/economic cost).</td></tr>
 <tr class="tbl-grp"><td colspan="5">Baseline Protection Already Built Into the 38.58% Floor (Not an Additional Drop)</td></tr>
-<tr><td><strong>Enriching staple food: rice, flour, oil (Lever 1, RA 8976)</strong></td><td>PHP 3.0B</td><td>38.58% (baseline)</td><td>10.2M kept above floor (averted; already in baseline)</td><td class="txt">Already built into the 38.58% baseline (without fortification, shortfall would be 47.53%). More than pays for itself in saved health &amp; nutrition costs (SW-MVPF = inf).</td></tr></tbody>
+<tr><td><strong>Enriching staple food: rice, flour, oil (Lever 1, RA 8976)</strong></td><td>PHP 3.0B</td><td>38.58% (baseline)</td><td>10.2M kept above floor (averted; already in baseline)</td><td class="txt">Already built into the 38.58% baseline (without fortification, shortfall would be 47.53%). Modeled diet-cost gap avoided (~PHP 403.0B/yr on PHP 3.0B/yr outlay) far exceeds program cost.</td></tr></tbody>
   </table></div>
-  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP 391.72B, rounded to PHP 391.7B). The combined lift (4.5M) exceeds the sum of individual Lever 2-7 lifts (4.2M) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households). Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP 391.72B, rounded to PHP 391.7B). The combined lift (4.5M) exceeds the sum of individual Lever 2-7 lifts (4.2M) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>
@@ -205,5 +222,5 @@
     </div>
   </div>
 </div></main>
-<footer><div class="wrap"><p style="margin:0;">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report &amp; figures: CC-BY-4.0).</p></div></footer>
+<footer><div class="wrap"><p style="margin:0;">Updated 2026-12-25. Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0).</p></div></footer>
 </body></html>

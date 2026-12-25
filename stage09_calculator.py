@@ -16,7 +16,7 @@ def to_ascii(s: str) -> str:
     return s.encode("ascii", "xmlcharrefreplace").decode("ascii")
 
 
-def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_SITE_URL) -> str:
+def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_SITE_URL, date_str: str = "2026-12-25") -> str:
     basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
     lw = pd.read_csv(out_dir / "d6_regional_living_wage.csv")
     shortfall = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
@@ -121,9 +121,10 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
     )
     og_url = f"{base_url}/calculator.html"
     og_img = f"{base_url}/figures/fig2_dignified_basket_10pillars.png"
+    escaped_date = html_mod.escape(date_str, quote=True)
 
     calc_html = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
 <link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
 <meta property="og:type" content="website">
@@ -138,19 +139,26 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
 <title>Interactive Dignified Living Cost &amp; Living Wage Calculator | Philippines 2025-2026</title>
 <style>
 {base_css}
+  .skip-link {{ position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }}
+  .skip-link:focus {{ position:fixed; left:0.75rem; top:0.75rem; width:auto; height:auto; padding:0.55rem 0.9rem; background:var(--navy); color:#fff; z-index:1000; border-radius:4px; font-weight:700; text-decoration:none; }}
+  .sr-only {{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }}
   .calc-grid {{ display:grid; grid-template-columns:360px 1fr; gap:1.5rem; align-items:start; }}
   @media (max-width:860px) {{ .calc-grid {{ grid-template-columns:1fr; }} }}
   .panel {{ background:#fff; border:1px solid var(--border); border-radius:8px; padding:1.2rem; }}
-  .panel h3 {{ margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }}
+  .panel h2 {{ font-family:inherit; margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }}
+  .calc-fieldset {{ border:0; padding:0; margin:0 0 0.75rem; min-width:0; }}
+  .calc-fieldset legend {{ font-size:0.74rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); font-weight:700; margin-bottom:0.45rem; padding:0; }}
   .field {{ margin-bottom:0.85rem; }}
-  .field label {{ display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }}
+  .field label, .group-lbl {{ display:block; font-size:0.81rem; font-weight:700; color:var(--muted); margin-bottom:0.25rem; }}
   .field select, .field input[type=number] {{ width:100%; padding:0.45rem 0.6rem; border:1px solid #cbd5e1; border-radius:5px; font-size:0.9rem; color:var(--ink); background:#fff; }}
   .mem-grid {{ display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; }}
   .mem-grid .field {{ margin-bottom:0.4rem; }}
   .presets {{ display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.75rem; }}
   .presets button {{ padding:0.3rem 0.55rem; font-size:0.75rem; border:1px solid #cbd5e1; background:var(--tint); color:var(--navy); border-radius:4px; cursor:pointer; font-weight:600; }}
   .presets button:hover {{ border-color:var(--blue); background:#e0f2fe; }}
-  .toggle-row {{ display:flex; align-items:center; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }}
+  .toggle-row {{ display:flex; align-items:flex-start; gap:0.5rem; font-size:0.82rem; margin-bottom:0.45rem; cursor:pointer; }}
+  .toggle-row input[type=checkbox] {{ margin-top:0.2rem; flex-shrink:0; }}
+  .stat-hint {{ color:var(--muted); font-size:0.75rem; font-style:italic; }}
   .out-kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.8rem; margin-bottom:1.2rem; }}
   .okpi {{ background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.75rem 0.9rem; }}
   .okpi.teal {{ border-top-color:var(--teal); }} .okpi.coral {{ border-top-color:var(--coral); }} .okpi.amber {{ border-top-color:var(--amber); }}
@@ -165,60 +173,75 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   @media (max-width:700px) {{ .two-col {{ grid-template-columns:1fr; }} }}
 </style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Interactive Client-Side Tool &middot; Zero Server Calls</div>
   <h1>Philippine Dignified Living Cost &amp; Living Wage Calculator</h1>
-  <p class="subtitle">Estimate 10-pillar household budgets and 2025 RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a></div>
+  <p class="subtitle">Estimate 2025-2026 10-pillar household budgets and RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
+  <nav class="meta" aria-label="Primary"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><span>Updated {escaped_date}</span><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main><div class="wrap">
+<main id="main-content"><div class="wrap">
   <div class="calc-grid">
     <div class="panel">
-      <h3>Household &amp; Policy Inputs</h3>
-      <div class="field"><label for="regn">Region (18 PSGC 2025 Regions)</label><select id="regn"></select></div>
-      <div class="two-col">
-        <div class="field"><label for="urb">Area</label><select id="urb"><option value="1">Urban</option><option value="2">Rural</option></select></div>
-        <div class="field"><label for="year">Price Year</label><select id="year"><option value="2025">2025 (Base)</option><option value="2026">2026 (DLS-CPI Proj.)</option></select></div>
-      </div>
-      <div class="field"><label>Quick Archetype Presets</label>
-        <div class="presets">
-          <button type="button" data-p="single">Single 1A</button>
-          <button type="button" data-p="solo1">Solo + 1C</button>
-          <button type="button" data-p="couple">Couple 2A</button>
-          <button type="button" data-p="fam4">Family 2A+2C</button>
-          <button type="button" data-p="fam5">Family 2A+3C</button>
-          <button type="button" data-p="senior">Seniors 2x65+</button>
+      <h2 id="inputs-heading">Household &amp; Policy Inputs</h2>
+      <fieldset class="calc-fieldset">
+        <legend>Location &amp; Price Year</legend>
+        <div class="field"><label for="regn">Region (18 PSGC 2025 Regions)</label><select id="regn"></select></div>
+        <div class="two-col">
+          <div class="field"><label for="urb">Area</label><select id="urb"><option value="1">Urban</option><option value="2">Rural</option></select></div>
+          <div class="field"><label for="year">Price Year</label><select id="year"><option value="2025">2025 (Base)</option><option value="2026">2026 (DLS-CPI Proj.)</option></select></div>
         </div>
-      </div>
-      <div class="mem-grid">
-        <div class="field"><label for="m_am">Adult M</label><input id="m_am" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_af">Adult F</label><input id="m_af" type="number" min="0" max="8" value="1"></div>
-        <div class="field"><label for="m_sr">Senior 65+</label><input id="m_sr" type="number" min="0" max="6" value="0"></div>
-        <div class="field"><label for="m_c0">Child &lt;6</label><input id="m_c0" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_c6">Child 6-14</label><input id="m_c6" type="number" min="0" max="6" value="1"></div>
-        <div class="field"><label for="m_tn">Teen 15-17</label><input id="m_tn" type="number" min="0" max="6" value="0"></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="tenure">Housing Tenure</label><select id="tenure"><option value="owner">Owner/RENTVAL</option><option value="renter">Cash Renter</option></select></div>
-        <div class="field"><label for="tier">Security Tier</label><select id="tier"><option value="dlf">Dignified Floor (+5%)</option><option value="srl">Shock-Resilient</option></select></div>
-      </div>
-      <div class="two-col">
-        <div class="field"><label for="diet">Diet Standard</label><select id="diet"><option value="fort">Palatable RA 8976</option><option value="unfort">Palatable Unfortified</option><option value="raw">Raw MILP Corner</option></select></div>
-        <div class="field"><label for="earners">Earners (FTE)</label><select id="earners"><option value="emp">Regional Emp. FTE</option><option value="1">1.0 (Single)</option><option value="2">2.0 (Dual)</option></select></div>
-      </div>
-      <div class="field"><label for="hh_inc">Optional: Your Monthly HH Income (PHP)</label><input id="hh_inc" type="number" min="0" step="500" placeholder="e.g. 25000"></div>
-      <h3 style="margin-top:1rem;">Special Needs, Climate &amp; Policy What-If</h3>
-      <div class="field"><label for="pwd_mode">PWD Extra-Cost Track (Dual-Track)</label><select id="pwd_mode"><option value="none">None</option><option value="obs">Observed Composite SoL</option><option value="dml">DML Asset/Housing SoL</option><option value="gsr_mod">Track 2 GSR Moderate Adult (+25%)</option><option value="gsr_sev">Track 2 GSR Severe Adult (+45%)</option><option value="gsr_child">Track 2 GSR Child w/ Disability (+55%)</option></select></div>
-      <label class="toggle-row"><input type="checkbox" id="chk_cool"> Mastrucci et al. (2021) Tropical Cooling Add-on</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_stat26"> Apply Sept 28, 2026 LTFRB Fare &amp; CY 2026 MWSS Water Hikes</label>
-      <label class="toggle-row"><input type="checkbox" id="chk_childcare"> Working-Parent Childcare Add-on (if child &lt;6)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_cc"> Policy: Public Childcare / ECCD (kids &lt;6 care relief)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_tr"> Policy: Commuter Transit Pass (-30% fare)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ph"> Policy: PhilHealth Zero-Balance (-50% routine OOP)</label>
-      <label class="toggle-row"><input type="checkbox" id="pol_ut"> Policy: Lifeline Elec + PHP 300 LPG Voucher</label>
+      </fieldset>
+      <fieldset class="calc-fieldset">
+        <legend>Household Composition</legend>
+        <div class="field"><div class="group-lbl" id="presets_lbl">Quick Archetype Presets</div>
+          <div class="presets" role="group" aria-labelledby="presets_lbl">
+            <button type="button" data-p="single">Single 1A</button>
+            <button type="button" data-p="solo1">Solo + 1C</button>
+            <button type="button" data-p="couple">Couple 2A</button>
+            <button type="button" data-p="fam4">Family 2A+2C</button>
+            <button type="button" data-p="fam5">Family 2A+3C</button>
+            <button type="button" data-p="senior">Seniors 2x65+</button>
+          </div>
+        </div>
+        <div class="mem-grid">
+          <div class="field"><label for="m_am">Adult M</label><input id="m_am" type="number" min="0" max="8" value="1"></div>
+          <div class="field"><label for="m_af">Adult F</label><input id="m_af" type="number" min="0" max="8" value="1"></div>
+          <div class="field"><label for="m_sr">Senior 65+</label><input id="m_sr" type="number" min="0" max="6" value="0"></div>
+          <div class="field"><label for="m_c0">Child &lt;6</label><input id="m_c0" type="number" min="0" max="6" value="1"></div>
+          <div class="field"><label for="m_c6">Child 6-14</label><input id="m_c6" type="number" min="0" max="6" value="1"></div>
+          <div class="field"><label for="m_tn">Teen 15-17</label><input id="m_tn" type="number" min="0" max="6" value="0"></div>
+        </div>
+      </fieldset>
+      <fieldset class="calc-fieldset">
+        <legend>Housing, Diet &amp; Earners</legend>
+        <div class="two-col">
+          <div class="field"><label for="tenure">Housing Tenure</label><select id="tenure"><option value="owner">Owner/RENTVAL</option><option value="renter">Cash Renter</option></select></div>
+          <div class="field"><label for="tier">Security Tier</label><select id="tier"><option value="dlf">Dignified Floor (+5%)</option><option value="srl">Shock-Resilient</option></select></div>
+        </div>
+        <div class="two-col">
+          <div class="field"><label for="diet">Diet Standard</label><select id="diet"><option value="fort">Palatable RA 8976</option><option value="unfort">Palatable Unfortified</option><option value="raw">Raw MILP Corner</option></select></div>
+          <div class="field"><label for="earners">Earners (FTE)</label><select id="earners"><option value="emp">Regional Emp. FTE</option><option value="1">1.0 (Single)</option><option value="2">2.0 (Dual)</option></select></div>
+        </div>
+        <div class="field"><label for="hh_inc">Optional: Your Monthly HH Income (PHP)</label><input id="hh_inc" type="number" min="0" step="500" placeholder="e.g. 25000"></div>
+      </fieldset>
+      <h2 id="policy-heading" style="margin-top:1rem;">Special Needs, Climate &amp; Policy What-If</h2>
+      <fieldset class="calc-fieldset" style="margin-bottom:0;">
+        <legend class="sr-only">Special Needs, Climate &amp; Policy What-If</legend>
+        <div class="field"><label for="pwd_mode">PWD Extra-Cost Track (Dual-Track)</label><select id="pwd_mode"><option value="none">None</option><option value="obs">Observed Composite SoL</option><option value="dml">DML Asset/Housing SoL</option><option value="gsr_mod">Track 2 GSR Moderate Adult (+25%)</option><option value="gsr_sev">Track 2 GSR Severe Adult (+45%)</option><option value="gsr_child">Track 2 GSR Child w/ Disability (+55%)</option></select></div>
+        <label class="toggle-row"><input type="checkbox" id="chk_cool"><span>Mastrucci et al. (2021) Tropical Cooling Add-on</span></label>
+        <label class="toggle-row"><input type="checkbox" id="chk_stat26"><span>Apply Sept 28, 2026 LTFRB Fare &amp; CY 2026 MWSS Water Hikes <span id="stat26_hint" class="stat-hint"></span></span></label>
+        <label class="toggle-row"><input type="checkbox" id="chk_childcare"><span>Working-Parent Childcare Add-on (if child &lt;6)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_cc"><span>Policy: Public Childcare / ECCD (kids &lt;6 care relief)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_tr"><span>Policy: Commuter Transit Pass (-30% fare)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_ph"><span>Policy: PhilHealth 10%-OOP Cap Proxy (-50% routine OOP; simplified proxy for Lever 2)</span></label>
+        <label class="toggle-row"><input type="checkbox" id="pol_ut"><span>Policy: Lifeline Elec + PHP 300 LPG Voucher</span></label>
+      </fieldset>
     </div>
 
-    <div>
+    <div aria-live="polite">
+      <div id="zero_hh_warn" class="callout" role="alert" style="display:none;margin-top:0;border-left-color:var(--coral);background:#fef2f2;"></div>
+
       <div class="out-kpis">
         <div class="okpi"><div class="okpi-lbl">Net Dignified Monthly</div><div class="okpi-val" id="o_net_mo">-</div><div class="okpi-sub" id="o_net_yr">-</div></div>
         <div class="okpi teal"><div class="okpi-lbl">Gross Living Wage / Earner</div><div class="okpi-val" id="o_gross_mo">-</div><div class="okpi-sub" id="o_gross_day">-</div></div>
@@ -229,24 +252,27 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
       <div id="income_status" class="callout" style="display:none;margin-top:0;"></div>
 
       <div class="panel" style="margin-bottom:1.2rem;">
-        <h3>10-Pillar Monthly Budget Breakdown</h3>
+        <h2 id="pillars-heading">10-Pillar Monthly Budget Breakdown</h2>
         <div class="bar-stack" id="bar_stack"></div>
         <div class="table-wrap" style="margin:0;">
-          <table id="tbl_pillars"><thead><tr><th>Pillar</th><th>Monthly (PHP)</th><th>Annual (PHP)</th><th>Share</th></tr></thead><tbody></tbody></table>
+          <table id="tbl_pillars"><caption>Monthly and annual 10-pillar household budget breakdown (PHP)</caption><thead><tr><th scope="col">Pillar</th><th scope="col">Monthly (PHP)</th><th scope="col">Annual (PHP)</th><th scope="col">Share</th></tr></thead><tbody></tbody></table>
         </div>
       </div>
 
       <div class="panel">
-        <h3>2025 Statutory Tax &amp; Contribution Wedge (Per Earner, Monthly)</h3>
+        <h2 id="tax-heading">2025 Statutory Tax &amp; Contribution Wedge (Per Earner, Monthly)</h2>
         <div class="table-wrap" style="margin:0;">
-          <table id="tbl_tax"><thead><tr><th>Component</th><th>Employee (EE)</th><th>Employer (ER)</th><th>Statutory Basis</th></tr></thead><tbody></tbody></table>
+          <table id="tbl_tax"><caption>Monthly statutory employee and employer contributions per earner (PHP)</caption><thead><tr><th scope="col">Component</th><th scope="col">Employee (EE)</th><th scope="col">Employer (ER)</th><th scope="col">Statutory Basis</th></tr></thead><tbody></tbody></table>
         </div>
-        <p style="font-size:0.78rem;color:var(--muted);margin:0.7rem 0 0;">Daily rates shown at 26.08 workdays/month (NWPC 313-day 6-day week factor). Official PSA line &amp; DEPDev PHP 20k/mo benchmarks are included for reference. No user input leaves your browser.</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin:0.7rem 0 0;">Daily rates shown at 26.08 workdays/month (NWPC 313-day 6-day week factor). Official PSA poverty line benchmark is shown when you enter a monthly household income above. No user input leaves your browser.</p>
       </div>
     </div>
   </div>
 </div></main>
-<footer><div class="wrap">Philippine Dignified Living Cost Project (2026) &middot; Data baked from frozen PSADA-compliant pipeline CSVs.</div></footer>
+<footer><div class="wrap">
+  Philippine Dignified Living Cost Project (2026) &middot; Updated {escaped_date} &middot; Data baked from frozen PSADA-compliant pipeline CSVs.<br>
+  <strong>About / Cite &amp; Verify:</strong> Full code, pipeline scripts, and derived CSVs are published at <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">https://github.com/KingSSIBAL/ph-dignified-living</a>. License: Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0.
+</div></footer>
 <script>
 const D = {data_json};
 const COLORS = ["#0284c7","#0f172a","#0d9488","#dc2626","#d97706","#7c3aed","#2563eb","#db2777","#64748b","#94a3b8"];
@@ -321,8 +347,14 @@ function recalc() {{
   }}
   const urb = urbEl.value;
   const yr = document.getElementById("year").value;
+  const statEl = document.getElementById("chk_stat26");
+  const statHint = document.getElementById("stat26_hint");
+  const isYr26 = (yr === "2026");
+  statEl.disabled = !isYr26;
+  statHint.textContent = isYr26 ? "" : "(requires 2026 Price Year)";
+  const applyStat26 = isYr26 && statEl.checked;
   const s = D.strata[rg + "_" + urb] || D.strata[rg + "_1"];
-  const infl = yr === "2026" ? s.infl_25_26 : 1.0;
+  const infl = isYr26 ? s.infl_25_26 : 1.0;
 
   const posInt = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
   const am = posInt("m_am");
@@ -331,7 +363,21 @@ function recalc() {{
   const c0 = posInt("m_c0");
   const c6 = posInt("m_c6");
   const tn = posInt("m_tn");
-  const nTot = Math.max(1, am + af + sr + c0 + c6 + tn);
+  const rawTot = am + af + sr + c0 + c6 + tn;
+  const zeroWarn = document.getElementById("zero_hh_warn");
+  if (rawTot === 0) {{
+    zeroWarn.textContent = "Please enter at least 1 household member (adults, seniors, or children) to calculate a budget.";
+    zeroWarn.style.display = "block";
+    ["o_net_mo", "o_gross_mo", "o_nwpc_ratio", "o_er_cost"].forEach(id => document.getElementById(id).textContent = "-");
+    ["o_net_yr", "o_gross_day", "o_nwpc_sub", "o_fte_sub"].forEach(id => document.getElementById(id).textContent = "Add at least 1 member");
+    document.getElementById("bar_stack").replaceChildren();
+    document.querySelector("#tbl_pillars tbody").replaceChildren();
+    document.querySelector("#tbl_tax tbody").replaceChildren();
+    document.getElementById("income_status").style.display = "none";
+    return;
+  }}
+  zeroWarn.style.display = "none";
+  const nTot = rawTot;
   const nKidsSch = c6 + tn;
   const nAdults = am + af + sr;
 
@@ -345,14 +391,21 @@ function recalc() {{
   const p2 = (tenure === "renter" ? s.p2_housing_renter : s.p2_housing_owner) * Math.pow(nTot / 4, 0.35) * infl;
   const utilScale = Math.pow(nTot / 4, 0.45);
   let p3 = s.p3_utilities * utilScale * infl;
-  if (document.getElementById("chk_stat26").checked && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * utilScale * (D.mwss_hike_25_26 || 0);
+  // mwss_hike_25_26 = bill_2026 / bill_2025 - 1 from signed MWSS-RO CY 2025-2026 tariffs
+  // is already a nominal 2025->2026 peso delta on 2025 base water s.p3_water (avoiding
+  // double-compounding infl), unlike p3_cooling_addon and pol_ut which are 2025-peso
+  // amounts scaled by infl.
+  if (applyStat26 && (rg === "13" || rg === "3" || rg === "4")) p3 += (s.p3_water || 0) * utilScale * (D.mwss_hike_25_26 || 0);
   if (document.getElementById("chk_cool").checked) p3 += (s.p3_cooling_addon || 0) * utilScale * infl;
   if (document.getElementById("pol_ut").checked) p3 = Math.max(0, p3 - (0.25 * (s.p3_elec || s.p3_utilities * 0.50) * utilScale + 300) * infl);
-  const hMult = (sr > 0 && (am + af) === 0) ? 2.10 * Math.pow(sr / 2.0, 0.70) : Math.pow(nTot / 4, 0.70);
+  const nKidsAll = c0 + c6 + tn;
+  const hMult = (sr > 0 && (am + af) === 0)
+    ? 2.10 * Math.pow(sr / 2.0, 0.70) + (nKidsAll > 0 ? Math.pow(nKidsAll / 4.0, 0.70) : 0)
+    : Math.pow(nTot / 4.0, 0.70);
   let p4 = s.p4_health * hMult * infl;
   if (document.getElementById("pol_ph").checked) p4 *= 0.50;
   let p5 = s.p5_transport * Math.pow(Math.max(1, nAdults * 0.8 + nKidsSch * 0.25) / 2.1, 0.75) * infl;
-  if (document.getElementById("chk_stat26").checked) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
+  if (applyStat26) p5 *= (1.0 + (D.ltfrb_hike_25_26 || 0));
   if (document.getElementById("pol_tr").checked) p5 *= 0.70;
   let p6 = (nKidsSch > 0 ? s.p6_education * (nKidsSch / 2.0) : 0) * infl;
   let ccAdd = 0;
@@ -388,7 +441,7 @@ function recalc() {{
   document.getElementById("o_net_mo").textContent = php(netMo);
   document.getElementById("o_net_yr").textContent = php(netMo * 12) + "/yr (" + nTot + " pax)";
   document.getElementById("o_gross_mo").textContent = php(gRes.gross);
-  document.getElementById("o_gross_day").textContent = php(daily26) + "/day @26d";
+  document.getElementById("o_gross_day").textContent = php(daily26) + "/day @26.08d";
   document.getElementById("o_nwpc_ratio").textContent = ratio.toFixed(2) + "x";
   document.getElementById("o_nwpc_sub").textContent = "NWPC 2025: PHP " + Math.round(s.nwpc_daily) + "/d";
   document.getElementById("o_er_cost").textContent = php(gRes.er_cost);

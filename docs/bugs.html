@@ -1,5 +1,16 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.">
+<link rel="canonical" href="https://kingssibal.github.io/ph-dignified-living/bugs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Verification &amp; Audit Log | Philippine Dignified Living Cost">
+<meta property="og:description" content="Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.">
+<meta property="og:url" content="https://kingssibal.github.io/ph-dignified-living/bugs.html">
+<meta property="og:image" content="https://kingssibal.github.io/ph-dignified-living/figures/fig1_living_standards_ladder.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Verification &amp; Audit Log | Philippine Dignified Living Cost">
+<meta name="twitter:description" content="Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.">
+<meta name="twitter:image" content="https://kingssibal.github.io/ph-dignified-living/figures/fig1_living_standards_ladder.png">
 <title>Verification &amp; Audit Log | Philippine Dignified Living Cost</title>
 <style>    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
     * { box-sizing:border-box; }
@@ -40,16 +51,21 @@
     .refs { font-size:0.85rem; line-height:1.58; }
     .refs p { padding-left:2rem; text-indent:-2rem; margin:0 0 0.55rem; overflow-wrap:anywhere; }
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
+    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
+    .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
+    .skip-link:focus { left:0; color:#fff; text-decoration:none; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <div class="kicker">Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026)</div>
   <h1>Verification &amp; Audit Log</h1>
   <p class="subtitle">Code, schema, statistical anchor, tax parity, and Crossref DOI audit notes.</p>
-  <div class="meta"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a></div>
+  <nav class="meta" aria-label="Primary"><span>Updated 2026-12-25</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html">License</a><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main><div class="wrap"><p>All pipeline, schema, statistical, numerical, and documentation issues detected and resolved during build:</p>
+<main id="main-content"><div class="wrap"><p>All pipeline, schema, statistical, numerical, and documentation issues detected and resolved during build:</p>
 <p>1. <strong>DuckDB <code>FIES_PUF_2025_Volume1.CSV</code> String Coercion (<code>BinderException</code>):</strong></p>
 <ul>
 <li><em>Issue:</em> DuckDB auto-typed <code>TOINC</code> as <code>VARCHAR</code> when sampling the first 20k rows, raising <code>Cannot compare values of type VARCHAR and type INTEGER_LITERAL</code>.</li>
@@ -117,7 +133,7 @@
 <ul>
 <li>Fixed regex truncation of parenthesized Elsevier DOI <code>10.1016/0304-3878(92)90001-P</code> and replaced unresolvable SSRN DOI with Levy Institute WP PDF URL for Zacharias (2011). Expanded bibliography now verifies <code>41/41</code> DOIs HTTP 200 in <code>data/fetched/verified_dois.csv</code>.</li>
 </ul>
-<h2>v2.0 Audit and Fixes</h2>
+<h2 id="v2-0-audit-and-fixes">v2.0 Audit and Fixes</h2>
 <p>14. <strong>Stage 01 NOAA IBTrACS Basin Filter (<code>0 storms</code> -&gt; <code>531 storms</code>):</strong></p>
 <ul>
 <li><em>Issue:</em> HDX&#x27;s <code>ibtracs_all_list_v04r01.csv</code> encodes <code>BASIN</code> as <code>&#x27;Western North Pacific&#x27;</code> (not <code>&#x27;WP&#x27;</code>) and contains a units header row (<code>degrees_north</code>, <code>kts</code>).</li>
@@ -170,7 +186,7 @@
 <ul>
 <li>Applied modular audit-fixes patch splitting out <code>ph_tax_2025.py</code> (exact piecewise centavo inversion across SSS MSC and Pag-IBIG discontinuities), <code>stage01_external.py</code>, <code>stage01_manual.py</code>, <code>stage07_policy.py</code>, and <code>stage09_calculator.py</code>, plus <code>sql_ident</code>/<code>sql_path</code>/<code>atomic_path</code>, HTML XSS escaping and safe DOM rendering, and <code>py_compile</code> + expanded tests (<code>14/14 PASS</code>).</li>
 <li>Fixed three issues surfaced during verification and refresh: (a) escaped <code>&quot;\\u00b7&quot;</code> in <code>stage09_calculator.py</code> so <code>document.createTextNode</code> renders a middle dot rather than literal <code>&amp;#183;</code>; (b) restored dropped <code>rg</code> and removed redundant <code>* 12.0 * ((fs / 4.0) ** 0.73)</code> after <code>attach_basket_col(...)</code> in <code>06_living_wage_and_archetypes.py</code>; (c) upgraded treated-only <code>Moderate PWD</code> / <code>Severe PWD</code> subgroups in <code>06b_intrahousehold_dml_and_rif_wages.py</code> from pooled AIPW <code>phi</code> to a 5-fold PSU-grouped Doubly-Robust ATT vs. non-PWD controls (<code>+3.65%</code>, SE <code>0.90</code>; <code>+2.85%</code>, SE <code>0.79</code>).</li>
-<li>Re-ran Stages <code>04</code>, <code>04b</code>, <code>06</code>, <code>06b</code>, <code>07</code>, <code>08</code>, and <code>09</code> against <code>D:\Depdev\</code>: weighted <code>q40</code>/<code>q60</code> cutoffs updated Lever 5 (<code>-0.87 pp</code>), Lever 6 (<code>-1.21 pp</code>), and Lever 9 Package (<code>-3.91 pp</code>, <code>4.45M</code> lifted, <code>PHP 391.7B/yr</code>, <code>SW-MVPF=1.43</code>); consistent gross-bill Lever 8b MVPF is <code>0.871</code> (<code>SW-MVPF=0.871</code>); Theorem 4.2 WDRO LP at <code>PHP 150B</code> improves 2026 OOS deficit (<code>PHP 423.33B</code> vs. SAA <code>PHP 423.95B</code>); weighted DFL/KDE updated synthetic panel (<code>32.88%</code> chronic) and informal/formal median RIF gap (<code>15.8%</code> unexplained).</li>
+<li>Re-ran Stages <code>04</code>, <code>04b</code>, <code>06</code>, <code>06b</code>, <code>07</code>, <code>08</code>, and <code>09</code> against <code>&lt;LOCAL_DATA_DIR&gt;</code>: weighted <code>q40</code>/<code>q60</code> cutoffs updated Lever 5 (<code>-0.87 pp</code>), Lever 6 (<code>-1.21 pp</code>), and Lever 9 Package (<code>-3.91 pp</code>, <code>4.45M</code> lifted, <code>PHP 391.7B/yr</code>, <code>SW-MVPF=1.43</code>); consistent gross-bill Lever 8b MVPF is <code>0.871</code> (<code>SW-MVPF=0.871</code>); Theorem 4.2 WDRO LP at <code>PHP 150B</code> improves 2026 OOS deficit (<code>PHP 423.33B</code> vs. SAA <code>PHP 423.95B</code>); weighted DFL/KDE updated synthetic panel (<code>32.88%</code> chronic) and informal/formal median RIF gap (<code>15.8%</code> unexplained).</li>
 </ul>
 <ul>
 <li><strong>NDHS 2022 integration:</strong> added <code>stage01_ndhs.py</code> (HR/PR/IR weighted regional aggregates + ADM1-bounded PIP spatial aggregation of <code>PHGE81FL</code>/<code>PHGC81FL</code> into <code>e1_ndhs_2022_spatial_112dom.csv</code>), <code>d2_ndhs_apis_crosscheck.csv</code>, <code>d5_ndhs_health_access.csv</code>, and <code>d7_ndhs_spatial_sae_validation.csv</code> (3 zero-error DHS GIS covariates in Stage 07 Spatial SAR FH); fixed Stage 01 <code>--skip-external-fetch</code> so local feeds refresh the ledger; raw DHS files (<code>PH*DT/</code>, <code>PH*FL/</code>, <code>PHGE*</code>, <code>PHGC*</code>) git-ignored. Note: NDHS 2022 has no anthropometry/anemia variables (all missing).</li>
@@ -187,5 +203,8 @@
 <li>Refined Stage 07 annualized Dec 2026 Meralco run-rate stress test to use empirical FIES Vol. 2 stratum electricity share of <code>HOUSING_WATER</code>, Meralco core franchise provinces (<code>NCR</code>, Bulacan, Cavite, Laguna, Rizal, Lucena City), and Jan-Nov 2026 YTD baseline matching CPI.</li>
 <li>Typed <code>d3_external_benchmark_validation.csv</code> (<code>check_type</code>: <code>ours_vs_external</code> / <code>external_trend</code> / <code>external_context</code>), fixed BIR swap/ratio and Sakay GTFS cross-unit ratio, read off-NCR &amp; MIMAROPA tariffs dynamically from <code>d1_regional_utility_tariffs_2025.csv</code>; refactored <code>d5_philhealth_claims_oop_audit.csv</code> to typed columns (<code>difference</code> / <code>difference_unit</code>, PNHA 2024 <code>PHP 615.16B</code> / <code>42.7%</code>, <code>None</code> guards); hardened <code>stage01_agencies.py</code> (<code>claims_months</code>/<code>fs_months</code>, <code>ifm_expense_php_b</code>, <code>~11.4%</code> eff. VAT + <code>0.37</code> UC/FiT-All, partial-CSV guards); polished Table 3 (<code>PHP 5.6M</code>, <code>vs 2025 avg</code>), header kicker, <code>MANUAL_DATASETS_NEEDED.md</code> formatting, <code>d2_nea_electrification_crosscheck.csv</code> <code>scope_note</code>, and expanded <code>tests/test_invariants.py</code>.</li>
 </ul></div></main>
-<footer><div class="wrap">Code: MIT License. Report &amp; figures: CC-BY-4.0. Built strictly from PSADA-compliant summary CSVs.</div></footer>
+<footer><div class="wrap">
+  <p>Updated 2026-12-25 &middot; Companion pages: <a href="index.html">Main Report</a> &middot; <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
+  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">https://github.com/KingSSIBAL/ph-dignified-living</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
+</div></footer>
 </body></html>
