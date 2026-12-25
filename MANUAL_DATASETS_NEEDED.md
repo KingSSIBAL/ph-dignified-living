@@ -2,7 +2,9 @@
 
 All active feeds run in Stage 01 (`01_fetch_and_benchmarks.py`, ledger: `data/fetched/e1_external_fetch_status.csv`, 21 active `OK`/`OK_LOCAL` rows + 4 `MANUAL` rows = 25 rows):
 - 13 live Tier-1 open data feeds (`OK`): PSA OpenSTAT `PO_2024`, `OWS 2024`, `PNHA`, `CMRPI`; HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, `EM-DAT` PHL; NOAA `IBTrACS` (531 storms); HuggingFace `BIR Zonal Values`; World Bank `PIP` + FAO/WB `CoHD`; WHO/UNICEF JMP WASH & Nutrition (WB WDI API); Sakay `GTFS` NCR.
-- 7 official agency sources ingested locally (`8 OK_LOCAL` rows from `<LOCAL_DATA_DIR>` and git-ignored cache):
+
+Local official agency sources ingested (7 sources, `8 OK_LOCAL` rows from `<LOCAL_DATA_DIR>` and git-ignored cache):
+
 - MWSS-RO Signed Water Tariffs (`mwss_ro_tariffs`, 8 PDFs, CY 2023-2026) -> `e1_mwss_ro_water_tariffs_2023_2026.csv` (NCR 15 m3 avg: 2025 = PHP 449.77 / PHP 29.98/m3, 2026 = PHP 476.79 / PHP 31.79/m3)
 - LTFRB Official Fare Guides (`ltfrb_fare_matrices`, 8 official PDFs, 2025 & Sept 28, 2026) -> `e1_ltfrb_fare_matrices_2025_2026.csv` (8 commuter modes, 20% RA 11314 student/PWD discounts)
 - BSP Residential Real Estate Price Index (`bsp_rrepi`, `rrepi.xls` + Technical Notes) -> `e1_bsp_rrepi_2016_2024.csv` (667 rows: 2016-2024 annual & quarterly; 2021->2024 NCR `+18.8%`, AONCR `+22.6%`)

@@ -325,7 +325,7 @@ def _render_md_page(
 <main id="main-content" tabindex="-1"><div class="wrap">{body}</div></main>
 <footer><div class="wrap">
   <p>Updated {safe_date} &middot; Companion pages: <a href="index.html">Main Report</a> &middot; <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
-  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
+  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
 </div></footer>
 </body></html>""")
 
@@ -678,7 +678,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
 <header><div class="wrap">
   <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds &middot; 7 Local Sources (8 OK_LOCAL Feeds)</div>
   <h1>The Cost of a Dignified Life in the Philippines (2021-2026)</h1>
-  <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces and HUCs. Combines Rao &amp; Min (2018) Decent Living Standards and Anker living-income costing with spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
+  <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces and HUCs. The study pairs Rao &amp; Min (2018) Decent Living Standards and Anker living-income costing with spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <nav class="meta" aria-label="Primary">
     <span>Updated {safe_date}</span>
     <a href="index.html" aria-current="page">Main Report</a>
@@ -709,7 +709,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </div>
 
   <h2 id="executive-summary">1. Executive Summary &amp; Headline Findings</h2>
-  <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>{inc25['cum_p0_psa_pct']:.2f}%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds, replicated using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong> (2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) puts nearly two in five Filipinos below a dignified living floor. The basket uses palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules:</p>
+  <p>Official Philippine poverty lines measure a minimum survival bundle. In 2025, <strong>{inc25['cum_p0_psa_pct']:.2f}%</strong> of the population fell below PSA <code>tab16</code> poverty thresholds, replicated using <code>MEM_RFACT</code> across <strong>499,213 FIES households</strong> (2021-2025). Costing a full Decent Living Standards basket (Rao &amp; Min, 2018) puts nearly two in five Filipinos below a dignified living floor. The basket uses palatable RA 8976-fortified PDRI-2018 diets, 2025 DOE regional LPG prices, FIES Vol. 1-2 housing, utility, and commute data, APIS 2019-2022 material indicators, and 2025 statutory tax schedules. Headline findings:</p>
   <ul>
     <li><strong>5-Rung Living Standards Ladder (2025, PCINC, theta = 0.73):</strong> {inc25['cum_p0_psa_pct']:.2f}% official poor, <strong>{inc25['p0_dlf_eoscale_pct'] - inc25['cum_p0_psa_pct']:.2f} pp</strong> above PSA PT yet below the Dignified Living Floor, and <strong>{100.0 - inc25['p0_srl_pct']:.2f}%</strong> above the shock-resilient line (aggregate dignity deficit: <strong>PHP {inc25['national_dignity_deficit_php_b']:,.1f}B/yr</strong>).</li>
     <li><strong>Non-Monetary Material Deprivation (APIS 2022, N = 43,517):</strong> Only <strong>{core_ok:.2f}%</strong> meet all 4 core physical pillars (durable shelter, safe water, private sanitation, electricity) and just <strong>{all10:.2f}%</strong> meet all 10 DLS indicators.</li>
@@ -763,7 +763,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
 </div></main>
 <footer><div class="wrap">
   <p>Updated {safe_date} &middot; Companion pages: <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
-  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
+  <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
 </div></footer>
 </body></html>"""
     return _ascii(page)

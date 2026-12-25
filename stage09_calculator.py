@@ -267,7 +267,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   </div>
 </div></main>
 <footer><div class="wrap">
-  Philippine Dignified Living Cost Project (2026) &middot; Updated {escaped_date} &middot; Data baked from frozen PSADA-compliant pipeline CSVs.<br>
+  Philippine Dignified Living Cost Project (2026) &middot; Updated {escaped_date} &middot; Data built from frozen PSADA-compliant pipeline CSVs.<br>
   <strong>About / Cite &amp; Verify:</strong> Full code, pipeline scripts, and derived CSVs are published at <a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">https://github.com/KingSSIBAL/ph-dignified-living</a>. License: Code: MIT; Report, figures &amp; derived CSVs: CC-BY-4.0.
 </div></footer>
 <script>
