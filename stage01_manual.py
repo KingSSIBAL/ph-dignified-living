@@ -1,4 +1,4 @@
-"""Stage 1 local manual dataset parsers (BSP RREPI, MWSS-RO water tariffs, LTFRB fare matrices)."""
+"""Stage 1 local manual dataset parsers (BSP RREPI, MWSS-RO water tariffs, LTFRB fare matrices, NDHS 2022 aggregates)."""
 from __future__ import annotations
 
 import warnings
@@ -245,6 +245,16 @@ def ingest_local_manual_datasets(depdev_dir: Path, out_dir: Path) -> dict[str, d
             "local_file": "e1_ltfrb_fare_matrices_2025_2026.csv",
             "note": f"Parsed {len(found_ltfrb)} official LTFRB PDFs (eff. Sept 28, 2026; 10km Trad PUJ PHP 23.75->26.00, +9.5%)",
         }
+
+    # D. NDHS 2022 (DHS Program; aggregates only, raw microdata & coordinates never written)
+    from stage01_ndhs import build_ndhs_2022, build_ndhs_2022_spatial
+
+    ndhs = build_ndhs_2022(depdev_dir, manual_dir, out_dir)
+    if ndhs is not None:
+        local_ok["ndhs_2022"] = ndhs
+    ndhs_sp = build_ndhs_2022_spatial(depdev_dir, manual_dir, out_dir)
+    if ndhs_sp is not None:
+        local_ok["ndhs_2022_spatial"] = ndhs_sp
 
     return local_ok
 

@@ -27,3 +27,11 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# DHS Program raw recodes (terms of use: no redistribution)
+*.DTA
+*.dta
+PH*DT/
+PH*FL/
+PHGE*
+PHGC*

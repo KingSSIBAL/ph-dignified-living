@@ -11,6 +11,7 @@ The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 
 - Served from `docs/` via GitHub Pages alongside `summary.html`, `roadmap.html`, `manual-datasets.html`, `methodology.html`, `data-policy.html`, `bugs.html`, and `license.html`.
 
 - **Literature & Open Data Roadmap:** [LITERATURE_AND_DATA_ROADMAP.md](LITERATURE_AND_DATA_ROADMAP.md) (1959-2026 literature matrix & open data inventory)
+- **NDHS 2022 (DHS Program):** local `PH*82DT`, `PHGE81FL`, and `PHGC81FL` files in `D:\Depdev\` are aggregated by `stage01_ndhs.py` (domain/regional aggregates only; raw files git-ignored), cross-checked against APIS (`d2_ndhs_apis_crosscheck.csv`, `d5_ndhs_health_access.csv`), and integrated into Stage 07 Spatial SAR SAE (`e1_ndhs_2022_spatial_112dom.csv`, `d7_ndhs_spatial_sae_validation.csv`)
 - **Manual Datasets Needed (Blocked/Restricted Portals):** [MANUAL_DATASETS_NEEDED.md](MANUAL_DATASETS_NEEDED.md) (clickable links for all WAF/403 & PSADA/registration datasets)
 
 ## Headline Results (v2.0 Build, 2025-2026)
@@ -31,7 +32,7 @@ The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 
 | **Housing RIM & Imputed-Rent Illusion** | **22.0% renter RIM** | All HH RIM `29.0%`; imputed-rent illusion `PSA +3.42 pp / DLF +6.81 pp`; Kutty `0.04%` |
 | **Health Shocks (2025 Revised SDG 3.8.2)** | **28.65% / CHE10 4.90%** | Cylus `CTP40` `25.36%`; OOP pushes `2.07 pp` below DLF; Vol. 2 CHE>10% `43.9%` meds / `34.7%` inpatient |
 | **PWD Extra Cost (Dual-Track + DML/DR-Learner)** | **`+2.19%` / `+7.76%` DML** | Asset/Housing SoL `+8.13%` (DML `+7.76%`, Q1 `+3.93%` to Q5 `+14.17%`); DR-ATT mod `+3.65%`, sev `+2.85%`; Track 2 GSR `+25%/+45%/+55%` |
-| **Spatial SAR Fay-Herriot SAE (`112` domains)** | **59/112 SEs cut** | `rho=0.450` (`p=0.00056`), `LORO R2=0.370`, med CV `5.86% -> 5.56%`, external PO_2024+RWI+BIR |
+| **Spatial SAR Fay-Herriot SAE (`112` domains)** | **65/112 SEs cut** | `rho=0.455` (`p=0.00117`), `LORO R2=0.532`, med CV `5.86% -> 5.52%`, external PO_2024+RWI+BIR+NDHS GIS |
 | **DLS-CPI 2025->2026 & Crisis Microsim** | **`+5.78%` / `+3.75 pp` P0** | Regional-weighted `71` months; HH-specific `P0_DLF` shock `+3.75 pp` (vs. uniform `+4.15 pp`) |
 | **Top MVPF Lever & Dignity Package** | **Fortif. `MVPF = inf`** | Levers 2-7 package: `-3.91 pp` (`4.45M` lifted, `PHP 391.7B/yr`, `SW-MVPF=1.43`); Lever 8b MW: `SW-MVPF=0.87` |
 

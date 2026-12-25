@@ -510,7 +510,7 @@ def fig13_sae_choropleth(d: Path, fd: Path) -> None:
     ssum = pd.read_csv(d / "d7_sae_summary.csv").iloc[0]
     fig.text(0.05, 0.945, "Sub-Dignity Geography of the Philippines (2025): 112 Atomic Provinces & HUCs", fontsize=13.5, fontweight="bold", color=NAVY)
     fig.text(0.05, 0.915, f"Spatial Arcsin-REML Fay-Herriot SAE (external Census 2024 + Meta RWI + BIR Zonal covariates). Matched {len(val_map)} domains; gray = unmapped island/gap.", fontsize=8.4, color=SLATE)
-    fig.text(0.05, 0.025, f"Sources: HDX COD-AB PHL (2025/2026 PSGC), FIES-LFS 2025, PSA OpenSTAT PO_2024, Meta RWI, BIR Zonal Values. rho={ssum['spatial_rho']:.3f}.", fontsize=7.8, color=SLATE)
+    fig.text(0.05, 0.025, f"Sources: HDX COD-AB PHL (2025/2026 PSGC), FIES-LFS 2025, PSA OpenSTAT PO_2024, Meta RWI, BIR Zonal Values, NDHS 2022 GIS. rho={ssum['spatial_rho']:.3f}.", fontsize=7.8, color=SLATE)
     _save(fig, fd, "fig13_sae_choropleth_map.png")
 
 

@@ -552,6 +552,67 @@ def _write_jmp_wash_calibration(out_dir: Path, df_nat: pd.DataFrame) -> None:
     print(f"[02] Wrote d2_jmp_wash_calibration.csv ({len(out)} rows vs live WB/JMP PHL)")
 
 
+def _write_ndhs_crosscheck(out_dir: Path, d: pd.DataFrame) -> None:
+    """Cross-validate APIS 2022 DLS pillars against NDHS 2022 (DHS Program) weighted aggregates, national + 18 regions."""
+    nd_p = out_dir / "e1_ndhs_2022_regional_indicators.csv"
+    if not nd_p.exists():
+        return
+    nd = pd.read_csv(nd_p)
+    nd = nd[nd["area"] == "Total"].set_index(["indicator", "regn"])
+    pairs = [
+        ("Durable shelter materials", "dls_shelter_mat", d["dls_shelter_mat"], "finished_all3", ""),
+        ("Safe/basic water", "dls_safe_water", d["dls_safe_water"], "water_basic", "APIS also requires sufficiency; NDHS basic = improved and <=30 min"),
+        ("Sanitation + hygiene", "dls_sanitation_hygiene", d["dls_sanitation_hygiene"], "sanitation_hygiene", ""),
+        ("Electricity", "I8_electricity", (d["I8"] == 1).astype(float), "electricity", ""),
+        ("Electricity + fridge", "dls_energy_appliance", d["dls_energy_appliance"], "elec_fridge", ""),
+        ("Sleeping density", "dls_bed_density_ok", d["dls_bed_density_ok"], "sleeping_density_ok", ""),
+        ("PhilHealth coverage", "G13_PHEALTH_covered", d["G13_PHEALTH"].isin([1, 2]).astype(float), "philhealth_covered", "unit differs: APIS household vs NDHS persons"),
+    ]
+    w_all = d["pop_w"].to_numpy(dtype=float)
+    st_all = d["REG"].astype(int).to_numpy()
+    cl_all = d["psu_id"].to_numpy()
+    regn_all = d["regn_18"].to_numpy()
+    rows = []
+    for pillar, a_key, a_ser, n_key, note in pairs:
+        v_all = a_ser.to_numpy(dtype=float)
+        for rg in [0] + list(REGN_18_ORDER):
+            if rg == 0:
+                m = np.ones(len(d), dtype=bool)
+            elif rg == 18:
+                m = np.isin(regn_all, [6, 7])
+            else:
+                m = regn_all == rg
+            ok = m & np.isfinite(v_all) & np.isfinite(w_all) & (w_all > 0)
+            if not ok.any() or (n_key, rg) not in nd.index:
+                continue
+            a_val = weighted_mean(v_all[ok], w_all[ok]) * 100.0
+            a_se = taylor_se_ratio(v_all[ok] * w_all[ok], w_all[ok], st_all[ok], cl_all[ok]) * 100.0
+            nr = nd.loc[(n_key, rg)]
+            n_val, n_se = float(nr["value_pct"]), float(nr["se_pp"])
+            gap = a_val - n_val
+            se_gap = float(np.sqrt(a_se ** 2 + n_se ** 2)) if np.isfinite(n_se) else np.nan
+            z = gap / se_gap if (np.isfinite(se_gap) and se_gap > 0) else np.nan
+            rows.append({
+                "pillar": pillar, "apis_indicator": a_key, "ndhs_indicator": n_key, "regn": rg,
+                "region_short": "Philippines" if rg == 0 else REGN_SHORT_MAP[rg],
+                "apis_2022_pct": round(a_val, 2), "apis_se_pp": round(a_se, 2),
+                "ndhs_2022_pct": round(n_val, 2) if np.isfinite(n_val) else np.nan, "ndhs_se_pp": round(n_se, 2) if np.isfinite(n_se) else np.nan,
+                "gap_pp": round(gap, 2) if np.isfinite(gap) else np.nan,
+                "z_gap": round(z, 2) if np.isfinite(z) else np.nan,
+                "significant_5pct": int(abs(z) > 1.96) if np.isfinite(z) else 0,
+                "region_rank_spearman": np.nan, "note": note,
+            })
+    out = pd.DataFrame(rows)
+    for pillar in out["pillar"].unique():
+        sub = out[(out["pillar"] == pillar) & (out["regn"] != 0)]
+        rho = sub["apis_2022_pct"].corr(sub["ndhs_2022_pct"], method="spearman") if len(sub) >= 5 else np.nan
+        out.loc[out["pillar"] == pillar, "region_rank_spearman"] = round(float(rho), 3) if np.isfinite(rho) else np.nan
+        nat = out[(out["pillar"] == pillar) & (out["regn"] == 0)].iloc[0]
+        print(f"[02] NDHS vs APIS {pillar}: APIS {nat['apis_2022_pct']:.1f}% vs NDHS {nat['ndhs_2022_pct']:.1f}% (gap {nat['gap_pp']:+.1f} pp), regional Spearman {rho:.2f}")
+    atomic_to_csv(out, out_dir / "d2_ndhs_apis_crosscheck.csv", index=False)
+    print(f"[02] Wrote d2_ndhs_apis_crosscheck.csv ({len(out)} rows)")
+
+
 def main() -> None:
     args = parse_cli("Stage 2: APIS 2019-2022 Rao-Min DLS Scorecard, PAVA Capability Curves & Disaster Audit.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
@@ -563,6 +624,7 @@ def main() -> None:
     df_dis = _build_disaster_coping(d, out_dir)
     _build_trends_19_22(depdev_dir, d, out_dir)
     _write_jmp_wash_calibration(out_dir, df_nat)
+    _write_ndhs_crosscheck(out_dir, d)
     print("[02] National DLS core ok:", df_nat.loc[df_nat["indicator"] == "dls_core_ok", "achieved_pop_pct"].iloc[0], "%")
     print("[02] National disaster hit:", df_dis.loc[df_dis["regn"] == 0, "pct_disaster_hit"].iloc[0], "%, climate surcharge:", df_dis.loc[df_dis["regn"] == 0, "climate_surcharge_pct"].iloc[0], "%")
 

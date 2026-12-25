@@ -354,6 +354,9 @@ def _run_external_fetchers(depdev_dir: Path, out_dir: Path, skip: bool = False) 
     status_path = out_dir / "e1_external_fetch_status.csv"
     local_ok = ingest_local_manual_datasets(depdev_dir, out_dir)
     if skip and status_path.exists():
+        prev = pd.read_csv(status_path)
+        prev = prev[~prev["dataset_id"].isin(list(local_ok))]
+        atomic_to_csv(pd.concat([prev, pd.DataFrame(list(local_ok.values()))], ignore_index=True), status_path, index=False)
         print(f"[01] Skipping external HTTP fetch (--skip-external-fetch); refreshed {len(local_ok)} local manual feeds")
         return
     cache_dir = external_cache_dir()

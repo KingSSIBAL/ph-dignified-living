@@ -287,6 +287,81 @@ def _extract_refs_html() -> str:
     return "\n".join(f"<p>{_inline_md(p)}</p>" for p in paras)
 
 
+def _ndhs_html(out_dir: Path) -> tuple[str, str]:
+    """Return (Table 3 diagnostic rows, Table 4 HTML) for NDHS 2022 vs APIS 2022; empty strings if inputs are missing."""
+    xc_p = out_dir / "d2_ndhs_apis_crosscheck.csv"
+    ha_p = out_dir / "d5_ndhs_health_access.csv"
+    if not xc_p.exists():
+        return "", ""
+    xc = pd.read_csv(xc_p)
+
+    def f(x: float) -> str:
+        return "n/a" if pd.isna(x) else f"{float(x):.1f}"
+
+    nat = xc[xc["regn"] == 0].set_index("pillar")
+    rows = ""
+    if {"Safe/basic water", "Sanitation + hygiene"} <= set(nat.index):
+        w, s = nat.loc["Safe/basic water"], nat.loc["Sanitation + hygiene"]
+        med = xc.drop_duplicates("pillar")["region_rank_spearman"].median()
+        rows += (
+            "<tr><td>NDHS 2022 vs APIS 2022 cross-check</td>"
+            f"<td>Water gap {w['gap_pp']:+.1f} pp; sanitation+hygiene gap {s['gap_pp']:+.1f} pp</td>"
+            f"<td>Median regional Spearman = {med:.2f} across {xc['pillar'].nunique()} pillars (APIS minus NDHS)</td></tr>\n"
+        )
+    tbl4 = ""
+    if ha_p.exists():
+        ha = pd.read_csv(ha_p)
+        n = ha[ha["regn"] == 0].iloc[0]
+        reg = ha[ha["regn"] != 0]
+        rho = reg["ndhs_distance_barrier_pct"].corr(reg["sdg382_2025_pop_pct"], method="spearman")
+        rows += (
+            "<tr><td>NDHS 2022 health access</td>"
+            f"<td>PhilHealth {f(n['ndhs_philhealth_pct'])}% persons; ANC4+ {f(n['ndhs_anc4plus_pct'])}%; facility delivery {f(n['ndhs_facility_delivery_pct'])}%</td>"
+            f"<td>Distance barrier {f(n['ndhs_distance_barrier_pct'])}% of women; Spearman with 2025 SDG 3.8.2 = {rho:.2f}</td></tr>\n"
+        )
+        hmap = ha.set_index("regn")
+    else:
+        hmap = None
+    sp_p = out_dir / "d7_ndhs_spatial_sae_validation.csv"
+    if sp_p.exists():
+        sp = pd.read_csv(sp_p)
+        n_matched = int(sp["ndhs_n_clusters"].notna().sum())
+        med_cl = float(sp["ndhs_n_clusters"].median()) if n_matched else 0.0
+        r_w = float(sp["r_eblup_ndhs_wealth"].iloc[0])
+        rho_w = float(sp["rho_eblup_ndhs_wealth"].iloc[0])
+        r_cc = float(sp["r_eblup_clean_cook"].iloc[0])
+        rows += (
+            "<tr><td>NDHS 2022 spatial SAE &amp; validation (112 dom.)</td>"
+            f"<td>{n_matched}/112 domains (med. {med_cl:.0f} clusters); r(EBLUP, wealth) = {r_w:.2f} (rho = {rho_w:.2f})</td>"
+            f"<td>3 DHS GIS covariates (aridity, LST, travel time) added to Spatial SAR FH; r(clean cook) = {r_cc:.2f}; 2-10km GPS displacement caveat</td></tr>\n"
+        )
+    pillars = ["Safe/basic water", "Sanitation + hygiene", "Durable shelter materials", "PhilHealth coverage"]
+    body = []
+    order = sorted(xc["regn"].unique(), key=lambda r: (r != 0, list(REGN_ORDER_LOCAL).index(r) if r in REGN_ORDER_LOCAL else 99))
+    for rg in order:
+        sub = xc[xc["regn"] == rg].set_index("pillar")
+        name = "Philippines" if rg == 0 else str(sub["region_short"].iloc[0])
+        cells = []
+        for p in pillars:
+            if p in sub.index:
+                cells.append(f"<td>{f(sub.loc[p, 'apis_2022_pct'])} / {f(sub.loc[p, 'ndhs_2022_pct'])}</td>")
+            else:
+                cells.append("<td>n/a</td>")
+        fd = f(hmap.loc[rg, "ndhs_facility_delivery_pct"]) if hmap is not None and rg in hmap.index else "n/a"
+        db = f(hmap.loc[rg, "ndhs_distance_barrier_pct"]) if hmap is not None and rg in hmap.index else "n/a"
+        body.append(f"<tr><td>{html_mod.escape(name)}</td>{''.join(cells)}<td>{fd}</td><td>{db}</td></tr>")
+    tbl4 = (
+        "<div class=\"table-wrap\"><table>\n"
+        "<caption>Table 4. NDHS 2022 vs APIS 2022 regional cross-check (% of population or women; APIS / NDHS). NIR is a pooled W. and C. Visayas proxy. NDHS aggregates only.</caption>\n"
+        "<thead><tr><th>Region</th><th>Safe/basic water</th><th>Sanitation + hygiene</th><th>Durable shelter</th><th>PhilHealth</th><th>NDHS facility delivery</th><th>NDHS distance barrier</th></tr></thead>\n"
+        f"<tbody>{''.join(body)}</tbody>\n</table></div>"
+    )
+    return rows, tbl4
+
+
+REGN_ORDER_LOCAL = [0, 13, 14, 1, 2, 3, 4, 17, 5, 6, 18, 7, 8, 9, 10, 11, 12, 16, 19]
+
+
 def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     ns = pd.read_csv(out_dir / "d3_national_pillar_summary.csv")
     lad = pd.read_csv(out_dir / "d4_living_standards_ladder.csv")
@@ -311,6 +386,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     m26 = pd.read_csv(out_dir / "d7_2026_col_crisis_microsim.csv").iloc[0]
     wd_top = pd.read_csv(out_dir / "d7_wdro_optimal_policy_portfolio.csv")
     wd_150 = wd_top[(wd_top["budget_php_b"] == 150.0) & (wd_top["mode"] == "WDRO_Robust")].iloc[0]
+    ndhs_diag_rows, ndhs_table4 = _ndhs_html(out_dir)
 
     dlf4 = float(ns.loc[ns["pillar_key"] == "dlf_4_owner_mo", "national_4pax_mo"].iloc[0])
     srl4 = float(ns.loc[ns["pillar_key"] == "srl_4_owner_mo", "national_4pax_mo"].iloc[0])
@@ -435,7 +511,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     <li><strong>5-Rung Living Standards Ladder (2025, PCINC, theta = 0.73):</strong> {inc25['cum_p0_psa_pct']:.2f}% official poor, <strong>{inc25['p0_dlf_eoscale_pct'] - inc25['cum_p0_psa_pct']:.2f} pp</strong> above PSA PT yet below the Dignified Living Floor, and <strong>{100.0 - inc25['p0_srl_pct']:.2f}%</strong> achieving shock-resilient security (aggregate dignity deficit: <strong>PHP {inc25['national_dignity_deficit_php_b']:,.1f}B/yr</strong>).</li>
     <li><strong>Non-Monetary Material Deprivation (APIS 2022, N = 43,517):</strong> Only <strong>{core_ok:.2f}%</strong> meet all 4 core physical pillars (durable shelter, safe water, private sanitation, electricity) and just <strong>{all10:.2f}%</strong> achieve all 10 DLS indicators simultaneously.</li>
     <li><strong>Housing and Health Pressures:</strong> Excluding imputed rent raises official poverty by <strong>+{hph['imputed_rent_illusion_psa_pp']:.2f} pp</strong> and sub-dignity share by <strong>+{hph['imputed_rent_illusion_dlf_pp']:.2f} pp</strong>. Stone/Ballesteros Residual Income Shelter Poverty hits <strong>{hph['renter_rim_shelter_poor_pct']:.1f}%</strong> of renters (all HHs <strong>{hph['all_rim_shelter_poor_pct']:.1f}%</strong>). Out-of-pocket health shocks push <strong>{che25['dropped_below_dlf_pp']:.2f} pp</strong> below the Dignified Floor (revised 2025 SDG 3.8.2: <strong>{che25['sdg382_2025_pop_pct']:.2f}%</strong>; CHE &gt;10%: <strong>{che25['che10_pop_pct']:.2f}%</strong>).</li>
-    <li><strong>Spatial SAR Small-Area Estimation (112 Atomic Provinces/HUCs):</strong> Using zero-error external covariates (<code>PO_2024</code>, Meta RWI, BIR zonal values), Spatial SAR Fay-Herriot Arcsin-REML (<code>rho={sae_d['spatial_rho']:.3f}</code>, LRT <code>p={sae_d['spatial_lrt_p']:.5f}</code>, <code>LORO R2={sae_d['loro_r2_external']:.3f}</code>) shrinks SEs in <strong>{int(sae_s['n_se_reduced'])}/{int(sae_s['n_domains'])}</strong> domains (median CV {sae_s['median_cv_direct_pct']:.2f}% &rarr; {sae_s['median_cv_eblup_pct']:.2f}%).</li>
+    <li><strong>Spatial SAR Small-Area Estimation (112 Atomic Provinces/HUCs):</strong> Using zero-error external covariates (<code>PO_2024</code>, Meta RWI, BIR zonal values, NDHS 2022 GIS), Spatial SAR Fay-Herriot Arcsin-REML (<code>rho={sae_d['spatial_rho']:.3f}</code>, LRT <code>p={sae_d['spatial_lrt_p']:.5f}</code>, <code>LORO R2={sae_d['loro_r2_external']:.3f}</code>) shrinks SEs in <strong>{int(sae_s['n_se_reduced'])}/{int(sae_s['n_domains'])}</strong> domains (median CV {sae_s['median_cv_direct_pct']:.2f}% &rarr; {sae_s['median_cv_eblup_pct']:.2f}%).</li>
     <li><strong>128-Fork Specification Curve (Simonsohn 2020):</strong> Across all 2<sup>7</sup> = 128 combinations (incl. Mastrucci cooling), 2025 sub-dignity spans <strong>{mv['p0_pct'].min():.2f}% to {mv['p0_pct'].max():.2f}%</strong> (median <strong>{scj['obs_median_p0_pct']:.2f}%</strong>, <code>{int(scj['n_distinct'])}/128</code> distinct, joint <code>p={scj['joint_p_median']:.4f}</code>).</li>
     <li><strong>Cross-Survey Fusion, Dynamics &amp; Intrahousehold Equity:</strong> Brunckhorst (2026) HiGHS LP fusion bounds joint sub-DLF &amp; 2+ DLS deprivations at <strong>[{fus_nat['joint_lb_pct']:.1f}%, {fus_nat['joint_ub_pct']:.1f}%]</strong>. Dang-Lanjouw (2023) synthetic panels (<code>2023-&gt;2025</code>) find <strong>{syn_nat['chronic_sub_dlf_pct']:.1f}%</strong> chronic, <strong>{syn_nat['upward_escape_pct']:.1f}%</strong> escape, <strong>{syn_nat['downward_slippage_pct']:.1f}%</strong> slippage. LPW/Calvi assignable clothing (100% Vol. 2 join) estimates shares M <strong>{lpw_all.iloc[0]['lpw_resource_share']:.3f}</strong> / W <strong>{lpw_all.iloc[1]['lpw_resource_share']:.3f}</strong> / C <strong>{lpw_all.iloc[2]['lpw_resource_share']:.3f}</strong>.</li>
   </ul>
@@ -469,11 +545,13 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
       <tr><td>DML / DR-Learner PWD Extra Cost</td><td>+{dml_all['extra_cost_pct']:.2f}% (SE {dml_all['se_extra_cost_pct']:.2f})</td><td>5-fold PSU-grouped Asset/Housing SoL; Track 2 GSR +25/+45/+55%</td></tr>
       <tr><td>2026 CoL Crisis &amp; WDRO Portfolio</td><td>+{m26['uniform_dls_infl_25_26_pct']:.2f}% infl / +{m26['delta_p0_hh_specific_pp']:.2f} pp P0</td><td>WDRO PHP 150B OOS deficit = PHP {wd_150['deficit_2026_oos_php_b']:.2f}B/yr</td></tr>
       <tr><td>Post-Sept 2026 Statutory Shock</td><td>P0_DLF = {m26.get('p0_dlf_2026_statutory_shock_pct', m26['p0_dlf_2026_hh_specific_pct']):.2f}% ({m26.get('delta_p0_statutory_vs_base_pp', m26['delta_p0_hh_specific_pp']):+.2f} pp)</td><td>LTFRB +{m26.get('ltfrb_2026_fare_hike_pct', 0.0):.1f}% + MWSS +{m26.get('mwss_2026_water_hike_pct', 0.0):.1f}% (+{m26.get('extra_persons_statutory_shock_k', 0.0):.0f}k vs CPI)</td></tr>
+      {ndhs_diag_rows}
     </tbody>
   </table></div>
+  {ndhs_table4}
 
   <h2>6. Key Limitations &amp; Manual Datasets</h2>
-  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); only 5 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA compliance.</p>
+  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); NDHS 2022 (DHS Program; weighted aggregates only, no anthropometry or anemia biomarkers in the 2022 round) is integrated locally; only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA and DHS Program terms.</p>
 
   <h2>7. References</h2>
   <div class="refs">{refs_html}</div>

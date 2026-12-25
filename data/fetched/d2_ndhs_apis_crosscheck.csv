@@ -1,0 +1,134 @@
+pillar,apis_indicator,ndhs_indicator,regn,region_short,apis_2022_pct,apis_se_pp,ndhs_2022_pct,ndhs_se_pp,gap_pp,z_gap,significant_5pct,region_rank_spearman,note
+Durable shelter materials,dls_shelter_mat,finished_all3,0,Philippines,83.37,0.45,72.63,0.72,10.74,12.67,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,13,NCR,98.5,0.33,84.82,1.95,13.68,6.91,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,14,CAR,93.41,0.74,81.43,1.79,11.98,6.19,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,1,Ilocos,91.81,1.44,86.02,1.45,5.79,2.83,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,2,Cagayan Valley,90.23,1.29,88.71,1.51,1.52,0.76,0,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,3,Central Luzon,93.16,0.9,92.73,1.22,0.43,0.28,0,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,4,CALABARZON,93.96,0.8,90.51,1.07,3.45,2.59,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,17,MIMAROPA,65.89,2.73,59.93,2.46,5.96,1.62,0,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,5,Bicol,75.07,1.9,68.43,2.52,6.64,2.11,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,6,W. Visayas,67.5,2.01,62.23,2.2,5.27,1.77,0,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,18,NIR,72.36,1.5,59.54,1.66,12.82,5.73,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,7,C. Visayas,77.16,2.13,56.94,2.51,20.22,6.14,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,8,E. Visayas,81.84,1.82,58.36,3.21,23.48,6.36,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,9,Zamboanga,73.22,2.08,37.3,3.39,35.92,9.04,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,10,N. Mindanao,73.29,2.02,60.21,2.9,13.08,3.7,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,11,Davao,73.05,2.05,67.45,3.73,5.6,1.32,0,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,12,SOCCSKSARGEN,61.3,1.97,53.42,3.29,7.88,2.06,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,16,Caraga,77.22,1.42,53.25,2.53,23.97,8.26,1,0.647,
+Durable shelter materials,dls_shelter_mat,finished_all3,19,BARMM,70.67,3.94,40.58,3.86,30.09,5.45,1,0.647,
+Safe/basic water,dls_safe_water,water_basic,0,Philippines,91.26,0.42,97.01,0.38,-5.75,-10.13,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,13,NCR,94.51,1.12,99.15,0.42,-4.64,-3.87,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,14,CAR,88.82,1.89,94.15,1.76,-5.33,-2.06,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,1,Ilocos,96.96,1.2,99.87,0.08,-2.91,-2.42,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,2,Cagayan Valley,98.75,0.37,99.01,0.46,-0.26,-0.44,0,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,3,Central Luzon,98.18,0.4,99.6,0.16,-1.42,-3.34,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,4,CALABARZON,97.0,0.68,99.34,0.28,-2.34,-3.2,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,17,MIMAROPA,86.07,2.3,95.84,0.95,-9.77,-3.92,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,5,Bicol,84.51,2.33,92.57,2.18,-8.06,-2.53,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,6,W. Visayas,90.85,1.55,98.43,0.47,-7.58,-4.69,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,18,NIR,90.17,1.3,98.17,0.46,-8.0,-5.8,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,7,C. Visayas,89.51,2.09,97.92,0.79,-8.41,-3.76,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,8,E. Visayas,87.62,2.19,95.95,1.23,-8.33,-3.32,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,9,Zamboanga,87.14,2.04,89.04,2.51,-1.9,-0.59,0,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,10,N. Mindanao,74.12,3.14,98.93,0.33,-24.81,-7.85,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,11,Davao,91.75,1.85,97.3,0.8,-5.55,-2.75,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,12,SOCCSKSARGEN,83.21,2.4,96.09,1.47,-12.88,-4.58,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,16,Caraga,90.14,1.91,97.12,1.35,-6.98,-2.99,1,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Safe/basic water,dls_safe_water,water_basic,19,BARMM,74.66,3.71,80.65,5.09,-5.99,-0.95,0,0.75,APIS also requires sufficiency; NDHS basic = improved and <=30 min
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,0,Philippines,76.12,0.6,80.68,0.56,-4.56,-5.56,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,13,NCR,64.52,2.06,80.64,2.01,-16.12,-5.61,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,14,CAR,80.8,2.1,80.96,1.78,-0.16,-0.06,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,1,Ilocos,78.0,2.41,81.2,1.91,-3.2,-1.04,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,2,Cagayan Valley,84.17,1.41,78.54,1.78,5.63,2.48,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,3,Central Luzon,88.62,1.0,86.79,1.52,1.83,1.0,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,4,CALABARZON,81.8,1.87,91.1,1.22,-9.3,-4.17,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,17,MIMAROPA,75.21,2.36,77.4,1.48,-2.19,-0.79,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,5,Bicol,76.79,2.02,76.0,1.71,0.79,0.3,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,6,W. Visayas,79.47,2.07,81.72,1.86,-2.25,-0.81,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,18,NIR,76.32,1.42,80.2,1.36,-3.88,-1.97,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,7,C. Visayas,73.21,1.95,78.79,1.98,-5.58,-2.01,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,8,E. Visayas,72.57,3.29,80.01,1.63,-7.44,-2.02,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,9,Zamboanga,75.24,2.39,76.16,3.21,-0.92,-0.23,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,10,N. Mindanao,82.72,1.82,78.91,2.08,3.81,1.38,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,11,Davao,72.48,2.89,75.64,2.49,-3.16,-0.83,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,12,SOCCSKSARGEN,65.15,2.81,74.01,3.0,-8.86,-2.16,1,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,16,Caraga,86.82,1.39,87.27,1.66,-0.45,-0.21,0,0.653,
+Sanitation + hygiene,dls_sanitation_hygiene,sanitation_hygiene,19,BARMM,37.35,3.7,55.22,7.16,-17.87,-2.22,1,0.653,
+Electricity,I8_electricity,electricity,0,Philippines,96.01,0.22,94.88,0.62,1.13,1.72,0,0.895,
+Electricity,I8_electricity,electricity,13,NCR,99.48,0.13,99.87,0.08,-0.39,-2.56,1,0.895,
+Electricity,I8_electricity,electricity,14,CAR,97.96,0.44,98.09,0.48,-0.13,-0.19,0,0.895,
+Electricity,I8_electricity,electricity,1,Ilocos,98.96,0.34,99.1,0.62,-0.14,-0.2,0,0.895,
+Electricity,I8_electricity,electricity,2,Cagayan Valley,98.04,0.56,97.14,1.09,0.9,0.74,0,0.895,
+Electricity,I8_electricity,electricity,3,Central Luzon,98.46,0.38,98.05,0.44,0.41,0.71,0,0.895,
+Electricity,I8_electricity,electricity,4,CALABARZON,98.69,0.29,99.02,0.26,-0.33,-0.85,0,0.895,
+Electricity,I8_electricity,electricity,17,MIMAROPA,79.41,3.64,90.41,2.14,-11.0,-2.6,1,0.895,
+Electricity,I8_electricity,electricity,5,Bicol,94.84,0.74,93.04,1.06,1.8,1.39,0,0.895,
+Electricity,I8_electricity,electricity,6,W. Visayas,95.8,1.08,97.53,0.78,-1.73,-1.3,0,0.895,
+Electricity,I8_electricity,electricity,18,NIR,95.24,0.72,94.53,0.91,0.71,0.62,0,0.895,
+Electricity,I8_electricity,electricity,7,C. Visayas,94.69,0.95,91.64,1.69,3.05,1.57,0,0.895,
+Electricity,I8_electricity,electricity,8,E. Visayas,97.78,0.4,97.98,0.39,-0.2,-0.36,0,0.895,
+Electricity,I8_electricity,electricity,9,Zamboanga,92.36,1.03,91.03,2.0,1.33,0.59,0,0.895,
+Electricity,I8_electricity,electricity,10,N. Mindanao,93.19,1.11,94.93,1.18,-1.74,-1.07,0,0.895,
+Electricity,I8_electricity,electricity,11,Davao,92.69,1.08,93.42,1.45,-0.73,-0.4,0,0.895,
+Electricity,I8_electricity,electricity,12,SOCCSKSARGEN,90.28,1.73,88.62,3.42,1.66,0.43,0,0.895,
+Electricity,I8_electricity,electricity,16,Caraga,94.3,0.75,95.18,1.48,-0.88,-0.53,0,0.895,
+Electricity,I8_electricity,electricity,19,BARMM,93.35,1.45,64.02,8.7,29.33,3.33,1,0.895,
+Electricity + fridge,dls_energy_appliance,elec_fridge,0,Philippines,51.84,0.61,53.46,0.8,-1.62,-1.6,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,13,NCR,65.04,1.47,64.61,2.12,0.43,0.17,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,14,CAR,57.38,2.51,65.34,2.53,-7.96,-2.23,1,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,1,Ilocos,61.41,2.46,62.36,2.82,-0.95,-0.25,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,2,Cagayan Valley,50.44,2.23,55.59,3.0,-5.15,-1.38,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,3,Central Luzon,59.82,1.81,63.79,2.08,-3.97,-1.44,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,4,CALABARZON,66.05,2.13,66.22,2.51,-0.17,-0.05,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,17,MIMAROPA,33.44,2.32,38.27,2.97,-4.83,-1.28,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,5,Bicol,36.2,1.92,38.46,2.08,-2.26,-0.8,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,6,W. Visayas,43.29,2.04,52.52,2.22,-9.23,-3.06,1,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,18,NIR,43.26,1.44,49.82,1.85,-6.56,-2.8,1,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,7,C. Visayas,43.22,2.02,47.22,2.94,-4.0,-1.12,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,8,E. Visayas,40.52,1.9,44.83,3.88,-4.31,-1.0,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,9,Zamboanga,43.18,2.61,40.43,2.85,2.75,0.71,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,10,N. Mindanao,47.58,2.15,49.52,2.59,-1.94,-0.58,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,11,Davao,53.1,2.02,51.85,2.92,1.25,0.35,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,12,SOCCSKSARGEN,39.31,2.12,42.26,3.72,-2.95,-0.69,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,16,Caraga,43.73,1.62,48.3,2.62,-4.57,-1.48,0,0.953,
+Electricity + fridge,dls_energy_appliance,elec_fridge,19,BARMM,18.07,2.49,11.98,2.66,6.09,1.67,0,0.953,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,0,Philippines,61.35,0.52,69.1,0.64,-7.75,-9.43,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,13,NCR,54.33,1.37,63.51,2.05,-9.18,-3.72,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,14,CAR,77.73,1.55,81.37,2.16,-3.64,-1.37,0,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,1,Ilocos,71.85,2.08,78.81,2.1,-6.96,-2.35,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,2,Cagayan Valley,68.25,2.11,80.82,2.04,-12.57,-4.28,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,3,Central Luzon,61.44,1.62,72.38,1.73,-10.94,-4.62,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,4,CALABARZON,62.66,1.93,68.65,2.36,-5.99,-1.97,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,17,MIMAROPA,62.38,2.08,68.9,2.0,-6.52,-2.26,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,5,Bicol,53.35,1.55,70.31,1.67,-16.96,-7.44,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,6,W. Visayas,63.48,1.58,73.05,2.03,-9.57,-3.72,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,18,NIR,61.07,1.29,71.62,1.35,-10.55,-5.65,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,7,C. Visayas,58.7,1.93,70.23,1.76,-11.53,-4.41,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,8,E. Visayas,55.47,1.96,72.67,2.92,-17.2,-4.89,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,9,Zamboanga,66.19,1.75,57.69,2.08,8.5,3.13,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,10,N. Mindanao,61.11,1.55,68.65,1.86,-7.54,-3.11,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,11,Davao,70.73,1.38,67.48,3.58,3.25,0.85,0,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,12,SOCCSKSARGEN,60.19,1.75,74.93,2.04,-14.74,-5.48,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,16,Caraga,63.94,1.46,70.96,1.85,-7.02,-2.98,1,0.384,
+Sleeping density,dls_bed_density_ok,sleeping_density_ok,19,BARMM,52.87,3.53,44.88,2.16,7.99,1.93,0,0.384,
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,0,Philippines,84.34,0.47,70.12,0.43,14.22,22.24,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,13,NCR,89.16,0.75,76.74,1.44,12.42,7.64,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,14,CAR,88.12,1.7,78.35,0.97,9.77,5.0,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,1,Ilocos,90.76,1.17,68.61,1.7,22.15,10.74,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,2,Cagayan Valley,77.45,2.04,73.43,1.36,4.02,1.64,0,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,3,Central Luzon,86.72,1.5,75.78,1.34,10.94,5.44,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,4,CALABARZON,88.08,1.5,67.03,1.39,21.05,10.29,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,17,MIMAROPA,87.65,1.23,70.13,1.5,17.52,9.04,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,5,Bicol,84.75,1.26,74.13,1.15,10.62,6.24,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,6,W. Visayas,83.41,1.41,66.91,1.07,16.5,9.31,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,18,NIR,82.45,1.48,64.99,0.82,17.46,10.33,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,7,C. Visayas,81.5,2.57,63.14,1.24,18.36,6.43,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,8,E. Visayas,82.49,2.7,65.09,1.93,17.4,5.24,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,9,Zamboanga,82.07,2.1,68.23,1.85,13.84,4.94,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,10,N. Mindanao,86.1,1.34,68.27,1.88,17.83,7.73,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,11,Davao,80.3,1.82,79.01,1.54,1.29,0.54,0,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,12,SOCCSKSARGEN,84.54,1.68,73.81,1.74,10.73,4.44,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,16,Caraga,89.9,1.35,79.1,1.06,10.8,6.29,1,0.484,unit differs: APIS household vs NDHS persons
+PhilHealth coverage,G13_PHEALTH_covered,philhealth_covered,19,BARMM,37.75,2.35,41.44,2.82,-3.69,-1.0,0,0.484,unit differs: APIS household vs NDHS persons

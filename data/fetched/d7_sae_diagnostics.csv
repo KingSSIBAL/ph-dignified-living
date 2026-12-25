@@ -1,2 +1,2 @@
 n_domains,covariates_source,loro_r2_external,loro_r2_legacy_internal,nonspatial_su2,spatial_su2,spatial_rho,spatial_lrt_stat,spatial_lrt_p,shapiro_w_u_std,shapiro_p_u_std,skew_u_std,kurtosis_u_std,calibration_slope_dir_on_eblup
-112,"External (6 cols: pct_urban_2024, ln_pop_dens_2024, avg_hh_size_2024, rwi_mean, rwi_sd, ln_bir_zonal)",0.3703,0.733,0.020302,0.017625,0.4496,11.898,0.00056,0.9681,0.00879,-0.774,1.607,1.0094
+112,"External (9 cols: pct_urban_2024, ln_pop_dens_2024, avg_hh_size_2024, rwi_mean, rwi_sd, ln_bir_zonal, ndhs_aridity_2020, ndhs_lst_day_2020, ln_ndhs_travel)",0.5318,0.733,0.015974,0.014058,0.4551,10.531,0.00117,0.9559,0.00098,-0.74,2.472,1.0086

@@ -306,6 +306,15 @@ def _run_fay_herriot_sae(hdf: pd.DataFrame, out_dir: Path) -> None:
             br["ln_bir_zonal"] = np.log1p(np.maximum(br["bir_zonal_median_sqm"].to_numpy(float), 0.0))
             df_d = df_d.merge(br[["atomic_domain", "ln_bir_zonal"]], on="atomic_domain", how="left")
             ext_cols.append("ln_bir_zonal")
+    p_ndhs_sp = out_dir / "e1_ndhs_2022_spatial_112dom.csv"
+    ndhs_sp_df = None
+    if p_ndhs_sp.exists():
+        ndhs_sp_df = pd.read_csv(p_ndhs_sp).drop_duplicates(subset=["atomic_domain"])
+        if {"ndhs_aridity_2020", "ndhs_lst_day_2020", "ndhs_travel_min_mean"} <= set(ndhs_sp_df.columns):
+            nsp = ndhs_sp_df[["atomic_domain", "ndhs_aridity_2020", "ndhs_lst_day_2020", "ndhs_travel_min_mean"]].copy()
+            nsp["ln_ndhs_travel"] = np.log1p(np.maximum(nsp["ndhs_travel_min_mean"].to_numpy(float), 0.0))
+            df_d = df_d.merge(nsp[["atomic_domain", "ndhs_aridity_2020", "ndhs_lst_day_2020", "ln_ndhs_travel"]], on="atomic_domain", how="left")
+            ext_cols += ["ndhs_aridity_2020", "ndhs_lst_day_2020", "ln_ndhs_travel"]
 
     # Log-transform skewed density
     if "pop_density_2024" in df_d.columns:
@@ -474,6 +483,37 @@ def _run_fay_herriot_sae(hdf: pd.DataFrame, out_dir: Path) -> None:
                     jm[f"rho_spearman_{col[:12]}"] = round(float(sr), 3)
             atomic_to_csv(jm, out_dir / "d7_cchain_12city_validation.csv", index=False)
             print(f"  [07] Wrote d7_cchain_12city_validation.csv ({len(jm)} matched CCHAIN cities)")
+
+    # 112-domain NDHS 2022 spatial cross-validation (HR wealth/deprivations kept out of FH X to avoid measurement error)
+    if ndhs_sp_df is not None:
+        from scipy.stats import pearsonr, spearmanr
+        nv_cols = [
+            "atomic_domain", "ndhs_n_clusters", "ndhs_pct_pip", "ndhs_n_hh", "low_n_flag",
+            "ndhs_wealth_mean", "ndhs_clean_cook_pct", "ndhs_fin_all3_pct", "ndhs_san_basic_pct",
+            "ndhs_travel_min_mean", "ndhs_ntl_mean", "ndhs_aridity_2020", "ndhs_lst_day_2020",
+        ]
+        nv = df_out[["atomic_domain", "regn", "region_short", "n_hh", "p_direct_pct", "p_eblup_pct", "se_eblup_pp"]].merge(
+            ndhs_sp_df[[c for c in nv_cols if c in ndhs_sp_df.columns]], on="atomic_domain", how="left"
+        )
+        for src_col, tag in [
+            ("ndhs_wealth_mean", "ndhs_wealth"),
+            ("ndhs_clean_cook_pct", "clean_cook"),
+            ("ndhs_fin_all3_pct", "fin_all3"),
+            ("ndhs_travel_min_mean", "travel"),
+        ]:
+            ok = nv["p_eblup_pct"].notna() & nv[src_col].notna()
+            if int(ok.sum()) >= 5:
+                pr, _ = pearsonr(nv.loc[ok, "p_eblup_pct"], nv.loc[ok, src_col])
+                sr, _ = spearmanr(nv.loc[ok, "p_eblup_pct"], nv.loc[ok, src_col])
+                nv[f"r_eblup_{tag}"] = round(float(pr), 3)
+                nv[f"rho_eblup_{tag}"] = round(float(sr), 3)
+            else:
+                nv[f"r_eblup_{tag}"] = np.nan
+                nv[f"rho_eblup_{tag}"] = np.nan
+        atomic_to_csv(nv, out_dir / "d7_ndhs_spatial_sae_validation.csv", index=False)
+        n_match = int(nv["ndhs_n_clusters"].notna().sum())
+        med_cl = float(nv["ndhs_n_clusters"].median()) if n_match else 0.0
+        print(f"  [07] Wrote d7_ndhs_spatial_sae_validation.csv ({n_match}/{len(nv)} matched, med {med_cl:.0f} clusters/dom): r(EBLUP, wealth)={nv['r_eblup_ndhs_wealth'].iloc[0]:.3f} (rho={nv['rho_eblup_ndhs_wealth'].iloc[0]:.3f})")
 
     n_red = int((df_out["se_eblup_pp"] < df_out["se_direct_pp"]).sum())
     summary = pd.DataFrame([{

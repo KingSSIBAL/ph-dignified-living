@@ -13,10 +13,11 @@ wb_pip_and_cohd,OK,23,https://api.worldbank.org/pip/v1/pip?country=PHL&format=js
 sakay_gtfs_ncr,OK,2,https://github.com/sakayph/gtfs,e1_sakay_gtfs_summary.csv,"1717 routes, 4858 stops"
 wb_jmp_wash_nutrition,OK,127,https://api.worldbank.org/v2/country/PHL/indicator/SH.H2O.SMDW.ZS;SH.H2O.SMDW.UR.ZS;SH.H2O.SMDW.RU.ZS;SH.H2O.BASW.ZS;SH.STA.SMSS.ZS;SH.STA.SMSS.UR.ZS;SH.STA.SMSS.RU.ZS;SH.STA.BASS.ZS;SH.STA.HYGN.ZS;SH.STA.HYGN.UR.ZS;SH.STA.HYGN.RU.ZS;SH.STA.STNT.ZS;SH.STA.WAST.ZS;SH.ANM.ALLW.ZS?source=2&format=json&per_page=500&date=2015:2025,e1_wb_jmp_wash_nutrition_phl.csv,14 JMP WASH & nutrition indicators (2015-2024) via WB WDI API
 bsp_rrepi,OK_LOCAL,667,https://www.bsp.gov.ph/,e1_bsp_rrepi_2016_2024.csv,"Parsed rrepi.xls: 2021->2024 NCR +18.8% (148.6->176.6), AONCR +22.6% (132.8->162.8)"
-mwss_ro_tariffs,OK_LOCAL,10,https://ro.mwss.gov.ph/,e1_mwss_ro_water_tariffs_2023_2026.csv,"Signed PDFs (4 core + 2023-24): NCR 15m3 avg 2025=PHP 449.77 (29.98/m3), 2026=PHP 476.79 (+6.01%)"
-ltfrb_fare_matrices,OK_LOCAL,8,https://ltfrb.gov.ph/,e1_ltfrb_fare_matrices_2025_2026.csv,"Parsed 8 official LTFRB PDFs (eff. Sept 28, 2026; 10km Trad PUJ PHP 23.75->26.00, +9.5%)"
 erc_ec_tariffs,MANUAL,0,https://presyo.icsc.ngo/,,ERC lacks a single 121-EC sheet (HTTP 403 / eFOI); use PRESYO-PH open tracker
-ndhs_2022,MANUAL,0,https://www.dhsprogram.com/Data/index.cfm,,DHS Program approval pending - OPTIONAL (pipeline uses APIS 2022 + FIES-LFS 2025 + live WB/JMP)
 hecs_2023,MANUAL,0,https://psa.gov.ph/psada,,PSADA microdata request required
 cph_2020_cbms_2024,MANUAL,0,https://cbms.psa.gov.ph,,PSADA license required - OPTIONAL (Stage 01 already automates PSA OpenSTAT PO_2024 for 116 domains; CPH microdata only needed for barangay-level downscaling)
 fnri_nns_2023,MANUAL,0,https://fnri.dost.gov.ph/,,eNutrition currently HTTP 500 / blocked; formal request via DOST-FNRI or eFOI
+mwss_ro_tariffs,OK_LOCAL,10,https://ro.mwss.gov.ph/,e1_mwss_ro_water_tariffs_2023_2026.csv,"Signed PDFs (4 core + 2023-24): NCR 15m3 avg 2025=PHP 449.77 (29.98/m3), 2026=PHP 476.79 (+6.01%)"
+ltfrb_fare_matrices,OK_LOCAL,8,https://ltfrb.gov.ph/,e1_ltfrb_fare_matrices_2025_2026.csv,"Parsed 8 official LTFRB PDFs (eff. Sept 28, 2026; 10km Trad PUJ PHP 23.75->26.00, +9.5%)"
+ndhs_2022,OK_LOCAL,420,https://www.dhsprogram.com/data/dataset/Philippines_Standard-DHS_2022.cfm,e1_ndhs_2022_regional_indicators.csv,"NDHS 2022 HR/PR/IR (N_hh=30,372, N_persons=128,314, N_women=27,821): PH basic water 97.0%, basic sanitation 82.5%, clean cooking 58.0%, PhilHealth 70.1%, facility delivery 89.9%; aggregates only; no anthropometry/anemia in 2022 round"
+ndhs_2022_spatial,OK_LOCAL,118,https://www.dhsprogram.com/data/dataset/Philippines_Standard-DHS_2022.cfm,e1_ndhs_2022_spatial_112dom.csv,"NDHS 2022 GPS+GIS (1,247 clusters -> 118 atomic domains, 1223/1247 exact PIP; 2-10km DHS displacement caveat; aggregates only)"

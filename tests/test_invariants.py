@@ -164,6 +164,40 @@ def test_all_e1_feeds_referenced_downstream() -> None:
         assert users, f"Unused external CSV not read by any downstream stage: {e1.name}"
 
 
+def test_ndhs_outputs_aggregate_only() -> None:
+    """NDHS 2022 outputs are weighted aggregates only (fixed schema, small row count) and internally consistent."""
+    from dls_io import REGN_18_ORDER
+
+    e1 = pd.read_csv(FETCHED / "e1_ndhs_2022_regional_indicators.csv")
+    assert list(e1.columns) == ["indicator", "label", "domain", "module", "regn", "region_short", "area",
+                                "value_pct", "se_pp", "n_unweighted", "low_n_flag", "note"]
+    assert len(e1) < 1500
+    assert {0, *REGN_18_ORDER} <= set(e1["regn"].unique())
+    v = e1["value_pct"].dropna()
+    assert ((v >= 0) & (v <= 100)).all()
+
+    xc = pd.read_csv(FETCHED / "d2_ndhs_apis_crosscheck.csv")
+    calc = (xc["apis_2022_pct"] - xc["ndhs_2022_pct"]).round(2)
+    assert ((calc - xc["gap_pp"]).abs() <= 0.011).all()
+
+    ha = pd.read_csv(FETCHED / "d5_ndhs_health_access.csv")
+    assert len(ha) == 19
+
+    sp = pd.read_csv(FETCHED / "e1_ndhs_2022_spatial_112dom.csv")
+    assert 100 <= len(sp) <= 130
+    forbidden = {"DHSID", "DHSCLUST", "LATNUM", "LONGNUM", "lat", "lon"}
+    assert not (forbidden & set(sp.columns)), f"Privacy leak in spatial CSV: {forbidden & set(sp.columns)}"
+    sae = pd.read_csv(FETCHED / "d7_sae_112_provinces.csv")
+    assert len(set(sp["atomic_domain"]) & set(sae["atomic_domain"])) >= 110
+
+    nv = pd.read_csv(FETCHED / "d7_ndhs_spatial_sae_validation.csv")
+    assert len(nv) == 112
+    assert abs(float(nv["r_eblup_ndhs_wealth"].iloc[0])) >= 0.70
+
+    sae_d = pd.read_csv(FETCHED / "d7_sae_diagnostics.csv").iloc[0]
+    assert float(sae_d["loro_r2_external"]) >= 0.45
+
+
 def test_crossref_dois_100pct_http200() -> None:
     """Verify 100% of audited Crossref DOIs returned HTTP 200."""
     v = pd.read_csv(FETCHED / "verified_dois.csv")

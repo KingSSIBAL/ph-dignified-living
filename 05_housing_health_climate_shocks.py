@@ -548,6 +548,42 @@ def _external_housing_disaster_benchmarks(out_dir: Path) -> None:
         print(f"  [05] Wrote d5_external_housing_disaster_benchmarks.csv ({len(out)} rows: CMRPI + BSP RREPI + EM-DAT)")
 
 
+def _ndhs_health_access(out_dir: Path) -> None:
+    """NDHS 2022 PhilHealth coverage, maternal-care use and distance barriers vs APIS PhilHealth and 2025 SDG 3.8.2 by region."""
+    nd_p = out_dir / "e1_ndhs_2022_regional_indicators.csv"
+    imp_p = out_dir / "d5_health_impoverishment_regions.csv"
+    if not nd_p.exists() or not imp_p.exists():
+        return
+    nd = pd.read_csv(nd_p)
+    nd = nd[nd["area"] == "Total"].set_index(["indicator", "regn"])
+
+    def _g(ind: str, rg: int, col: str = "value_pct") -> float:
+        return float(nd.loc[(ind, rg), col]) if (ind, rg) in nd.index else np.nan
+
+    rows = []
+    for rg in [0] + list(REGN_18_ORDER):
+        rows.append({
+            "regn": rg,
+            "region_short": "Philippines" if rg == 0 else REGN_SHORT_MAP[rg],
+            "ndhs_philhealth_pct": _g("philhealth_covered", rg),
+            "ndhs_philhealth_se_pp": _g("philhealth_covered", rg, "se_pp"),
+            "ndhs_anc4plus_pct": _g("anc4plus", rg),
+            "ndhs_facility_delivery_pct": _g("facility_delivery", rg),
+            "ndhs_distance_barrier_pct": _g("women_distance_barrier", rg),
+        })
+    out = pd.DataFrame(rows)
+    imp = pd.read_csv(imp_p)[["regn", "apis22_philhealth_pct", "sdg382_2025_pop_pct", "che10_pop_pct", "impoverished_psa_pp"]]
+    out = out.merge(imp, on="regn", how="left")
+    out["philhealth_gap_pp"] = (out["ndhs_philhealth_pct"] - out["apis22_philhealth_pct"]).round(2)
+    out = out[["regn", "region_short", "ndhs_philhealth_pct", "ndhs_philhealth_se_pp", "apis22_philhealth_pct", "philhealth_gap_pp",
+               "ndhs_anc4plus_pct", "ndhs_facility_delivery_pct", "ndhs_distance_barrier_pct",
+               "sdg382_2025_pop_pct", "che10_pop_pct", "impoverished_psa_pp"]]
+    atomic_to_csv(out, out_dir / "d5_ndhs_health_access.csv", index=False)
+    reg = out[out["regn"] != 0]
+    rho = reg["ndhs_distance_barrier_pct"].corr(reg["sdg382_2025_pop_pct"], method="spearman")
+    print(f"  [05] Wrote d5_ndhs_health_access.csv ({len(out)} rows); Spearman(distance barrier, SDG 3.8.2 2025) across regions = {rho:.2f}")
+
+
 def main() -> None:
     args = parse_cli("Stage 5 (v2.0): Residual Income Shelter Poverty, 4PH+HOA, 2025 SDG 3.8.2 CHE, Vol. 2 Health Decomp & Walsh-Hallegatte Climate.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
@@ -562,6 +598,7 @@ def main() -> None:
 
         _housing_and_4ph(df25, pt25_hh, df25_dlf, df25_nh_dlf, out_dir)
         _catastrophic_health(dfs, t16_map, df25_dlf, df25_p123, apis22, out_dir)
+        _ndhs_health_access(out_dir)
         _vol2_che_decomposition(con, depdev_dir, out_dir)
         _savings_and_climate(df25, out_dir)
         _external_housing_disaster_benchmarks(out_dir)
