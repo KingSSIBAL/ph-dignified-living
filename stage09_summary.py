@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from stage09_calculator import to_ascii
+from stage09_calculator import FAVICON_LINK, to_ascii
 
 DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
 DEFAULT_REPO_URL = "https://github.com/KingSSIBAL/ph-dignified-living"
@@ -74,8 +74,20 @@ _SUMMARY_CSS = """
     @media print {
       .skip-link { display:none; }
       header { background:#fff; color:#000; border-bottom:2px solid #000; }
-      figure, .kpi, .callout, .tcard, .card-box, details.dls-list { break-inside:avoid; }
+      header .kicker { color:#0369a1; }
+      header .subtitle, header .meta { color:#334155; }
+      header .meta a { color:#0369a1; }
+      header .meta a[aria-current="page"] { color:#000; }
+      header .btn-cta { background:transparent; color:#0f766e !important; border:1px solid #0f766e; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      figure, .kpi, .callout, .tcard, .card-box, details.dls-list { break-inside:avoid; page-break-inside:avoid; }
       .takeaway-grid { grid-template-columns:repeat(2,1fr); }
+      .table-wrap { overflow:visible; }
+      table { font-size:0.68rem; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; page-break-inside:avoid; }
+      th, td { padding:0.24rem 0.3rem; }
+      th { white-space:normal; }
     }
 """
 
@@ -314,6 +326,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
 <link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
+{FAVICON_LINK}
 <meta property="og:type" content="article">
 <meta property="og:title" content="{html_mod.escape(og_title, quote=True)}">
 <meta property="og:description" content="{html_mod.escape(og_desc, quote=True)}">
@@ -342,7 +355,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
   </nav>
 </div></header>
 
-<main id="main-content"><div class="wrap">
+<main id="main-content" tabindex="-1"><div class="wrap">
   <div class="kpi-grid">
     <div class="kpi">
       <div class="kpi-label">Decent Monthly Budget (4 People)</div>
@@ -415,7 +428,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <thead><tr><th scope="col">Policy Option</th><th scope="col">Public Cost / Yr</th><th scope="col">Shortfall After</th><th scope="col">People Lifted</th><th scope="col" class="txt">Plain Takeaway</th></tr></thead>
     <tbody>{pol_html}</tbody>
   </table></div>
-  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households); Lever 8b's PHP 0.87 ratio divides by gross employer payroll bill (zero direct public outlay), whereas Levers 2-7 divide by net public fiscal cost. Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: &ldquo;Family value per PHP 1&rdquo; reflects inequality-weighted social welfare value (gamma = 1, which values PHP 1 reaching lower-income households higher than PHP 1 to higher-income households); Lever 8b's PHP {float(mv_by_k['8b']['sw_mvpf_gamma1']):.2f} ratio divides by gross employer payroll bill (zero direct public outlay), whereas Levers 2-7 divide by net public fiscal cost. Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>

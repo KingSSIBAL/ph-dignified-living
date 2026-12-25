@@ -11,6 +11,7 @@
 <meta name="twitter:title" content="License | Philippine Dignified Living Cost">
 <meta name="twitter:description" content="MIT License for code and CC-BY-4.0 for report content, figures, and derived CSV summary tables.">
 <meta name="twitter:image" content="https://kingssibal.github.io/ph-dignified-living/figures/fig1_living_standards_ladder.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f172a%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial,sans-serif%27 font-size=%2716%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%2338bdf8%27%3EPH%3C/text%3E%3C/svg%3E">
 <title>License | Philippine Dignified Living Cost</title>
 <style>    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
     * { box-sizing:border-box; }
@@ -26,6 +27,7 @@
     .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-cta:hover { background:#0f766e; }
     main { padding:2.2rem 1.5rem 4rem; }
+    main:focus { outline:none; }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem; margin:-0.9rem 0 2.1rem; }
     .kpi { background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.95rem 1.1rem; }
     .kpi.coral { border-top-color:var(--coral); } .kpi.teal { border-top-color:var(--teal); } .kpi.amber { border-top-color:var(--amber); } .kpi.purple { border-top-color:var(--purple); }
@@ -57,7 +59,23 @@
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
     .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
-    @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
+    @media print {
+      .skip-link { display:none; }
+      header { background:#fff; color:#000; border-bottom:2px solid #000; }
+      header .kicker { color:#0369a1; }
+      header .subtitle, header .meta { color:#334155; }
+      header .meta a { color:#0369a1; }
+      header .meta a[aria-current="page"] { color:#000; }
+      header .btn-cta { background:transparent; color:#0f766e !important; border:1px solid #0f766e; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      figure, .kpi, .callout { break-inside:avoid; page-break-inside:avoid; }
+      .table-wrap { overflow:visible; }
+      table { font-size:0.68rem; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; page-break-inside:avoid; }
+      th, td { padding:0.24rem 0.3rem; }
+      th { white-space:normal; }
+    }</style></head>
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
@@ -66,7 +84,7 @@
   <p class="subtitle">MIT License for code and CC-BY-4.0 for report content, figures, and derived CSV summary tables.</p>
   <nav class="meta" aria-label="Primary"><span>Updated 2026-12-25</span><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" class="btn-cta">Interactive Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><a href="license.html" aria-current="page">License</a><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main id="main-content"><div class="wrap"><pre>MIT License (Code) / CC-BY-4.0 (Report Text, Figures &amp; Derived CSVs)
+<main id="main-content" tabindex="-1"><div class="wrap"><pre>MIT License (Code) / CC-BY-4.0 (Report Text, Figures &amp; Derived CSVs)
 
 Copyright (c) 2026 Philippine Dignified Living Cost Project Contributors
 

@@ -229,9 +229,9 @@ Simonsohn, U., Simmons, J. P., & Nelson, L. D. (2020). Specification curve analy
 
 Stone, M. E. (2006). What is housing affordability? The case for the residual income approach. *Housing Policy Debate*, *17*(1), 151-184. https://doi.org/10.1080/10511482.2006.9521564
 
-Wagstaff, A., & van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. *Health Economics*, *12*(11), 921-933. https://doi.org/10.1002/hec.776
-
 UNICEF Philippines, & Department of Social Welfare and Development. (2022). *The cost of raising children with disabilities in the Philippines*. UNICEF Philippines.
+
+Wagstaff, A., & van Doorslaer, E. (2003). Catastrophe and impoverishment in paying for health care: With applications to Vietnam 1993-1998. *Health Economics*, *12*(11), 921-933. https://doi.org/10.1002/hec.776
 
 Walsh, B., & Hallegatte, S. (2020). Measuring natural risks in the Philippines: Socioeconomic resilience and wellbeing losses. *Economics of Disasters and Climate Change*, *4*(2), 249-293. https://doi.org/10.1007/s41885-019-00047-x
 

@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from stage09_calculator import build_calculator_html, to_ascii as _ascii
+from stage09_calculator import FAVICON_LINK, build_calculator_html, to_ascii as _ascii
 from stage09_summary import build_summary_html
 from dls_io import atomic_to_csv, atomic_write_text, parse_cli, resolve_dirs
 
@@ -42,6 +42,7 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     .btn-cta { display:inline-block; background:var(--teal); color:#fff !important; padding:0.45rem 0.95rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-cta:hover { background:#0f766e; }
     main { padding:2.2rem 1.5rem 4rem; }
+    main:focus { outline:none; }
     .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:1rem; margin:-0.9rem 0 2.1rem; }
     .kpi { background:var(--tint); border:1px solid var(--border); border-top:3px solid var(--blue); border-radius:6px; padding:0.95rem 1.1rem; }
     .kpi.coral { border-top-color:var(--coral); } .kpi.teal { border-top-color:var(--teal); } .kpi.amber { border-top-color:var(--amber); } .kpi.purple { border-top-color:var(--purple); }
@@ -73,7 +74,23 @@ BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --bord
     .skip-link { position:absolute; left:-9999px; top:0; background:var(--navy); color:#fff; padding:0.6rem 1rem; z-index:1000; border-radius:0 0 6px 0; font-weight:700; text-decoration:none; }
     .skip-link:focus { left:0; color:#fff; text-decoration:none; outline:2px solid #38bdf8; outline-offset:2px; }
     footer { border-top:1px solid var(--border); background:var(--tint); padding:1.6rem 1.5rem; font-size:0.83rem; color:var(--muted); }
-    @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }"""
+    @media print {
+      .skip-link { display:none; }
+      header { background:#fff; color:#000; border-bottom:2px solid #000; }
+      header .kicker { color:#0369a1; }
+      header .subtitle, header .meta { color:#334155; }
+      header .meta a { color:#0369a1; }
+      header .meta a[aria-current="page"] { color:#000; }
+      header .btn-cta { background:transparent; color:#0f766e !important; border:1px solid #0f766e; }
+      h1, h2, h3 { break-after:avoid; page-break-after:avoid; }
+      figure, .kpi, .callout { break-inside:avoid; page-break-inside:avoid; }
+      .table-wrap { overflow:visible; }
+      table { font-size:0.68rem; }
+      thead { display:table-header-group; }
+      tr { break-inside:avoid; page-break-inside:avoid; }
+      th, td { padding:0.24rem 0.3rem; }
+      th { white-space:normal; }
+    }"""
 
 
 _MD_TO_HTML = {
@@ -291,6 +308,7 @@ def _render_md_page(
     return _ascii(f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {meta_tags}
+{FAVICON_LINK}
 <title>{html_mod.escape(title)} | Philippine Dignified Living Cost</title>
 <style>{BASE_CSS}</style></head>
 <body>
@@ -301,7 +319,7 @@ def _render_md_page(
   <p class="subtitle">{html_mod.escape(subtitle)}</p>
   <nav class="meta" aria-label="Primary"><span>Updated {safe_date}</span>{nav_links}<a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main id="main-content"><div class="wrap">{body}</div></main>
+<main id="main-content" tabindex="-1"><div class="wrap">{body}</div></main>
 <footer><div class="wrap">
   <p>Updated {safe_date} &middot; Companion pages: <a href="index.html">Main Report</a> &middot; <a href="summary.html">Plain-English Summary</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="roadmap.html">Literature &amp; Data</a> &middot; <a href="manual-datasets.html">Manual Datasets</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a> &middot; <a href="bugs.html">Audit Log</a> &middot; <a href="license.html">License</a>.</p>
   <p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost &amp; Living Wage Audit v2.0 (2021-2026) &mdash; <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">{DEFAULT_REPO_URL}</a>. Built strictly from PSA PSADA-compliant summary CSVs and weighted agency aggregates. Code: MIT; Report, figures &amp; derived CSV summary tables: CC-BY-4.0.</p>
@@ -649,6 +667,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {meta_tags}
+{FAVICON_LINK}
 <title>Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)</title>
 <style>{BASE_CSS}</style></head>
 <body>
@@ -672,7 +691,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
   </nav>
 </div></header>
 
-<main id="main-content"><div class="wrap">
+<main id="main-content" tabindex="-1"><div class="wrap">
   <div class="kpi-grid">
     <div class="kpi"><div class="kpi-label">4-Pax Dignified Floor (2025)</div><div class="kpi-val">PHP {dlf4:,.0f}/mo</div><div class="kpi-note">Anker NFNH check: PHP {nat_ank:,.0f} ({ank_div:+.1f}%); SRL: PHP {srl4:,.0f}/mo</div></div>
     <div class="kpi coral"><div class="kpi-label">Below Dignified Floor (PCINC)</div><div class="kpi-val">{inc25['p0_dlf_eoscale_pct']:.2f}%</div><div class="kpi-note">vs. PSA tab16 exact {inc25['cum_p0_psa_pct']:.2f}% | PCEXP: {exp25['p0_dlf_eoscale_pct']:.2f}%</div></div>

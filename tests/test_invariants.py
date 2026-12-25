@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import html
 import importlib.util
 import json
 import math
@@ -403,8 +404,51 @@ def test_references_and_calculator_math_invariants() -> None:
     calc = (DOCS / "calculator.html").read_text(encoding="ascii")
     assert "Mastrucci et al. (2021)" in calc and "Mastrucci (2022)" not in calc
     assert '"p3_elec":' in calc and '"p1_food_raw":' in calc
+    for dead_key in ("f_unfort_ratio", "raw_food_ratio", "days_5wk"):
+        assert f'"{dead_key}"' not in calc, f"Dead key {dead_key!r} still present in docs/calculator.html"
     assert "Number.isFinite(incVal)" in calc
     assert "!isNaN(incVal)" not in calc
+
+
+def test_bibliography_strictly_sorted() -> None:
+    """Verify bibliography paragraphs in README, METHODOLOGY, index.html, and methodology.html are strictly sorted."""
+    def _sort_key(text: str) -> str:
+        prefix = re.split(r"\(\d{4}\)", text, maxsplit=1)[0]
+        return re.sub(r"\s+", " ", prefix).strip().casefold()
+
+    def _html_paras(fragment: str) -> list[str]:
+        raw_ps = re.findall(r"<p\b[^>]*>(.*?)</p>", fragment, re.S)
+        return [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in raw_ps if p.strip()]
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    meth = (ROOT / "METHODOLOGY.md").read_text(encoding="utf-8")
+    r_sec = re.split(r"\r?\n## ", readme.split("## References", 1)[1], maxsplit=1)[0].strip()
+    m_sec = re.split(r"\r?\n## ", meth.split("## References", 1)[1], maxsplit=1)[0].strip()
+    r_paras = [p.strip() for p in re.split(r"\r?\n\s*\r?\n", r_sec) if p.strip()]
+    m_paras = [p.strip() for p in re.split(r"\r?\n\s*\r?\n", m_sec) if p.strip()]
+
+    idx_html = (DOCS / "index.html").read_text(encoding="ascii")
+    idx_m = re.search(r'<div class="refs">(.*?)</div>', idx_html, re.S)
+    assert idx_m, "Could not locate <div class=\"refs\"> in docs/index.html"
+    idx_paras = _html_paras(idx_m.group(1))
+
+    meth_html = (DOCS / "methodology.html").read_text(encoding="ascii")
+    meth_m = re.search(r'<h2 id="references">References</h2>(.*?)(?:<h2\b|</div></main>)', meth_html, re.S)
+    assert meth_m, "Could not locate References section in docs/methodology.html"
+    meth_paras = _html_paras(meth_m.group(1))
+
+    for label, paras in (
+        ("README.md", r_paras),
+        ("METHODOLOGY.md", m_paras),
+        ("docs/index.html", idx_paras),
+        ("docs/methodology.html", meth_paras),
+    ):
+        assert len(paras) >= 50, f"{label} has only {len(paras)} references (expected >= 50)"
+        keys = [_sort_key(p) for p in paras]
+        for i in range(len(keys) - 1):
+            assert keys[i] < keys[i + 1], (
+                f"{label} bibliography out of order at index {i}: {keys[i]!r} >= {keys[i + 1]!r}"
+            )
 
 
 def test_summary_policy_reconciles_with_index_table2() -> None:
@@ -541,6 +585,10 @@ def test_p0_p1_p2_sitewide_a11y_meta_and_encoding() -> None:
         txt = hp.read_text(encoding="ascii")
         assert '<meta charset="utf-8">' in txt, f"Missing utf-8 meta in {hp.name}"
         assert '<meta charset="ascii">' not in txt, f"Stale ascii meta in {hp.name}"
+        assert '<link rel="icon" type="image/svg+xml"' in txt, f"Missing inline SVG favicon in {hp.name}"
+        assert 'id="main-content" tabindex="-1"' in txt, f"Missing tabindex=\"-1\" on #main-content in {hp.name}"
+        assert "break-after:avoid" in txt, f"Missing print break-after:avoid in {hp.name}"
+        assert ".table-wrap { overflow:visible; }" in txt, f"Missing print .table-wrap overflow:visible in {hp.name}"
         bare_th = re.findall(r'<th\b(?![^>]*scope="col")[^>]*>', txt)
         assert not bare_th, f"Bare <th> without scope=\"col\" in {hp.name}: {bare_th[:3]}"
         nav_m = re.search(r'<nav\b[^>]*aria-label="Primary"[^>]*>(.*?)</nav>', txt, re.S)
@@ -696,6 +744,8 @@ def test_calculator_p0_p2_guards_and_js_syntax() -> None:
         "isYr26 && statEl.checked",
         "rawTot === 0",
         'id="zero_hh_warn"',
+        "minmax(0,1fr)",
+        ".calc-grid > *, .panel { min-width:0; }",
     ):
         assert needle in calc, f"Missing {needle!r} in calculator.html"
     assert not re.search(r"<h3\b", calc), "Unexpected <h3> heading skip in calculator.html"

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
+FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f172a%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial,sans-serif%27 font-size=%2716%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%2338bdf8%27%3EPH%3C/text%3E%3C/svg%3E">'
 
 
 
@@ -30,10 +31,8 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
     cc_map = {int(rg_c): float(np.clip(grp[cc_col].mean(), 900.0, 6000.0)) for rg_c, grp in v2_df.groupby("regn")}
     psa_u3 = pd.read_csv(out_dir / "u3_regional_milp_affordability.csv").set_index("regn")
 
-    m_raw = float(pal[(pal["profile"] == "AdultMale_2000kcal_Unfortified") & (pal["lambda"] == 0.0)]["daily_php"].iloc[0])
     m_pal = float(pal[(pal["profile"] == "AdultMale_2000kcal_Unfortified") & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
     f_fort = float(pal[(pal["profile"].str.contains("RA8976")) & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
-    f_unfort = float(pal[(pal["profile"].str.contains("Unfortified")) & (pal["profile"].str.contains("Female")) & (pal["lambda"] == 250.0)]["daily_php"].iloc[0])
 
     p_map = {int(r["regn"]): r for _, r in proj26.iterrows()}
     lw_map = {int(r["regn"]): r for _, r in lw.iterrows()}
@@ -106,11 +105,8 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
         "ltfrb_hike_25_26": round(ltfrb_hike, 4),
         "mwss_hike_25_26": round(mwss_hike, 4),
         "f_fort_ratio": f_fort_r,
-        "f_unfort_ratio": round(f_unfort / m_pal, 4),
-        "raw_food_ratio": round(m_raw / m_pal, 4),
         "ame4_fort": round(1.0 + f_fort_r + 0.72 + 0.58, 4),
         "days_6wk": round(313.0 / 12.0, 4),
-        "days_5wk": 21.75,
     }
     data_json = json.dumps(payload, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e")
 
@@ -128,6 +124,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
 <link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
+{FAVICON_LINK}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{html_mod.escape(og_title, quote=True)}">
 <meta property="og:description" content="{html_mod.escape(og_desc, quote=True)}">
@@ -141,8 +138,9 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
 <style>
 {base_css}
   .sr-only {{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }}
-  .calc-grid {{ display:grid; grid-template-columns:360px 1fr; gap:1.5rem; align-items:start; }}
-  @media (max-width:860px) {{ .calc-grid {{ grid-template-columns:1fr; }} }}
+  .calc-grid {{ display:grid; grid-template-columns:360px minmax(0,1fr); gap:1.5rem; align-items:start; }}
+  @media (max-width:860px) {{ .calc-grid {{ grid-template-columns:minmax(0,1fr); }} }}
+  .calc-grid > *, .panel {{ min-width:0; }}
   .panel {{ background:#fff; border:1px solid var(--border); border-radius:8px; padding:1.2rem; }}
   .panel h2 {{ font-family:inherit; margin:0 0 0.8rem; font-size:0.96rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--navy); border-bottom:1px solid var(--border); padding-bottom:0.45rem; }}
   .calc-fieldset {{ border:0; padding:0; margin:0 0 0.75rem; min-width:0; }}
@@ -179,7 +177,7 @@ def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_
   <p class="subtitle">Estimate 2025-2026 10-pillar household budgets and RA 11199 / RA 11223 / HDMF 460 / TRAIN gross living wages across 18 regions, urban and rural strata, household compositions, disability tracks, and policy options.</p>
   <nav class="meta" aria-label="Primary"><a href="index.html">&larr; Main Report</a><a href="summary.html">Plain-English Summary</a><a href="calculator.html" aria-current="page">Calculator</a><a href="roadmap.html">Literature &amp; Data</a><a href="manual-datasets.html">Manual Datasets</a><a href="methodology.html">Methodology</a><a href="data-policy.html">Data Policy</a><a href="bugs.html">Audit Log</a><span>Updated {escaped_date}</span><a href="https://github.com/KingSSIBAL/ph-dignified-living" target="_blank" rel="noopener noreferrer">GitHub Repo</a></nav>
 </div></header>
-<main id="main-content"><div class="wrap">
+<main id="main-content" tabindex="-1"><div class="wrap">
   <div class="calc-grid">
     <div class="panel">
       <h2 id="inputs-heading">Household &amp; Policy Inputs</h2>
