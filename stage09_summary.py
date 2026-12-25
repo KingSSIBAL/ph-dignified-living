@@ -9,6 +9,9 @@ import pandas as pd
 
 from stage09_calculator import to_ascii
 
+DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
+DEFAULT_REPO_URL = "https://github.com/KingSSIBAL/ph-dignified-living"
+
 _PILLAR_PLAIN = [
     ("p1_food_fort", "Food (everyday nutritious meals)", "#0284c7"),
     ("p3_utilities", "Electricity, clean water & cooking gas", "#0d9488"),
@@ -64,6 +67,7 @@ _SUMMARY_CSS = """
     .tbl-total td { background:#f0fdfa; font-weight:600; border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--navy); }
     th.txt, td.txt { text-align:left; }
     .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
+    .cite-note { margin:0.55rem 0 0; padding-top:0.55rem; border-top:1px solid var(--border); font-size:0.8rem; color:var(--muted); }
     @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
 """
 
@@ -80,7 +84,7 @@ def _fmt_cost(b_val: float) -> str:
     return f"PHP {b_val:,.1f}B"
 
 
-def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: str = "") -> str:
+def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: str = DEFAULT_SITE_URL) -> str:
     ns = pd.read_csv(out_dir / "d3_national_pillar_summary.csv").set_index("pillar_key")
     lad = pd.read_csv(out_dir / "d4_living_standards_ladder.csv")
     sf = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
@@ -95,6 +99,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     wa_ncr = wa.query("panel == 'Region' and group_key == 'NCR'").iloc[0]
     arch = pd.read_csv(out_dir / "d6_household_archetypes_18reg.csv").query("regn == 0")
     dml_pwd = float(pd.read_csv(out_dir / "d6b_pwd_dml_dr_cate.csv").iloc[0]["extra_cost_pct"])
+    tod_nat = pd.read_csv(out_dir / "d6_time_overwork_dignity.csv").set_index("group").loc["National"]
     sae = pd.read_csv(out_dir / "d7_sae_112_provinces.csv")
     m26 = pd.read_csv(out_dir / "d7_2026_col_crisis_microsim.csv").iloc[0]
     pol = pd.read_csv(out_dir / "d7_policy_counterfactuals.csv")
@@ -104,11 +109,16 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     dlf4_u = float(ns.loc["dlf_4_owner_mo", "urban_4pax_mo"])
     dlf4_r = float(ns.loc["dlf_4_owner_mo", "rural_4pax_mo"])
     srl4 = float(ns.loc["srl_4_owner_mo", "national_4pax_mo"])
+    srl_diff = srl4 - dlf4
 
     inc25 = lad[(lad["year"] == 2025) & (lad["metric"] == "PCINC")].iloc[0]
     psa_p0 = float(inc25["cum_p0_psa_pct"])
     dlf_p0 = float(inc25["p0_dlf_eoscale_pct"])
     mid_gap = dlf_p0 - psa_p0
+    pop_k_2025 = float(inc25["pop_m_total"]) * 1000.0
+    tot_26_k = float(m26["delta_p0_statutory_vs_base_pp"]) / 100.0 * pop_k_2025
+    infl_26_k = float(m26["delta_p0_hh_specific_pp"]) / 100.0 * pop_k_2025
+    stat_26_k = float(m26["extra_persons_statutory_shock_k"])
 
     all10_pct = float(dls_n.loc["dls_all_10_ok", "achieved_pop_pct"])
     core_pct = float(dls_n.loc["dls_core_ok", "achieved_pop_pct"])
@@ -239,13 +249,30 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
         ),
     ])
 
-    safe_site = site_url.strip() if site_url.strip().startswith(("http://", "https://")) else ""
-    og_img = f'{safe_site.rstrip("/")}/figures/fig1_living_standards_ladder.png' if safe_site else "figures/fig1_living_standards_ladder.png"
+    base_url = (site_url.strip() if site_url.strip().startswith(("http://", "https://")) else DEFAULT_SITE_URL).rstrip("/")
+    og_title = "Plain-English Summary: What Does a Decent Life Cost in the Philippines?"
+    og_desc = (
+        f"A decent budget for a Filipino family of 4 costs PHP {dlf4:,.0f}/mo in 2025 "
+        f"({dlf_p0:.1f}% below floor vs. {psa_p0:.1f}% official poverty; "
+        f"{m26['p0_dlf_2026_statutory_shock_pct']:.1f}% projected in 2026). "
+        "Plain-English takeaways from 499,213 PSA households."
+    )
+    og_url = f"{base_url}/summary.html"
+    og_img = f"{base_url}/figures/fig1_living_standards_ladder.png"
 
     page = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta property="og:title" content="Plain-English Summary: What Does a Decent Life Cost in the Philippines?">
+<meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
+<link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{html_mod.escape(og_title, quote=True)}">
+<meta property="og:description" content="{html_mod.escape(og_desc, quote=True)}">
+<meta property="og:url" content="{html_mod.escape(og_url, quote=True)}">
 <meta property="og:image" content="{html_mod.escape(og_img, quote=True)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html_mod.escape(og_title, quote=True)}">
+<meta name="twitter:description" content="{html_mod.escape(og_desc, quote=True)}">
+<meta name="twitter:image" content="{html_mod.escape(og_img, quote=True)}">
 <title>Plain-English Summary | Philippine Dignified Living Cost</title>
 <style>{base_css}{_SUMMARY_CSS}</style></head>
 <body>
@@ -259,6 +286,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <a href="index.html">Full Report (16 Charts)</a>
     <a href="methodology.html">Methodology</a>
     <a href="data-policy.html">Data Policy</a>
+    <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
   </div>
 </div></header>
 
@@ -267,7 +295,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="kpi">
       <div class="kpi-label">Decent Monthly Budget (4 People)</div>
       <div class="kpi-val">PHP {dlf4:,.0f}/mo</div>
-      <div class="kpi-note">City: PHP {dlf4_u:,.0f} &middot; Rural: PHP {dlf4_r:,.0f}. With typhoon and emergency savings: PHP {srl4:,.0f}/mo.</div>
+      <div class="kpi-note">City: PHP {dlf4_u:,.0f} &middot; Rural: PHP {dlf4_r:,.0f}. Shock-resilient tier: PHP {srl4:,.0f}/mo (+PHP {srl_diff:,.0f} for typhoon recovery, health-shock reserve &amp; emergency savings).</div>
     </div>
     <div class="kpi coral">
       <div class="kpi-label">Living Below a Decent Floor</div>
@@ -282,7 +310,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="kpi amber">
       <div class="kpi-label">Projected Shortfall in 2026</div>
       <div class="kpi-val">{m26['p0_dlf_2026_statutory_shock_pct']:.1f}%</div>
-      <div class="kpi-note">After +{m26['uniform_dls_infl_25_26_pct']:.1f}% price growth plus Sept 2026 fare (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and water (+{m26['mwss_2026_water_hike_pct']:.1f}%) hikes.</div>
+      <div class="kpi-note">+{m26['delta_p0_statutory_vs_base_pp']:.1f} pp (~{_fmt_people(tot_26_k)} more people) vs. 2025; nowcasted from 2025 FIES-LFS + 2026 prices/tariffs (2026 FIES unreleased).</div>
     </div>
   </div>
 
@@ -299,7 +327,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard coral">
       <div class="tnum">Takeaway 1</div>
       <h3>Official poverty only counts survival</h3>
-      <p>PSA's line covers only bare minimum food and basics, putting poverty at {psa_p0:.1f}%. Add decent housing, clean water, transit, and internet, and {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met all 10 basic home standards ({core_pct:.1f}% met the 4 core basics).</p>
+      <p>PSA's line covers only bare minimum food and basics, putting poverty at {psa_p0:.1f}%. Add decent housing, clean water, transit, and internet, and {dlf_p0:.1f}% fall short. In APIS 2022, only {all10_pct:.1f}% met <a href="methodology.html" title="APIS 2022 10 DLS standards: (1) durable shelter, (2) non-crowded space, (3) secure tenure, (4) safe water, (5) private sanitation + soap, (6) electricity + fridge, (7) smartphone + internet, (8) public transit, (9) PhilHealth + zero out-of-school kids 6-15, (10) climate shock resilience">all 10 basic home standards</a> ({core_pct:.1f}% met the 4 core basics: durable shelter, safe water, private sanitation, and electricity).</p>
     </div>
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
@@ -319,12 +347,12 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard purple">
       <div class="tnum">Takeaway 5</div>
       <h3>Renters, women, and PWDs face extra costs</h3>
-      <p>Counting hypothetical free rent for homeowners hides {hph['imputed_rent_illusion_dlf_pp']:.1f}% of cash shortfalls, and {hph['renter_rim_shelter_poor_pct']:.1f}% of renters struggle after paying rent. Women carry most unpaid caregiving at home. Households with a person with disability spend about {dml_pwd:.1f}% more just to reach the same living standard, and need 25% to 55% more for full assistive support.</p>
+      <p>Counting hypothetical free rent for homeowners masks +{hph['imputed_rent_illusion_dlf_pp']:.1f} percentage points of cash shortfalls (raising the share below a decent floor from {hph['p0_dlf_full_inc_pct']:.1f}% to {hph['p0_dlf_cash_inc_pct']:.1f}%), and {hph['renter_rim_shelter_poor_pct']:.1f}% of renters are left with too little cash for food and other non-housing basics after paying rent and utilities (residual-income shelter poverty). Unpaid caregiving leaves {tod_nat['pct_female_time_poor']:.1f}% of women time-poor vs. {tod_nat['pct_male_time_poor']:.1f}% of men, adding +{tod_nat['hidden_indiv_limtip_gap_pp']:.1f} pp to the shortfall when time deficits are priced ({tod_nat['pct_below_indiv_limtip_dlf']:.1f}%). Households with a person with disability spend about {dml_pwd:.1f}% more just to reach the same living standard, and need 25% to 55% more for full assistive support.</p>
     </div>
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
       <h3>2026 price hikes add pressure</h3>
-      <p>Everyday basket costs rose about +{m26['uniform_dls_infl_25_26_pct']:.1f}% from 2025 to 2026. On top of general inflation, the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(float(m26['extra_persons_statutory_shock_k']))} extra people below a decent floor.</p>
+      <p>Because 2026 FIES microdata is not yet released, 2026 is projected by applying 2026 prices and tariffs to 2025 FIES-LFS households. Overall, the shortfall jumps +{m26['delta_p0_statutory_vs_base_pp']:.1f} pp ({m26['p0_dlf_2025_base_pct']:.1f}% to {m26['p0_dlf_2026_statutory_shock_pct']:.1f}%, about {_fmt_people(tot_26_k)} more people): general +{m26['uniform_dls_infl_25_26_pct']:.1f}% basket inflation drives +{m26['delta_p0_hh_specific_pp']:.1f} pp (~{_fmt_people(infl_26_k)}), and the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(stat_26_k)} extra people below a decent floor.</p>
     </div>
   </div>
 
@@ -344,6 +372,6 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     </div>
   </div>
 </div></main>
-<footer><div class="wrap">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</div></footer>
+<footer><div class="wrap"><p style="margin:0;">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</p><p class="cite-note"><strong>About / Cite &amp; Verify:</strong> Philippine Dignified Living Cost Project (2026), <em>The Cost of a Dignified Life in the Philippines (2021-2026, v2.0)</em>. This benchmark complements the official PSA survival poverty line using PSA's own public-use microdata and official agency schedules. Full code, frozen CSVs, and replication docs: <a href="{DEFAULT_REPO_URL}" target="_blank" rel="noopener noreferrer">github.com/KingSSIBAL/ph-dignified-living</a> (Code: MIT; Report &amp; figures: CC-BY-4.0).</p></div></footer>
 </body></html>"""
     return to_ascii(page)

@@ -1,11 +1,14 @@
 """Stage 9 interactive client-side household budget & 2025/2026 living-wage calculator page builder."""
 from __future__ import annotations
 
+import html as html_mod
 import json
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
 
 
 
@@ -13,7 +16,7 @@ def to_ascii(s: str) -> str:
     return s.encode("ascii", "xmlcharrefreplace").decode("ascii")
 
 
-def build_calculator_html(out_dir: Path, base_css: str) -> str:
+def build_calculator_html(out_dir: Path, base_css: str, site_url: str = DEFAULT_SITE_URL) -> str:
     basket = pd.read_csv(out_dir / "d3_regional_dignified_basket.csv")
     lw = pd.read_csv(out_dir / "d6_regional_living_wage.csv")
     shortfall = pd.read_csv(out_dir / "d4_regional_dignity_shortfall.csv")
@@ -110,8 +113,28 @@ def build_calculator_html(out_dir: Path, base_css: str) -> str:
     }
     data_json = json.dumps(payload, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e")
 
+    base_url = (site_url.strip() if site_url.strip().startswith(("http://", "https://")) else DEFAULT_SITE_URL).rstrip("/")
+    og_title = "Philippine Dignified Living Cost & Living Wage Calculator (2025-2026)"
+    og_desc = (
+        "Interactive browser calculator: estimate 10-pillar dignified household budgets and 2025/2026 "
+        "gross living wages across 18 Philippine regions, family sizes, disability tracks, and policy options."
+    )
+    og_url = f"{base_url}/calculator.html"
+    og_img = f"{base_url}/figures/fig2_dignified_basket_10pillars.png"
+
     calc_html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{html_mod.escape(og_desc, quote=True)}">
+<link rel="canonical" href="{html_mod.escape(og_url, quote=True)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{html_mod.escape(og_title, quote=True)}">
+<meta property="og:description" content="{html_mod.escape(og_desc, quote=True)}">
+<meta property="og:url" content="{html_mod.escape(og_url, quote=True)}">
+<meta property="og:image" content="{html_mod.escape(og_img, quote=True)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{html_mod.escape(og_title, quote=True)}">
+<meta name="twitter:description" content="{html_mod.escape(og_desc, quote=True)}">
+<meta name="twitter:image" content="{html_mod.escape(og_img, quote=True)}">
 <title>Interactive Dignified Living Cost &amp; Living Wage Calculator | Philippines 2025-2026</title>
 <style>
 {base_css}

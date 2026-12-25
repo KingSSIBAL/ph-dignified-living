@@ -25,6 +25,8 @@ from stage09_summary import build_summary_html
 from dls_io import atomic_to_csv, atomic_write_text, parse_cli, resolve_dirs
 
 ROOT = Path(__file__).resolve().parent
+DEFAULT_SITE_URL = "https://kingssibal.github.io/ph-dignified-living"
+DEFAULT_REPO_URL = "https://github.com/KingSSIBAL/ph-dignified-living"
 
 BASE_CSS = """    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
     * { box-sizing:border-box; }
@@ -620,7 +622,7 @@ def main() -> None:
         "Stage 9: Verify Crossref DOIs and build docs/*.html including interactive calculator.",
         extra_flags=[
             (["--docs-dir"], {"default": None, "help": "Output docs dir (default: docs)"}),
-            (["--site-url"], {"default": "", "help": "Optional GitHub Pages URL for og:image"}),
+            (["--site-url"], {"default": DEFAULT_SITE_URL, "help": "GitHub Pages base URL for canonical/OG tags"}),
             (["--date"], {"default": dt.date.today().isoformat(), "help": "Report date label"}),
             (["--skip-doi-network"], {"action": "store_true", "help": "Reuse cached verified_dois.csv without HTTP calls"}),
         ],
@@ -633,7 +635,7 @@ def main() -> None:
     atomic_write_text("", docs_dir / ".nojekyll")
     atomic_write_text(_build_index_html(out_dir, args.date, args.site_url), docs_dir / "index.html", encoding="ascii")
     atomic_write_text(build_summary_html(out_dir, BASE_CSS, args.date, args.site_url), docs_dir / "summary.html", encoding="ascii")
-    atomic_write_text(build_calculator_html(out_dir, BASE_CSS), docs_dir / "calculator.html", encoding="ascii")
+    atomic_write_text(build_calculator_html(out_dir, BASE_CSS, args.site_url), docs_dir / "calculator.html", encoding="ascii")
 
     for md_name, html_name, title, subtitle, is_pre in [
         ("LITERATURE_AND_DATA_ROADMAP.md", "roadmap.html", "Literature & Open Data Roadmap", "Literature matrix from early foundations to 2020-2026 methods (Crossref-verified DOIs) and Philippine open data inventory.", False),

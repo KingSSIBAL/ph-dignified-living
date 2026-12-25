@@ -451,3 +451,63 @@ def test_summary_policy_reconciles_with_index_table2() -> None:
     assert f"nationwide, {nat_pct:.1f}% of paid workers earn below" in summ
     assert "independently rounded from exact values" in summ
 
+
+def test_summary_clarity_attribution_and_social_meta() -> None:
+    """Verify Takeaway 1/5/6 & KPI 1/4 clarity, attribution footer, and OG/Twitter meta tags on summary.html & calculator.html."""
+    summ = (DOCS / "summary.html").read_text(encoding="ascii")
+    calc = (DOCS / "calculator.html").read_text(encoding="ascii")
+
+    # Item 1: 4 core basics named inline + 10 standards tooltip/link
+    assert "durable shelter, safe water, private sanitation, and electricity" in summ
+    assert '<a href="methodology.html" title="APIS 2022 10 DLS standards:' in summ
+    assert "(10) climate shock resilience" in summ
+
+    # Item 3c: KPI 1 shock-resilient difference (+PHP 2,537)
+    ns = pd.read_csv(FETCHED / "d3_national_pillar_summary.csv").set_index("pillar_key")
+    srl_diff = float(ns.loc["srl_4_owner_mo", "national_4pax_mo"]) - float(ns.loc["dlf_4_owner_mo", "national_4pax_mo"])
+    assert f"+PHP {srl_diff:,.0f}" in summ
+    assert "typhoon recovery, health-shock reserve &amp; emergency savings" in summ
+
+    # Item 2: Projected label reason + total/inflation/statutory headcounts
+    lad = pd.read_csv(FETCHED / "d4_living_standards_ladder.csv")
+    pop_k = float(lad[(lad["year"] == 2025) & (lad["metric"] == "PCINC")].iloc[0]["pop_m_total"]) * 1000.0
+    m26 = pd.read_csv(FETCHED / "d7_2026_col_crisis_microsim.csv").iloc[0]
+    tot_pp = float(m26["delta_p0_statutory_vs_base_pp"])
+    infl_pp = float(m26["delta_p0_hh_specific_pp"])
+    tot_m = tot_pp / 100.0 * pop_k / 1000.0
+    infl_m = infl_pp / 100.0 * pop_k / 1000.0
+    stat_k = float(m26["extra_persons_statutory_shock_k"])
+    assert "2026 FIES unreleased" in summ
+    assert "2026 FIES microdata is not yet released" in summ
+    assert f"+{tot_pp:.1f} pp (~{tot_m:.1f}M more people)" in summ
+    assert f"+{infl_pp:.1f} pp (~{infl_m:.1f}M)" in summ
+    assert f"{stat_k:,.0f}k extra people" in summ
+
+    # Item 3a & 3b: Fragility denominators + women's unpaid-caregiving quantification
+    hph = pd.read_csv(FETCHED / "d5_housing_burden_and_4ph.csv").query("regn == 0 and decile == 0").iloc[0]
+    tod = pd.read_csv(FETCHED / "d6_time_overwork_dignity.csv").set_index("group").loc["National"]
+    assert f"+{hph['imputed_rent_illusion_dlf_pp']:.1f} percentage points" in summ
+    assert f"from {hph['p0_dlf_full_inc_pct']:.1f}% to {hph['p0_dlf_cash_inc_pct']:.1f}%" in summ
+    assert f"{hph['renter_rim_shelter_poor_pct']:.1f}% of renters are left with too little cash" in summ
+    assert "residual-income shelter poverty" in summ
+    assert f"{tod['pct_female_time_poor']:.1f}% of women time-poor vs. {tod['pct_male_time_poor']:.1f}% of men" in summ
+    assert f"+{tod['hidden_indiv_limtip_gap_pp']:.1f} pp" in summ
+    assert f"({tod['pct_below_indiv_limtip_dlf']:.1f}%)" in summ
+
+    # Item 4: Attribution, GitHub repo link, and PSA complementarity framing
+    assert "About / Cite &amp; Verify:" in summ
+    assert "https://github.com/KingSSIBAL/ph-dignified-living" in summ
+    assert "complements the official PSA survival poverty line" in summ
+
+    # Item 5: Complete OG / Twitter metadata with absolute GitHub Pages URLs
+    base = "https://kingssibal.github.io/ph-dignified-living"
+    for html_txt, slug in ((summ, "summary.html"), (calc, "calculator.html")):
+        for tag in (
+            'property="og:title"',
+            'property="og:description"',
+            f'property="og:url" content="{base}/{slug}"',
+            f'property="og:image" content="{base}/figures/',
+            'name="twitter:card" content="summary_large_image"',
+        ):
+            assert tag in html_txt, f"Missing {tag} in {slug}"
+
