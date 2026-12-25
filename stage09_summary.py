@@ -60,6 +60,10 @@ _SUMMARY_CSS = """
     .cta-row { display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; }
     .btn-ghost { display:inline-block; border:1px solid var(--teal); color:var(--teal) !important; background:#fff; padding:0.42rem 0.9rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-ghost:hover { background:#f0fdfa; }
+    .tbl-grp td { text-align:left; background:#f1f5f9; color:var(--navy); font-weight:700; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; padding:0.42rem 0.6rem; }
+    .tbl-total td { background:#f0fdfa; font-weight:600; border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--navy); }
+    th.txt, td.txt { text-align:left; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
 """
 
@@ -86,7 +90,9 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     che_v2 = pd.read_csv(out_dir / "d5_che_vol2_decomposition.csv")
     che_hi = che_v2[che_v2["group"].str.contains("CHE >10%")].iloc[0]
     lw = pd.read_csv(out_dir / "d6_regional_living_wage.csv")
-    wa_all = pd.read_csv(out_dir / "d6_wage_audit_by_sector_occ.csv").query("group_key == 'All Wage Earners'").iloc[0]
+    wa = pd.read_csv(out_dir / "d6_wage_audit_by_sector_occ.csv")
+    wa_all = wa.query("group_key == 'All Wage Earners'").iloc[0]
+    wa_ncr = wa.query("panel == 'Region' and group_key == 'NCR'").iloc[0]
     arch = pd.read_csv(out_dir / "d6_household_archetypes_18reg.csv").query("regn == 0")
     dml_pwd = float(pd.read_csv(out_dir / "d6b_pwd_dml_dr_cate.csv").iloc[0]["extra_cost_pct"])
     sae = pd.read_csv(out_dir / "d7_sae_112_provinces.csv")
@@ -155,33 +161,82 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     pol_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in pol.iterrows()}
     mv_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in mvpf.iterrows()}
 
-    def _pol_row(key: str, plain_name: str, why: str) -> str:
+    line_sum = sum(round(float(ns.loc[k, "national_4pax_mo"])) for k, _, _ in _PILLAR_PLAIN)
+    base_p0 = float(pol[pol["category"] == "Baseline"].iloc[0]["p0_dlf_after_pct"])
+    lev27_cost_sum_b = sum(float(pol_by_k[k]["fiscal_cost_php_b"]) for k in ("2", "3", "4", "5", "6", "7"))
+    lev27_lifted_sum_k = sum(float(pol_by_k[k]["persons_lifted_k"]) for k in ("2", "3", "4", "5", "6", "7"))
+
+    def _pol_row(
+        key: str,
+        plain_name: str,
+        why: str,
+        *,
+        is_employer_paid: bool = False,
+        is_baseline_averted: bool = False,
+        row_class: str = "",
+    ) -> str:
         pr = pol_by_k[key]
         mr = mv_by_k.get(key)
         cost_txt = _fmt_cost(float(pr["fiscal_cost_php_b"]))
-        lifted_txt = _fmt_people(float(pr["persons_lifted_k"]))
-        if mr is not None:
-            sv = str(mr["sw_mvpf_gamma1"])
-            if sv == "inf":
-                val_txt = "More than pays for itself in saved health & nutrition costs."
-            else:
-                val_txt = f"{why} (~PHP {float(sv):.2f} in family value per PHP 1 spent)."
+        p0_after = float(pr["p0_dlf_after_pct"])
+        if is_baseline_averted:
+            after_txt = f"{p0_after:.2f}% (baseline)"
+            lifted_txt = f"{_fmt_people(float(pr['persons_lifted_k']))} kept above floor (averted; already in baseline)"
+            unfort_p0 = p0_after - float(pr["delta_p0_pp"])
+            val_txt = (
+                f"Already built into the {p0_after:.2f}% baseline (without fortification, shortfall would be "
+                f"{unfort_p0:.2f}%). More than pays for itself in saved health & nutrition costs (SW-MVPF = inf)."
+            )
         else:
-            val_txt = why
+            after_txt = f"{p0_after:.2f}%"
+            lifted_txt = _fmt_people(float(pr["persons_lifted_k"]))
+            if mr is not None:
+                sv = str(mr["sw_mvpf_gamma1"])
+                if sv == "inf":
+                    val_txt = "More than pays for itself in saved health & nutrition costs."
+                elif is_employer_paid:
+                    val_txt = f"{why} (~PHP {float(sv):.2f} in family value per PHP 1 of employer/economic cost)."
+                else:
+                    val_txt = f"{why} (~PHP {float(sv):.2f} in family value per PHP 1 of net public cost)."
+            else:
+                val_txt = why
+        cls_attr = f' class="{html_mod.escape(row_class, quote=True)}"' if row_class else ""
         return (
-            f"<tr><td><strong>{html_mod.escape(plain_name, quote=True)}</strong></td>"
+            f"<tr{cls_attr}><td><strong>{html_mod.escape(plain_name, quote=True)}</strong></td>"
             f"<td>{html_mod.escape(cost_txt, quote=True)}</td>"
+            f"<td>{html_mod.escape(after_txt, quote=True)}</td>"
             f"<td>{html_mod.escape(lifted_txt, quote=True)}</td>"
-            f"<td>{html_mod.escape(val_txt, quote=True)}</td></tr>"
+            f'<td class="txt">{html_mod.escape(val_txt, quote=True)}</td></tr>'
         )
 
     pol_html = "\n".join([
-        _pol_row("1", "Enriching staple food (rice, flour, oil)", "Prevents millions from slipping back due to pricier nutrients"),
-        _pol_row("6", "Electricity lifeline + PHP 300 cooking gas voucher", "Direct bill relief for lower-income homes"),
-        _pol_row("7", "PHP 50B targeted cash + disability grant", "Extra PHP 1,000/mo for disability homes plus cash top-up"),
-        _pol_row("5", "Commuter fare discount (-30%)", "Cuts daily travel costs for working families"),
-        _pol_row("8b", "+PHP 100/day minimum wage hike", "Strongest lift without public spending; small job-loss risk modeled"),
-        _pol_row("9", "Combined public services package", "All six direct programs above working together"),
+        f'<tr class="tbl-grp"><td colspan="5">Direct Public-Service Programs (Levers 2-7 -- incremental drops below the {base_p0:.2f}% baseline)</td></tr>',
+        _pol_row("2", "PhilHealth 10%-OOP health cap (Lever 2)", "Caps family medical bills at 10% of spending"),
+        _pol_row("3", "Public childcare / ECCD for kids under 6 (Lever 3)", "Helps second earners and solo parents work more"),
+        _pol_row("4", "Bottom-40% rent & utility cap (Lever 4)", "Caps cash rent and utilities at 30% of cash income for low-income renters"),
+        _pol_row("5", "Commuter fare discount (-30%) (Lever 5)", "Cuts daily travel costs for working families"),
+        _pol_row("6", "Electricity lifeline + PHP 300 cooking gas voucher (Lever 6)", "Direct bill relief for lower-income homes"),
+        _pol_row("7", "PHP 50B targeted cash + disability grant (Lever 7)", "Extra PHP 1,000/mo for disability homes plus cash top-up"),
+        _pol_row(
+            "9",
+            "Combined public services package (Levers 2-7)",
+            "Combines all 6 public-service programs above (Levers 2-7; excludes fortification and wage hike)",
+            row_class="tbl-total",
+        ),
+        '<tr class="tbl-grp"><td colspan="5">Employer-Paid Wage Policy (separate from the public-services package)</td></tr>',
+        _pol_row(
+            "8b",
+            "+PHP 100/day minimum wage hike (Lever 8b)",
+            "Strongest single lift without public fiscal spending; models 30% informal spillover and Kaitz job-loss risk",
+            is_employer_paid=True,
+        ),
+        f'<tr class="tbl-grp"><td colspan="5">Baseline Protection Already Built Into the {base_p0:.2f}% Floor (Not an Additional Drop)</td></tr>',
+        _pol_row(
+            "1",
+            "Enriching staple food: rice, flour, oil (Lever 1, RA 8976)",
+            "",
+            is_baseline_averted=True,
+        ),
     ])
 
     safe_site = site_url.strip() if site_url.strip().startswith(("http://", "https://")) else ""
@@ -236,6 +291,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="bar-stack">{"".join(segs)}</div>
     <div class="budget-grid">{"".join(brows)}</div>
     <div class="pill-strip">{"".join(pills)}</div>
+    <p class="s-note">Note: Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP {line_sum:,} vs. PHP {dlf4:,.0f} exact total; official poverty {psa_p0:.2f}% + gap {mid_gap:.2f} pp = {dlf_p0:.2f}% below floor).</p>
   </div>
 
   <h2>Six Key Findings</h2>
@@ -248,7 +304,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
       <h3>Minimum wages lag outside Manila</h3>
-      <p>In Metro Manila, the PHP {ncr_lw['nwpc_2025_daily_php']:,.0f}/day minimum nearly matches a shared living wage (PHP {ncr_lw['daily_lw_emp_fte_26d']:,.0f}/day). Outside Manila, gaps are wide: Bicol pays PHP {bicol_lw['nwpc_2025_daily_php']:,.0f} vs PHP {bicol_lw['daily_lw_emp_fte_26d']:,.0f} needed; BARMM pays PHP {barmm_lw['nwpc_2025_daily_php']:,.0f} vs PHP {barmm_lw['daily_lw_emp_fte_26d']:,.0f}. Supporting a family of 4 on one paycheck in NCR needs PHP {ncr_lw['daily_lw_1fte_26d']:,.0f}/day, and {wa_all['pct_below_lw_1fte']:.1f}% of workers earn less.</p>
+      <p>In Metro Manila, the PHP {ncr_lw['nwpc_2025_daily_php']:,.0f}/day minimum nearly matches a shared living wage (PHP {ncr_lw['daily_lw_emp_fte_26d']:,.0f}/day). Outside Manila, gaps are wide: Bicol pays PHP {bicol_lw['nwpc_2025_daily_php']:,.0f} vs PHP {bicol_lw['daily_lw_emp_fte_26d']:,.0f} needed; BARMM pays PHP {barmm_lw['nwpc_2025_daily_php']:,.0f} vs PHP {barmm_lw['daily_lw_emp_fte_26d']:,.0f}. Supporting a family of 4 on one paycheck needs PHP {ncr_lw['daily_lw_1fte_26d']:,.0f}/day in NCR ({wa_ncr['pct_below_lw_1fte']:.1f}% of NCR paid workers earn less); nationwide, {wa_all['pct_below_lw_1fte']:.1f}% of paid workers earn below their regional single-earner living wage.</p>
     </div>
     <div class="tcard">
       <div class="tnum">Takeaway 3</div>
@@ -274,10 +330,11 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
 
   <h2>What Policies Help the Most?</h2>
   <div class="table-wrap" style="margin-top:0.6rem;"><table>
-    <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data.</caption>
-    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>People Lifted</th><th>Plain Takeaway</th></tr></thead>
+    <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data (baseline shortfall: {base_p0:.2f}%; matches Full Report Table 2).</caption>
+    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>Shortfall After</th><th>People Lifted</th><th class="txt">Plain Takeaway</th></tr></thead>
     <tbody>{pol_html}</tbody>
   </table></div>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP {lev27_cost_sum_b:,.2f}B, rounded to PHP {float(pol_by_k['9']['fiscal_cost_php_b']):,.1f}B). The combined lift ({_fmt_people(float(pol_by_k['9']['persons_lifted_k']))}) exceeds the sum of individual Lever 2-7 lifts ({_fmt_people(lev27_lifted_sum_k)}) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>

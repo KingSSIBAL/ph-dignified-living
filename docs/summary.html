@@ -81,6 +81,10 @@
     .cta-row { display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center; }
     .btn-ghost { display:inline-block; border:1px solid var(--teal); color:var(--teal) !important; background:#fff; padding:0.42rem 0.9rem; border-radius:6px; font-weight:700; text-decoration:none !important; font-size:0.86rem; }
     .btn-ghost:hover { background:#f0fdfa; }
+    .tbl-grp td { text-align:left; background:#f1f5f9; color:var(--navy); font-weight:700; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.04em; padding:0.42rem 0.6rem; }
+    .tbl-total td { background:#f0fdfa; font-weight:600; border-top:1.5px solid var(--teal); border-bottom:1.5px solid var(--navy); }
+    th.txt, td.txt { text-align:left; }
+    .s-note { margin:0.65rem 0 0; font-size:0.78rem; color:var(--muted); line-height:1.45; }
     @media print { .takeaway-grid { grid-template-columns:repeat(2,1fr); } .tcard, .card-box { break-inside:avoid; } }
 </style></head>
 <body>
@@ -126,6 +130,7 @@
     <div class="bar-stack"><div class="bar-seg" style="width:39.63%;background:#0284c7;" title="Food (everyday nutritious meals): PHP 8,642 (39.6%)"></div><div class="bar-seg" style="width:15.02%;background:#0d9488;" title="Electricity, clean water &amp; cooking gas: PHP 3,276 (15.0%)"></div><div class="bar-seg" style="width:11.97%;background:#0f172a;" title="Safe housing (rent or equivalent): PHP 2,611 (12.0%)"></div><div class="bar-seg" style="width:6.62%;background:#d97706;" title="Public transit &amp; commuting: PHP 1,443 (6.6%)"></div><div class="bar-seg" style="width:6.26%;background:#2563eb;" title="Internet &amp; mobile phones: PHP 1,365 (6.3%)"></div><div class="bar-seg" style="width:5.92%;background:#db2777;" title="Clothes, shoes &amp; hygiene: PHP 1,291 (5.9%)"></div><div class="bar-seg" style="width:4.76%;background:#94a3b8;" title="Emergency buffer (5%): PHP 1,038 (4.8%)"></div><div class="bar-seg" style="width:3.79%;background:#64748b;" title="Home upkeep &amp; social life: PHP 826 (3.8%)"></div><div class="bar-seg" style="width:3.28%;background:#7c3aed;" title="Schooling (2 kids): PHP 714 (3.3%)"></div><div class="bar-seg" style="width:2.76%;background:#dc2626;" title="Routine health &amp; medicine: PHP 601 (2.8%)"></div></div>
     <div class="budget-grid"><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0284c7;"></span>Food (everyday nutritious meals)</span><span class="brow-val">PHP 8,642 <span class="brow-pct">(39.6%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0d9488;"></span>Electricity, clean water &amp; cooking gas</span><span class="brow-val">PHP 3,276 <span class="brow-pct">(15.0%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#0f172a;"></span>Safe housing (rent or equivalent)</span><span class="brow-val">PHP 2,611 <span class="brow-pct">(12.0%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#d97706;"></span>Public transit &amp; commuting</span><span class="brow-val">PHP 1,443 <span class="brow-pct">(6.6%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#2563eb;"></span>Internet &amp; mobile phones</span><span class="brow-val">PHP 1,365 <span class="brow-pct">(6.3%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#db2777;"></span>Clothes, shoes &amp; hygiene</span><span class="brow-val">PHP 1,291 <span class="brow-pct">(5.9%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#94a3b8;"></span>Emergency buffer (5%)</span><span class="brow-val">PHP 1,038 <span class="brow-pct">(4.8%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#64748b;"></span>Home upkeep &amp; social life</span><span class="brow-val">PHP 826 <span class="brow-pct">(3.8%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#7c3aed;"></span>Schooling (2 kids)</span><span class="brow-val">PHP 714 <span class="brow-pct">(3.3%)</span></span></div><div class="brow"><span class="brow-lbl"><span class="sw" style="background:#dc2626;"></span>Routine health &amp; medicine</span><span class="brow-val">PHP 601 <span class="brow-pct">(2.8%)</span></span></div></div>
     <div class="pill-strip"><span class="pill">Single adult: <strong>PHP 9,097/mo</strong></span><span class="pill">Solo parent + 1 kid: <strong>PHP 13,592/mo</strong></span><span class="pill">Senior couple: <strong>PHP 13,870/mo</strong></span><span class="pill">Family of 4: <strong>PHP 21,808/mo</strong></span><span class="pill">Family of 5: <strong>PHP 26,266/mo</strong></span></div>
+    <p class="s-note">Note: Displayed integers and 1-decimal percentages across cards and charts are independently rounded from exact values (e.g., budget items sum to PHP 21,807 vs. PHP 21,808 exact total; official poverty 9.73% + gap 28.85 pp = 38.58% below floor).</p>
   </div>
 
   <h2>Six Key Findings</h2>
@@ -138,7 +143,7 @@
     <div class="tcard teal">
       <div class="tnum">Takeaway 2</div>
       <h3>Minimum wages lag outside Manila</h3>
-      <p>In Metro Manila, the PHP 668/day minimum nearly matches a shared living wage (PHP 666/day). Outside Manila, gaps are wide: Bicol pays PHP 412 vs PHP 592 needed; BARMM pays PHP 384 vs PHP 522. Supporting a family of 4 on one paycheck in NCR needs PHP 1,127/day, and 85.0% of workers earn less.</p>
+      <p>In Metro Manila, the PHP 668/day minimum nearly matches a shared living wage (PHP 666/day). Outside Manila, gaps are wide: Bicol pays PHP 412 vs PHP 592 needed; BARMM pays PHP 384 vs PHP 522. Supporting a family of 4 on one paycheck needs PHP 1,127/day in NCR (83.7% of NCR paid workers earn less); nationwide, 85.0% of paid workers earn below their regional single-earner living wage.</p>
     </div>
     <div class="tcard">
       <div class="tnum">Takeaway 3</div>
@@ -164,15 +169,22 @@
 
   <h2>What Policies Help the Most?</h2>
   <div class="table-wrap" style="margin-top:0.6rem;"><table>
-    <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data.</caption>
-    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>People Lifted</th><th>Plain Takeaway</th></tr></thead>
-    <tbody><tr><td><strong>Enriching staple food (rice, flour, oil)</strong></td><td>PHP 3.0B</td><td>10.2M</td><td>More than pays for itself in saved health &amp; nutrition costs.</td></tr>
-<tr><td><strong>Electricity lifeline + PHP 300 cooking gas voucher</strong></td><td>PHP 107.2B</td><td>1.4M</td><td>Direct bill relief for lower-income homes (~PHP 1.53 in family value per PHP 1 spent).</td></tr>
-<tr><td><strong>PHP 50B targeted cash + disability grant</strong></td><td>PHP 50.0B</td><td>961k</td><td>Extra PHP 1,000/mo for disability homes plus cash top-up (~PHP 1.55 in family value per PHP 1 spent).</td></tr>
-<tr><td><strong>Commuter fare discount (-30%)</strong></td><td>PHP 60.9B</td><td>987k</td><td>Cuts daily travel costs for working families (~PHP 1.29 in family value per PHP 1 spent).</td></tr>
-<tr><td><strong>+PHP 100/day minimum wage hike</strong></td><td>PHP 0 (employer-paid)</td><td>3.4M</td><td>Strongest lift without public spending; small job-loss risk modeled (~PHP 0.87 in family value per PHP 1 spent).</td></tr>
-<tr><td><strong>Combined public services package</strong></td><td>PHP 391.7B</td><td>4.5M</td><td>All six direct programs above working together (~PHP 1.43 in family value per PHP 1 spent).</td></tr></tbody>
+    <caption>Simulated 2025 policy options estimated from FIES-LFS 2025 survey data (baseline shortfall: 38.58%; matches Full Report Table 2).</caption>
+    <thead><tr><th>Policy Option</th><th>Public Cost / Yr</th><th>Shortfall After</th><th>People Lifted</th><th class="txt">Plain Takeaway</th></tr></thead>
+    <tbody><tr class="tbl-grp"><td colspan="5">Direct Public-Service Programs (Levers 2-7 -- incremental drops below the 38.58% baseline)</td></tr>
+<tr><td><strong>PhilHealth 10%-OOP health cap (Lever 2)</strong></td><td>PHP 93.3B</td><td>38.44%</td><td>157k</td><td class="txt">Caps family medical bills at 10% of spending (~PHP 0.86 in family value per PHP 1 of net public cost).</td></tr>
+<tr><td><strong>Public childcare / ECCD for kids under 6 (Lever 3)</strong></td><td>PHP 78.4B</td><td>37.97%</td><td>699k</td><td class="txt">Helps second earners and solo parents work more (~PHP 1.47 in family value per PHP 1 of net public cost).</td></tr>
+<tr><td><strong>Bottom-40% rent &amp; utility cap (Lever 4)</strong></td><td>PHP 2.0B</td><td>38.56%</td><td>23k</td><td class="txt">Caps cash rent and utilities at 30% of cash income for low-income renters (~PHP 1.39 in family value per PHP 1 of net public cost).</td></tr>
+<tr><td><strong>Commuter fare discount (-30%) (Lever 5)</strong></td><td>PHP 60.9B</td><td>37.71%</td><td>987k</td><td class="txt">Cuts daily travel costs for working families (~PHP 1.29 in family value per PHP 1 of net public cost).</td></tr>
+<tr><td><strong>Electricity lifeline + PHP 300 cooking gas voucher (Lever 6)</strong></td><td>PHP 107.2B</td><td>37.37%</td><td>1.4M</td><td class="txt">Direct bill relief for lower-income homes (~PHP 1.53 in family value per PHP 1 of net public cost).</td></tr>
+<tr><td><strong>PHP 50B targeted cash + disability grant (Lever 7)</strong></td><td>PHP 50.0B</td><td>37.74%</td><td>961k</td><td class="txt">Extra PHP 1,000/mo for disability homes plus cash top-up (~PHP 1.55 in family value per PHP 1 of net public cost).</td></tr>
+<tr class="tbl-total"><td><strong>Combined public services package (Levers 2-7)</strong></td><td>PHP 391.7B</td><td>34.67%</td><td>4.5M</td><td class="txt">Combines all 6 public-service programs above (Levers 2-7; excludes fortification and wage hike) (~PHP 1.43 in family value per PHP 1 of net public cost).</td></tr>
+<tr class="tbl-grp"><td colspan="5">Employer-Paid Wage Policy (separate from the public-services package)</td></tr>
+<tr><td><strong>+PHP 100/day minimum wage hike (Lever 8b)</strong></td><td>PHP 0 (employer-paid)</td><td>35.57%</td><td>3.4M</td><td class="txt">Strongest single lift without public fiscal spending; models 30% informal spillover and Kaitz job-loss risk (~PHP 0.87 in family value per PHP 1 of employer/economic cost).</td></tr>
+<tr class="tbl-grp"><td colspan="5">Baseline Protection Already Built Into the 38.58% Floor (Not an Additional Drop)</td></tr>
+<tr><td><strong>Enriching staple food: rice, flour, oil (Lever 1, RA 8976)</strong></td><td>PHP 3.0B</td><td>38.58% (baseline)</td><td>10.2M kept above floor (averted; already in baseline)</td><td class="txt">Already built into the 38.58% baseline (without fortification, shortfall would be 47.53%). More than pays for itself in saved health &amp; nutrition costs (SW-MVPF = inf).</td></tr></tbody>
   </table></div>
+  <p class="s-note" style="margin-top:-1.1rem;margin-bottom:1.4rem;">Note: Displayed costs and headcounts are independently rounded from exact estimates (Levers 2-7 sum to PHP 391.72B, rounded to PHP 391.7B). The combined lift (4.5M) exceeds the sum of individual Lever 2-7 lifts (4.2M) because stacked reliefs lift households no single lever lifts alone. See <a href="index.html">Full Report Table 2</a> for alternative minimum-wage scenarios (8a, 8c) and annual dignity deficit cuts.</p>
 
   <div class="callout teal">
     <div><strong>Check your own household:</strong> Pick your region, family size, rent or homeownership, and bills to see what a decent budget looks like for you. Nothing you enter leaves your browser.</div>

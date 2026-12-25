@@ -392,3 +392,62 @@ def test_references_and_calculator_math_invariants() -> None:
     assert '"p3_elec":' in calc and '"p1_food_raw":' in calc
     assert "Number.isFinite(incVal)" in calc
     assert "!isNaN(incVal)" not in calc
+
+
+def test_summary_policy_reconciles_with_index_table2() -> None:
+    """Verify docs/summary.html policy rows, baseline-averted framing, wage MVPF wording, and Takeaway 2 match index.html Table 2."""
+    summ = (DOCS / "summary.html").read_text(encoding="ascii")
+    idx = (DOCS / "index.html").read_text(encoding="ascii")
+    pol = pd.read_csv(FETCHED / "d7_policy_counterfactuals.csv")
+    mvpf = pd.read_csv(FETCHED / "d7_policy_mvpf_ranking.csv")
+    pol_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in pol.iterrows()}
+    mv_by_k = {str(r["lever_name"]).split(".")[0]: r for _, r in mvpf.iterrows()}
+
+    # Table 2 in index.html must exist for comparison
+    m_t2 = re.search(r"<caption>Table 2\..*?<tbody>(.*?)</tbody>", idx, re.S)
+    assert m_t2, "Could not locate Table 2 tbody in docs/index.html"
+    t2_html = m_t2.group(1)
+
+    # Old defective copy must be gone
+    assert "All six direct programs above working together" not in summ
+    assert "per PHP 1 spent" not in summ
+
+    # All 6 fiscal levers (2-7), Combined (9), Wage hike (8b), and Fortification (1) must reconcile
+    for key in ("2", "3", "4", "5", "6", "7", "9", "8b", "1"):
+        pr = pol_by_k[key]
+        mr = mv_by_k[key]
+        p0_after = f"{float(pr['p0_dlf_after_pct']):.2f}%"
+        cost_val = float(pr["fiscal_cost_php_b"])
+        cost_str = "PHP 0 (employer-paid)" if cost_val <= 0.05 else f"PHP {cost_val:,.1f}B"
+        idx_cost = f"PHP {cost_val:,.1f}B"
+        assert idx_cost in t2_html, f"Missing {idx_cost} for lever {key} in index.html Table 2"
+        assert p0_after in t2_html, f"Missing {p0_after} for lever {key} in index.html Table 2"
+        assert cost_str in summ, f"Missing {cost_str} for lever {key} in summary.html"
+        if key == "1":
+            assert f"{p0_after} (baseline)" in summ
+        else:
+            assert p0_after in summ, f"Missing {p0_after} for lever {key} in summary.html"
+
+        sv = str(mr["sw_mvpf_gamma1"])
+        if sv == "inf":
+            assert "SW-MVPF = inf" in summ
+        elif key == "8b":
+            assert f"~PHP {float(sv):.2f} in family value per PHP 1 of employer/economic cost" in summ
+        else:
+            assert f"~PHP {float(sv):.2f} in family value per PHP 1 of net public cost" in summ
+            assert f"<td>{float(sv):.2f}</td>" in t2_html, f"MVPF mismatch for lever {key} in index.html Table 2"
+
+    # Lever 1 averted framing and counterfactual unfortified shortfall
+    pr1 = pol_by_k["1"]
+    unfort_p0 = float(pr1["p0_dlf_after_pct"]) - float(pr1["delta_p0_pp"])
+    assert "averted; already in baseline" in summ
+    assert f"{unfort_p0:.2f}%" in summ
+
+    # Takeaway 2 denominator clarity (NCR vs national) and rounding note
+    wa = pd.read_csv(FETCHED / "d6_wage_audit_by_sector_occ.csv")
+    ncr_pct = float(wa.query("panel == 'Region' and group_key == 'NCR'").iloc[0]["pct_below_lw_1fte"])
+    nat_pct = float(wa.query("group_key == 'All Wage Earners'").iloc[0]["pct_below_lw_1fte"])
+    assert f"{ncr_pct:.1f}% of NCR paid workers earn less" in summ
+    assert f"nationwide, {nat_pct:.1f}% of paid workers earn below" in summ
+    assert "independently rounded from exact values" in summ
+
