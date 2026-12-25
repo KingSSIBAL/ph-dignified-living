@@ -584,6 +584,162 @@ def _ndhs_health_access(out_dir: Path) -> None:
     print(f"  [05] Wrote d5_ndhs_health_access.csv ({len(out)} rows); Spearman(distance barrier, SDG 3.8.2 2025) across regions = {rho:.2f}")
 
 
+def _philhealth_claims_oop_audit(out_dir: Path) -> None:
+    """Reconcile PhilHealth Stats & Charts (2022-2026 1H) against FIES Vol. 2 OOP, PNHA 2024, CHE, and NDHS/APIS coverage."""
+    ph_p = out_dir / "e1_philhealth_stats_2022_2026.csv"
+    v2_p = out_dir / "d5_che_vol2_decomposition.csv"
+    che_p = out_dir / "d5_catastrophic_health_che.csv"
+    ha_p = out_dir / "d5_ndhs_health_access.csv"
+    pnha_p = out_dir / "e1_openstat_pnha.csv"
+    if not ph_p.exists() or not v2_p.exists() or not che_p.exists():
+        return
+    ph = pd.read_csv(ph_p).set_index("period")
+    if "2025" not in ph.index:
+        return
+    v2 = pd.read_csv(v2_p).set_index("group")
+    che = pd.read_csv(che_p).set_index("year")
+    ha_nat = pd.read_csv(ha_p).query("regn == 0").iloc[0] if ha_p.exists() else None
+
+    r22 = ph.loc["2022"] if "2022" in ph.index else None
+    r24 = ph.loc["2024"] if "2024" in ph.index else None
+    r25 = ph.loc["2025"]
+    r26 = ph.loc["2026_1H"] if "2026_1H" in ph.index else None
+
+    med_all = float(v2.loc["All Households", "share_medicines_pct"])
+    med_q1 = float(v2.loc["Q1 (Poorest 20%)", "share_medicines_pct"])
+    med_che = float(v2.loc["CHE >10% TOTEX HHs", "share_medicines_pct"])
+    che25_oop_hh = float(che.loc[2025, "mean_oop_hh_yr_php"])
+
+    # Prefer latest PNHA 2024 directly from e1_openstat_pnha.csv (fallback to 2023)
+    pnha_yr = "2023"
+    pnha_oop_share = float(v2.loc["All Households", "pnha_2023_oop_share_che_pct"])
+    pnha_oop_b = np.nan
+    if pnha_p.exists():
+        pn = pd.read_csv(pnha_p)
+        hit_s = pn[(pn["measure"] == "pct_share") & (pn["Financing scheme"].astype(str).str.lower().str.contains("out-of-pocket"))]
+        hit_v = pn[(pn["measure"] == "PHP_million") & (pn["Financing scheme"].astype(str).str.lower().str.contains("out-of-pocket"))]
+        for yc in ("2024", "2023"):
+            if yc in pn.columns and not hit_s.empty and pd.notna(pd.to_numeric(hit_s[yc].iloc[0], errors="coerce")):
+                pnha_yr = yc
+                pnha_oop_share = float(pd.to_numeric(hit_s[yc].iloc[0], errors="coerce"))
+                if not hit_v.empty:
+                    pnha_oop_b = float(pd.to_numeric(hit_v[yc].iloc[0], errors="coerce")) / 1000.0
+                break
+
+    rows = []
+    if r22 is not None and ha_nat is not None:
+        ndhs_cov = float(ha_nat["ndhs_philhealth_pct"])
+        apis_cov = float(ha_nat["apis22_philhealth_pct"])
+        xc_p = out_dir / "d2_ndhs_apis_crosscheck.csv"
+        if not np.isfinite(apis_cov) and xc_p.exists():
+            xc = pd.read_csv(xc_p)
+            hit = xc[(xc["regn"] == 0) & (xc["ndhs_indicator"] == "philhealth_covered")]
+            if not hit.empty:
+                apis_cov = float(hit.iloc[0]["apis_2022_pct"])
+        apis_lbl = f"; APIS 2022 HH = {apis_cov:.1f}%" if np.isfinite(apis_cov) else ""
+        rows.append({
+            "audit_domain": "Admin vs Survey Coverage (2022)",
+            "philhealth_period": "2022",
+            "philhealth_metric": "Registered beneficiaries % of PSA proj. pop.",
+            "philhealth_value": round(float(r22["reg_coverage_pct"]), 2),
+            "philhealth_unit": "% of proj. pop.",
+            "comparison_period": "2022",
+            "comparison_metric": "NDHS 2022 de jure persons coverage",
+            "comparison_value": round(ndhs_cov, 2),
+            "comparison_unit": "% of persons",
+            "difference": round(float(r22["reg_coverage_pct"]) - ndhs_cov, 2),
+            "difference_unit": "pp (admin - NDHS)",
+            "note": f"2022 PhilHealth {int(r22['reg_beneficiaries']):,} reg. ({r22['reg_coverage_pct']:.1f}%) vs NDHS {ndhs_cov:.1f}%{apis_lbl}",
+        })
+    if ha_nat is not None:
+        ndhs_cov = float(ha_nat["ndhs_philhealth_pct"])
+        rows.append({
+            "audit_domain": "Admin Registered Coverage (2025 vs 2022 NDHS)",
+            "philhealth_period": "2025",
+            "philhealth_metric": "Registered beneficiaries % of PSA proj. pop.",
+            "philhealth_value": round(float(r25["reg_coverage_pct"]), 2),
+            "philhealth_unit": "% of proj. pop.",
+            "comparison_period": "2022",
+            "comparison_metric": "NDHS 2022 baseline persons coverage",
+            "comparison_value": round(ndhs_cov, 2),
+            "comparison_unit": "% of persons",
+            "difference": round(float(r25["reg_coverage_pct"]) - ndhs_cov, 2),
+            "difference_unit": "pp (2025 admin - 2022 NDHS)",
+            "note": f"CY 2025: {int(r25['reg_beneficiaries']):,} registered ({r25['reg_coverage_pct']:.1f}% of {int(r25['projected_pop']):,}); UHC statutory 100%",
+        })
+    rows.append({
+        "audit_domain": "Outpatient Medicines GAMOT Gap",
+        "philhealth_period": "2025",
+        "philhealth_metric": "GAMOT share of CY 2025 benefit expense",
+        "philhealth_value": round(float(r25["gamot_share_benefit_pct"]), 4),
+        "philhealth_unit": "% of PH benefit exp.",
+        "comparison_period": "2023",
+        "comparison_metric": "FIES 2023 Vol. 2 medicines share of HH OOP",
+        "comparison_value": round(med_all, 2),
+        "comparison_unit": "% of HH OOP",
+        "difference": round(float(r25["gamot_share_benefit_pct"]) - med_all, 2),
+        "difference_unit": "pp (PH - HH OOP; diff. denom.)",
+        "note": f"GAMOT PHP {r25['gamot_expense_php_b']:.3f}B (YAKAP PHP {r25['yakap_konsulta_expense_php_b']:.2f}B, {r25['yakap_konsulta_expense_php_b']/r25['benefit_expense_total_php_b']*100:.2f}%) vs OOP meds All={med_all:.1f}% / Q1={med_q1:.1f}% / CHE>10%={med_che:.1f}%",
+    })
+    rows.append({
+        "audit_domain": "Private Claims vs Govt NBB Ceiling (2025)",
+        "philhealth_period": "2025",
+        "philhealth_metric": "Private facility share of claims value",
+        "philhealth_value": round(float(r25["claims_private_share_pct"]), 2),
+        "philhealth_unit": "% of claims value",
+        "comparison_period": "2025",
+        "comparison_metric": "Govt hospital NBB compliance (PCARES 321k survey)",
+        "comparison_value": round(float(r25["nbb_govt_compliance_pct"]), 2),
+        "comparison_unit": "% govt hosp. NBB",
+        "difference": np.nan,
+        "difference_unit": "n/a (distinct scopes)",
+        "note": f"Private PHP {r25['claims_private_php_b']:.2f}B / {r25['claims_paid_total_php_b']:.2f}B ({r25['claims_private_share_pct']:.1f}%) outside govt NBB; govt PHP {r25['claims_govt_php_b']:.2f}B",
+    })
+    ind_parts = []
+    if r22 is not None:
+        ind_parts.append(f"2022={float(r22['premium_indirect_php_b']):.2f}B")
+    if r24 is not None:
+        ind_parts.append(f"2024={float(r24['premium_indirect_php_b']):.2f}B")
+    ind_parts.append(f"2025={float(r25['premium_indirect_php_b'])*1e3:.1f}M")
+    if r26 is not None:
+        ind_parts.append(f"Q1 2026={float(r26['premium_indirect_php_b']):.2f}B")
+    rows.append({
+        "audit_domain": "Indirect Zero-Subsidy Fiscal Stress (2025)",
+        "philhealth_period": "2025",
+        "philhealth_metric": "Indirect contributor premium receipts (FS)",
+        "philhealth_value": round(float(r25["premium_indirect_php_b"]), 4),
+        "philhealth_unit": "PHP B",
+        "comparison_period": "2025",
+        "comparison_metric": "Indirect contributor benefit expense (FS)",
+        "comparison_value": round(float(r25["benefit_indirect_php_b"]), 2),
+        "comparison_unit": "PHP B",
+        "difference": round(float(r25["premium_indirect_php_b"]) - float(r25["benefit_indirect_php_b"]), 2),
+        "difference_unit": "PHP B (prem - ben; both PH FS)",
+        "note": "Indirect premiums: " + ", ".join(ind_parts),
+    })
+    comp_val = round(pnha_oop_b, 2) if np.isfinite(pnha_oop_b) else round(pnha_oop_share, 2)
+    comp_unit = "PHP B" if np.isfinite(pnha_oop_b) else "% of CHE"
+    diff_b = round(float(r25["benefit_expense_total_php_b"]) - pnha_oop_b, 2) if np.isfinite(pnha_oop_b) else np.nan
+    diff_u = "PHP B (PH 2025 - PNHA OOP)" if np.isfinite(pnha_oop_b) else "n/a"
+    rows.append({
+        "audit_domain": f"Benefit Scale vs PNHA {pnha_yr} OOP & FIES",
+        "philhealth_period": "2025",
+        "philhealth_metric": "CY 2025 total benefit expense (FS)",
+        "philhealth_value": round(float(r25["benefit_expense_total_php_b"]), 2),
+        "philhealth_unit": "PHP B",
+        "comparison_period": pnha_yr,
+        "comparison_metric": f"PNHA {pnha_yr} macro household OOP",
+        "comparison_value": comp_val,
+        "comparison_unit": comp_unit,
+        "difference": diff_b,
+        "difference_unit": diff_u,
+        "note": f"PNHA {pnha_yr} OOP share={pnha_oop_share:.1f}%; FIES 2025 mean OOP=PHP {che25_oop_hh:,.0f}/HH/yr; PhilHealth 2025 cash claims=PHP {r25['claims_paid_total_php_b']:.2f}B ({r25['claims_count_m']:.2f}M claims)",
+    })
+    out = pd.DataFrame(rows)
+    atomic_to_csv(out, out_dir / "d5_philhealth_claims_oop_audit.csv", index=False)
+    print(f"  [05] Wrote d5_philhealth_claims_oop_audit.csv ({len(out)} rows): 2025 benefit=PHP {r25['benefit_expense_total_php_b']:.2f}B, PNHA {pnha_yr} OOP=PHP {pnha_oop_b:.2f}B ({pnha_oop_share:.1f}%), GAMOT={r25['gamot_share_benefit_pct']:.3f}% vs OOP meds={med_all:.1f}%")
+
+
 def main() -> None:
     args = parse_cli("Stage 5 (v2.0): Residual Income Shelter Poverty, 4PH+HOA, 2025 SDG 3.8.2 CHE, Vol. 2 Health Decomp & Walsh-Hallegatte Climate.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
@@ -600,6 +756,7 @@ def main() -> None:
         _catastrophic_health(dfs, t16_map, df25_dlf, df25_p123, apis22, out_dir)
         _ndhs_health_access(out_dir)
         _vol2_che_decomposition(con, depdev_dir, out_dir)
+        _philhealth_claims_oop_audit(out_dir)
         _savings_and_climate(df25, out_dir)
         _external_housing_disaster_benchmarks(out_dir)
 

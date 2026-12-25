@@ -1,0 +1,19 @@
+regn,region_short,island_group,n_ecs,potential_conn_2025,served_conn_2025,unserved_conn_2025,nea_2025_energization_pct,apis_2022_elec_pct,ndhs_2022_elec_pct,gap_apis_minus_nea_pp,gap_ndhs_minus_nea_pp,spearman_nea_apis,spearman_nea_ndhs,scope_note
+1,Ilocos,Luzon,6,1315897,1299285,16612,98.74,98.96,99.1,0.22,0.36,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+2,Cagayan Valley,Luzon,7,1069192,1036160,33032,96.91,98.04,97.14,1.13,0.23,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+14,CAR,Luzon,5,505295,486552,18743,96.29,97.96,98.09,1.67,1.8,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+3,Central Luzon,Luzon,14,1979011,1951756,27255,98.62,98.46,98.05,-0.16,-0.57,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+4,CALABARZON,Luzon,5,1037212,995856,41356,96.01,98.69,99.02,2.68,3.01,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+17,MIMAROPA,Luzon,8,908536,806203,102333,88.74,79.41,90.41,-9.33,1.67,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+5,Bicol,Luzon,11,1509384,1398980,110404,92.69,94.84,93.04,2.15,0.35,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+6,W. Visayas,Visayas,7,1239201,1193021,46180,96.27,95.8,97.53,-0.47,1.26,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+18,NIR,Visayas,6,1289067,1132973,156094,87.89,95.24,94.53,7.35,6.64,0.659,0.703,APIS/NDHS 2022 NIR = pooled W. & C. Visayas proxy (pre-RA 12000)
+7,C. Visayas,Visayas,7,1040093,1013205,26888,97.41,94.69,91.64,-2.72,-5.77,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+8,E. Visayas,Visayas,11,1234648,1170066,64582,94.77,97.78,97.98,3.01,3.21,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+9,Zamboanga,Mindanao,6,1096521,839861,256660,76.59,92.36,91.03,15.77,14.44,0.659,0.703,NEA 2025 includes Sulu/Siasi ECs (post-2024 SC ruling); 2022 APIS/NDHS kept Sulu in BARMM
+10,N. Mindanao,Mindanao,8,1013209,942055,71154,92.98,93.19,94.93,0.21,1.95,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+11,Davao,Mindanao,3,815800,696585,119215,85.39,92.69,93.42,7.3,8.03,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+12,SOCCSKSARGEN,Mindanao,5,1243948,1064359,179589,85.56,90.28,88.62,4.72,3.06,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+19,BARMM,Mindanao,5,568066,263150,304916,46.32,93.35,64.02,47.03,17.7,0.659,0.703,2022 APIS/NDHS included Sulu; NEA 2025 excludes Sulu/Siasi ECs
+16,Caraga,Mindanao,7,800568,790925,9643,98.8,94.3,95.18,-4.5,-3.62,0.659,0.703,NEA EC franchise subset of region (excludes private DUs)
+0,Philippines (121 ECs),National,121,18665648,17080992,1584656,91.51,96.01,94.88,4.5,3.37,0.659,0.703,NEA 121 rural ECs (excl. NCR/Meralco & private DUs) vs all-Philippines APIS/NDHS

@@ -11,6 +11,12 @@ statutory,PagIBIG_2025_mfs_cap,10000.0,PHP/mo,Maximum Fund Salary cap (max EE PH
 statutory,TRAIN_exempt_threshold,250000.0,PHP/yr,0% bracket effective 2023-2025+; 15%-35% above,RA 10963 / BIR (2023)
 statutory,TRAIN_13th_month_exempt,90000.0,PHP/yr,Tax-exempt cap for 13th-month pay and bonuses,RA 10963 / BIR (2023)
 utility,Meralco_2025_avg_kwh,12.75,PHP/kWh,2025 residential rate midpoint (EC range PHP 10.50-18.00+),ERC / Meralco / NEA (2025)
+utility,Meralco_2025_150kwh_nl_avg,12.74,PHP/kWh,"Exact 12-mo 2025 Meralco 150 kWh non-lifeline average (PHP 1,910.91/mo)",Meralco Rates Archive (2025)
+utility,Meralco_2025_200kwh_avg,12.7,PHP/kWh,"Exact 12-mo 2025 Meralco 200 kWh effective average (PHP 2,539.86/mo)",Meralco Rates Archive (2025)
+utility,Meralco_2026_200kwh_avg,14.47,PHP/kWh,Exact 12-mo 2026 Meralco 200 kWh effective average (+13.96% vs 2025),Meralco Rates Archive (2026)
+utility,Meralco_Dec2026_200kwh,15.59,PHP/kWh,Dec 2026 Meralco 200 kWh (+22.76% vs 2025 avg; GC PHP 11.4943/kWh),Meralco Rates Archive (Dec 2026)
+utility,NEA_2025_EC_res_pre_vat,10.1,PHP/kWh,"121 ECs residential implied rate (PHP 179.8B / 17,800 GWh; ~PHP 11.62 incl. ~11.4% eff. VAT + 0.37 UC/FiT-All)",NEA 2025 Annual Report
+health,PhilHealth_2025_benefit_exp_b,323.56,PHP B,CY 2025 FS Benefit Expense (61.1% private claims; GAMOT PHP 0.051B),PhilHealth Stats & Charts 2025
 utility,MWSS_ManilaWater_2025_15m3_m3,27.19,PHP/m3,Signed MWSS-RO CY2025 (Res. 2024-186-RO) 15m3 all-in bill PHP 407.81/mo,MWSS-RO (2025)
 utility,MWSS_Maynilad_2025_15m3_m3,32.78,PHP/m3,Signed MWSS-RO CY2025 (Res. 2024-187-RO) 15m3 all-in bill PHP 491.73/mo,MWSS-RO (2025)
 utility,Water_piped_base_m3_ncr_15m3,29.98,PHP/m3,Signed MWSS-RO CY2025 East/West average 15m3 all-in PHP 449.77/mo,MWSS-RO (2025)

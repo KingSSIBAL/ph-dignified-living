@@ -81,7 +81,21 @@ def run_policy_counterfactuals(hdf: pd.DataFrame, wdf: pd.DataFrame, out_dir: Pa
     # 2. PhilHealth 10%-OOP Cap / ZBB
     oop_excess = np.maximum(0.0, hdf["health"].to_numpy(dtype=float) - 0.10 * totex)
     fisc_ph = float(np.sum(oop_excess * wh) / 1e9) * 1.08
-    rows.append(_eval("2. PhilHealth 10%-OOP Cap / ZBB", "Decommodification", oop_excess, np.zeros(len(hdf)), fisc_ph, "Reimburses OOP health >10% of TOTEX + 8% admin"))
+    ph_note = "Reimburses OOP health >10% of TOTEX + 8% admin"
+    ph_snc_p = out_dir / "e1_philhealth_stats_2022_2026.csv"
+    if ph_snc_p.exists():
+        ph_snc = pd.read_csv(ph_snc_p)
+        ph25 = ph_snc[ph_snc["period"] == "2025"]
+        if not ph25.empty:
+            ph_ben25 = float(ph25.iloc[0]["benefit_expense_total_php_b"])
+            ph_priv = float(ph25.iloc[0]["claims_private_share_pct"])
+            ph_gamot = float(ph25.iloc[0]["gamot_share_benefit_pct"])
+            ph_note = (
+                f"Reimburses OOP health >10% of TOTEX + 8% admin "
+                f"({fisc_ph/ph_ben25*100:.1f}% of CY2025 PhilHealth PHP {ph_ben25:.1f}B benefit exp; "
+                f"{ph_priv:.1f}% private claims, GAMOT {ph_gamot:.2f}%)"
+            )
+    rows.append(_eval("2. PhilHealth 10%-OOP Cap / ZBB", "Decommodification", oop_excess, np.zeros(len(hdf)), fisc_ph, ph_note))
 
     # 3. Universal Public Childcare / ECCD — FIX SOLO-PARENT BUG!
     elig_cc = (hdf["n_lt6"] >= 1).to_numpy()

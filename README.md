@@ -2,7 +2,7 @@
 
 A reproducible analysis estimating the cost of a dignified life in the Philippines (2021-2026), built on the data and replication structure of [KingSSIBAL/ph-poverty-audit](https://github.com/KingSSIBAL/ph-poverty-audit).
 
-The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 3 local official agency datasets (MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
+The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 Vol. 2 / FIES-LFS 2023 households (100.00% join), 170,916 merged FIES-LFS 2025 households (685,830 individuals), 124,671 APIS households (2019, 2020, 2022), 13 live external open data feeds (PSA OpenSTAT `PO_2024`/`OWS`/`PNHA`/`CMRPI`, HDX `cod-ab-phl`, Meta `RWI`, `Project CCHAIN`, NOAA `IBTrACS` 531 storms, `EM-DAT`, HuggingFace `BIR Zonal Values`, WB `PIP` + `CoHD`, WB/JMP WASH & Nutrition, Sakay `GTFS`), 7 local official agency sources (MWSS-RO CY 2023-2026 tariffs, 8 official LTFRB fare guide PDFs, BSP RREPI, DHS Program NDHS 2022 aggregates, Meralco 2022-2026 monthly rates archive [60 mos / 180 PDFs], NEA 2024-2025 Annual Reports [121 ECs], PhilHealth Stats & Charts 2022-2026 1H [5 PDFs]), 2025 DOE regional LPG prices, DOLE-NWPC 2021-2025 minimum wage orders, and enacted 2025 Philippine statutory tax schedules. All academic DOIs returned HTTP 200 via Crossref (`data/fetched/verified_dois.csv`).
 
 **Published Report & Interactive Calculator:**
 - **Plain-English Summary (1-Page Takeaways):** [https://kingssibal.github.io/ph-dignified-living/summary.html](https://kingssibal.github.io/ph-dignified-living/summary.html)
@@ -41,7 +41,7 @@ The pipeline uses 499,213 FIES households (2021, 2023, 2025), 163,268 FIES 2023 
 ```text
 .
 |-- dls_io.py                                # Loaders (incl. FIES-LFS 2023), Taylor SE, PAVA, 2025 statutory tax engine
-|-- 01_fetch_and_benchmarks.py               # 13 live Tier-1 external feeds + regional tariffs/benchmarks + manual ledger
+|-- 01_fetch_and_benchmarks.py               # 13 live Tier-1 + 8 local agency feeds, tariffs/benchmarks & ledger
 |-- 02_apis_dls_deprivation.py               # APIS 2019-2022 DLS, Alkire-Foster M0, PAVA curves & 30-yr IBTrACS climate
 |-- 03_bottom_up_dignified_basket.py         # 10-pillar basket (35 strata), Vol. 2 items, cooling add-on, Anker/GLWC check
 |-- 04_living_standards_ladder.py            # 5-rung ladder, Diewert superlative indices, 128-fork Spec Curve, RSD

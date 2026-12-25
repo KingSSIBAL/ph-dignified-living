@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="ascii"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)">
-<meta property="og:image" content="https://kingssibal.github.io/ph-dignified-living/figures/fig1_living_standards_ladder.png">
+<meta property="og:image" content="figures/fig1_living_standards_ladder.png">
 <title>Philippine Dignified Living Cost &amp; Living Wage Audit (2021-2026)</title>
 <style>    :root { --navy:#0f172a; --ink:#1e293b; --muted:#475569; --border:#e2e8f0; --bg:#ffffff; --tint:#f8fafc; --blue:#0284c7; --teal:#0d9488; --amber:#d97706; --coral:#dc2626; --purple:#7c3aed; }
     * { box-sizing:border-box; }
@@ -46,7 +46,7 @@
     @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } figure, .kpi, .callout { break-inside:avoid; } }</style></head>
 <body>
 <header><div class="wrap">
-  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds</div>
+  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds &middot; 8 Local Agency Feeds</div>
   <h1>The Cost of a Dignified Life in the Philippines (2021-2026)</h1>
   <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces/HUCs, combining Rao &amp; Min (2018) Decent Living Standards, Anker living-income costing, spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <div class="meta">
@@ -135,6 +135,10 @@
 <tr><td>NDHS 2022 health access</td><td>PhilHealth 70.1% persons; ANC4+ 84.5%; facility delivery 89.9%</td><td>Distance barrier 15.8% of women; Spearman with 2025 SDG 3.8.2 = 0.74</td></tr>
 <tr><td>NDHS 2022 spatial SAE &amp; validation (112 dom.)</td><td>112/112 domains (med. 12 clusters); r(EBLUP, wealth) = -0.85 (rho = -0.86)</td><td>3 DHS GIS covariates (aridity, LST, travel time) added to Spatial SAR FH; r(clean cook) = -0.80; 2-10km GPS displacement caveat</td></tr>
 
+      <tr><td>Meralco Monthly Tariffs (2022-2026, 60 mos)</td><td>2025 150kWh avg PHP 12.74/kWh (200kWh 12.70)</td><td>2026 avg PHP 14.47 (+14.0% vs 2025 avg); Dec 2026 PHP 15.59 (+22.8% vs 2025 avg, GC 11.49); Apr 2026 0-50kWh lifeline = PHP 0</td></tr>
+<tr><td>NEA 121-EC Rural Electrification (2024-2025)</td><td>17.08M / 18.67M served (91.51%; 1.58M unserved)</td><td>BARMM 46.3%, Zamboanga 76.6%; 2025 res. rate PHP 10.10/kWh pre-VAT (~11.62 incl. VAT+UC); MIMAROPA 13.72</td></tr>
+<tr><td>PhilHealth Claims, GAMOT &amp; NBB (2022-2026 1H)</td><td>2025: 108.1M reg. (95.0%), PHP 323.6B benefit exp.</td><td>91% govt NBB vs 61.1% private claims; GAMOT PHP 51M (0.02%) vs 67.3% OOP meds; 2025 indirect subsidy PHP 5.6M</td></tr>
+
     </tbody>
   </table></div>
   <div class="table-wrap"><table>
@@ -144,7 +148,7 @@
 </table></div>
 
   <h2>6. Key Limitations &amp; Manual Datasets</h2>
-  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); NDHS 2022 (DHS Program; weighted aggregates only, no anthropometry or anemia biomarkers in the 2022 round) is integrated locally; only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA and DHS Program terms.</p>
+  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Seven local official agency sources (8 <code>OK_LOCAL</code> feeds) are integrated alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition): signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), BSP RREPI (2016-2024), NDHS 2022 (DHS Program; weighted aggregates only, no anthropometry or anemia biomarkers in the 2022 round), Meralco monthly rate schedules (2022-2026, 60 mos / 180 PDFs), NEA 2024-2025 Annual Reports (121 ECs), and PhilHealth Stats &amp; Charts (2022-2026 1H, 5 PDFs). Only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA and DHS Program terms.</p>
 
   <h2>7. References</h2>
   <div class="refs"><p>Alkire, S., &amp; Foster, J. (2011). Counting and multidimensional poverty measurement. <em>Journal of Public Economics</em>, <em>95</em>(7-8), 476-487. <a href="https://doi.org/10.1016/j.jpubeco.2010.11.006" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.jpubeco.2010.11.006</a></p>

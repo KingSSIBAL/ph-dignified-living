@@ -362,6 +362,58 @@ def _ndhs_html(out_dir: Path) -> tuple[str, str]:
 REGN_ORDER_LOCAL = [0, 13, 14, 1, 2, 3, 4, 17, 5, 6, 18, 7, 8, 9, 10, 11, 12, 16, 19]
 
 
+def _agency_diag_rows(out_dir: Path) -> str:
+    """Return Table 3 diagnostic rows for local Meralco (2022-2026), NEA (2024-2025), and PhilHealth (2022-2026 1H)."""
+    rows = ""
+    mer_p = out_dir / "e1_meralco_rates_2022_2026.csv"
+    if mer_p.exists():
+        md = pd.read_csv(mer_p)
+        m25 = md[md["year"] == 2025]
+        m26 = md[md["year"] == 2026]
+        d26 = md[md["year_month"] == "2026-12"]
+        if not m25.empty and not m26.empty and not d26.empty:
+            r25_150 = float(m25["eff_rate_150kwh_nl_php_kwh"].mean())
+            r25_200 = float(m25["eff_rate_200kwh_php_kwh"].mean())
+            r26_200 = float(m26["eff_rate_200kwh_php_kwh"].mean())
+            d26_200 = float(d26.iloc[0]["eff_rate_200kwh_php_kwh"])
+            d26_gc = float(d26.iloc[0]["generation_charge_php_kwh"])
+            rows += (
+                f"<tr><td>Meralco Monthly Tariffs (2022-2026, {len(md)} mos)</td>"
+                f"<td>2025 150kWh avg PHP {r25_150:.2f}/kWh (200kWh {r25_200:.2f})</td>"
+                f"<td>2026 avg PHP {r26_200:.2f} (+{(r26_200/r25_200-1)*100:.1f}% vs 2025 avg); Dec 2026 PHP {d26_200:.2f} (+{(d26_200/r25_200-1)*100:.1f}% vs 2025 avg, GC {d26_gc:.2f}); Apr 2026 0-50kWh lifeline = PHP 0</td></tr>\n"
+            )
+    nea_p = out_dir / "e1_nea_ec_2024_2025.csv"
+    if nea_p.exists():
+        nd = pd.read_csv(nea_p).set_index("regn")
+        if 0 in nd.index and 19 in nd.index and 9 in nd.index and 17 in nd.index:
+            tot = nd.loc[0]
+            barmm = nd.loc[19]
+            zamb = nd.loc[9]
+            mim = nd.loc[17]
+            nat_pre = float(tot["nat_res_implied_rate_2025"])
+            nat_all = nat_pre * 1.114 + 0.37
+            rows += (
+                "<tr><td>NEA 121-EC Rural Electrification (2024-2025)</td>"
+                f"<td>{tot['served_conn_2025']/1e6:.2f}M / {tot['potential_conn_2025']/1e6:.2f}M served ({tot['energization_pct_2025']:.2f}%; {tot['unserved_conn_2025']/1e6:.2f}M unserved)</td>"
+                f"<td>BARMM {barmm['energization_pct_2025']:.1f}%, Zamboanga {zamb['energization_pct_2025']:.1f}%; 2025 res. rate PHP {nat_pre:.2f}/kWh pre-VAT (~{nat_all:.2f} incl. VAT+UC); MIMAROPA {mim['island_or_exact_sys_rate_dec2025']:.2f}</td></tr>\n"
+            )
+    ph_p = out_dir / "e1_philhealth_stats_2022_2026.csv"
+    v2_p = out_dir / "d5_che_vol2_decomposition.csv"
+    if ph_p.exists():
+        phd = pd.read_csv(ph_p).set_index("period")
+        if "2025" in phd.index:
+            p25 = phd.loc["2025"]
+            med_all = float(pd.read_csv(v2_p).set_index("group").loc["All Households", "share_medicines_pct"]) if v2_p.exists() else 0.0
+            ind_b = float(p25["premium_indirect_php_b"])
+            ind_lbl = f"PHP {ind_b*1e3:.1f}M" if ind_b < 0.05 else f"PHP {ind_b:.2f}B"
+            rows += (
+                "<tr><td>PhilHealth Claims, GAMOT &amp; NBB (2022-2026 1H)</td>"
+                f"<td>2025: {p25['reg_beneficiaries']/1e6:.1f}M reg. ({p25['reg_coverage_pct']:.1f}%), PHP {p25['benefit_expense_total_php_b']:.1f}B benefit exp.</td>"
+                f"<td>{p25['nbb_govt_compliance_pct']:.0f}% govt NBB vs {p25['claims_private_share_pct']:.1f}% private claims; GAMOT PHP {p25['gamot_expense_php_b']*1e3:.0f}M ({p25['gamot_share_benefit_pct']:.2f}%) vs {med_all:.1f}% OOP meds; 2025 indirect subsidy {ind_lbl}</td></tr>\n"
+            )
+    return rows
+
+
 def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     ns = pd.read_csv(out_dir / "d3_national_pillar_summary.csv")
     lad = pd.read_csv(out_dir / "d4_living_standards_ladder.csv")
@@ -387,6 +439,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
     wd_top = pd.read_csv(out_dir / "d7_wdro_optimal_policy_portfolio.csv")
     wd_150 = wd_top[(wd_top["budget_php_b"] == 150.0) & (wd_top["mode"] == "WDRO_Robust")].iloc[0]
     ndhs_diag_rows, ndhs_table4 = _ndhs_html(out_dir)
+    agency_diag_rows = _agency_diag_rows(out_dir)
 
     dlf4 = float(ns.loc[ns["pillar_key"] == "dlf_4_owner_mo", "national_4pax_mo"].iloc[0])
     srl4 = float(ns.loc[ns["pillar_key"] == "srl_4_owner_mo", "national_4pax_mo"].iloc[0])
@@ -475,7 +528,7 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
 <style>{BASE_CSS}</style></head>
 <body>
 <header><div class="wrap">
-  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds</div>
+  <div class="kicker">v2.0 Empirical Audit &middot; FIES 2021-2025 &middot; FIES-LFS 2023-2025 &middot; APIS 2019-2022 &middot; 13 Live Open Feeds &middot; 8 Local Agency Feeds</div>
   <h1>The Cost of a Dignified Life in the Philippines (2021-2026)</h1>
   <p class="subtitle">Cost-of-living and living-wage estimates across 18 Philippine regions and 112 provinces/HUCs, combining Rao &amp; Min (2018) Decent Living Standards, Anker living-income costing, spatial small-area estimation, intrahousehold resource shares, disability extra-cost models, and policy simulations.</p>
   <div class="meta">
@@ -546,12 +599,13 @@ def _build_index_html(out_dir: Path, date_str: str, site_url: str = "") -> str:
       <tr><td>2026 CoL Crisis &amp; WDRO Portfolio</td><td>+{m26['uniform_dls_infl_25_26_pct']:.2f}% infl / +{m26['delta_p0_hh_specific_pp']:.2f} pp P0</td><td>WDRO PHP 150B OOS deficit = PHP {wd_150['deficit_2026_oos_php_b']:.2f}B/yr</td></tr>
       <tr><td>Post-Sept 2026 Statutory Shock</td><td>P0_DLF = {m26.get('p0_dlf_2026_statutory_shock_pct', m26['p0_dlf_2026_hh_specific_pct']):.2f}% ({m26.get('delta_p0_statutory_vs_base_pp', m26['delta_p0_hh_specific_pp']):+.2f} pp)</td><td>LTFRB +{m26.get('ltfrb_2026_fare_hike_pct', 0.0):.1f}% + MWSS +{m26.get('mwss_2026_water_hike_pct', 0.0):.1f}% (+{m26.get('extra_persons_statutory_shock_k', 0.0):.0f}k vs CPI)</td></tr>
       {ndhs_diag_rows}
+      {agency_diag_rows}
     </tbody>
   </table></div>
   {ndhs_table4}
 
   <h2>6. Key Limitations &amp; Manual Datasets</h2>
-  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), and BSP RREPI (2016-2024) are integrated locally alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition); NDHS 2022 (DHS Program; weighted aggregates only, no anthropometry or anemia biomarkers in the 2022 round) is integrated locally; only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA and DHS Program terms.</p>
+  <p>FIES 2025 Vol. 2 is not yet released, so granular sub-items draw on 2023 Vol. 2 CPI-updated to 2025. APIS 2022 precedes RA 12000 (NIR). Seven local official agency sources (8 <code>OK_LOCAL</code> feeds) are integrated alongside 13 live Tier-1 open feeds (incl. WB/JMP WASH &amp; nutrition): signed MWSS-RO CY 2023-2026 water tariffs, 8 official LTFRB fare guide PDFs (2025 &amp; Sept 28, 2026), BSP RREPI (2016-2024), NDHS 2022 (DHS Program; weighted aggregates only, no anthropometry or anemia biomarkers in the 2022 round), Meralco monthly rate schedules (2022-2026, 60 mos / 180 PDFs), NEA 2024-2025 Annual Reports (121 ECs), and PhilHealth Stats &amp; Charts (2022-2026 1H, 5 PDFs). Only 4 optional items remain in <a href="manual-datasets.html">Manual Datasets Needed</a>. All raw microdata remain excluded under PSA PSADA and DHS Program terms.</p>
 
   <h2>7. References</h2>
   <div class="refs">{refs_html}</div>

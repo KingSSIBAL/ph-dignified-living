@@ -268,7 +268,7 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     <div class="tcard amber">
       <div class="tnum">Takeaway 6</div>
       <h3>2026 price hikes tighten the squeeze</h3>
-      <p>Everyday basket costs rose about +{m26['uniform_dls_infl_25_26_pct']:.1f}% from 2025 to 2026. On top of general inflation, the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {m26['extra_persons_statutory_shock_k']:,.0f} extra people below a decent floor.</p>
+      <p>Everyday basket costs rose about +{m26['uniform_dls_infl_25_26_pct']:.1f}% from 2025 to 2026. On top of general inflation, the September 2026 jeepney and bus fare hikes (+{m26['ltfrb_2026_fare_hike_pct']:.1f}%) and Manila water hike (+{m26['mwss_2026_water_hike_pct']:.1f}%) push roughly {_fmt_people(float(m26['extra_persons_statutory_shock_k']))} extra people below a decent floor.</p>
     </div>
   </div>
 
@@ -287,6 +287,6 @@ def build_summary_html(out_dir: Path, base_css: str, date_str: str, site_url: st
     </div>
   </div>
 </div></main>
-<footer><div class="wrap">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, and DOLE-NWPC wage orders. See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</div></footer>
+<footer><div class="wrap">Built from official Philippine Statistics Authority surveys (FIES, FIES-LFS, APIS), DOE LPG prices, MWSS-RO water tariffs, LTFRB fare guides, DOLE-NWPC wage orders, BSP RREPI, NDHS 2022, Meralco rates archive (2022-2026), NEA reports (2024-2025), and PhilHealth Stats &amp; Charts (2022-2026 1H). See <a href="index.html">Full Report</a> &middot; <a href="calculator.html">Calculator</a> &middot; <a href="methodology.html">Methodology</a> &middot; <a href="data-policy.html">Data Policy</a>.</div></footer>
 </body></html>"""
     return to_ascii(page)

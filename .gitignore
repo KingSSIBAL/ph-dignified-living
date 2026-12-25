@@ -17,6 +17,7 @@ data/fetched/openstat_*.csv
 data/fetched/pov_table16_*.csv
 data/fetched/poverty_table16.csv
 data/external_cache/
+data/fetched/meralco_rates_2022_2026/
 data/manual/
 
 # Python / env / temp

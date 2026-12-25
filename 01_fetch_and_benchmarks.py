@@ -8,6 +8,7 @@
 #   "pyarrow>=16.0",
 #   "openpyxl>=3.1",
 #   "xlrd>=2.0.1",
+#   "pypdf>=4.0",
 # ]
 # ///
 """Stage 1 (v2.0): Seed public caches, extract 18-region COICOP CPI, fetch live Tier-1 open data, and publish 2025-2026 benchmarks."""
@@ -99,7 +100,7 @@ NIR_PROVS = ("....Negros Occidental", "....Negros Oriental", "....Siquijor")
 # Official/published 2025 regional residential electricity tariffs (ERC/Meralco/DOE/NEA 121-EC calibration)
 # and piped water tariffs at 15 m3/mo tier-2 residential all-in (MWSS-RO 2023-2027 Jan 2025 & LWUA LWDs).
 REGIONAL_UTILITY_TARIFFS_2025: dict[int, tuple[float, float, str]] = {
-    13: (12.75, 29.98, "Meralco avg 12.75/kWh; signed MWSS-RO CY2025 15m3 all-in avg: MW 27.19/m3 (PHP 407.81), Maynilad 32.78/m3 (PHP 491.73)"),
+    13: (12.75, 29.98, "Meralco 2025 12-mo avg 150kWh NL=12.74/kWh (200kWh=12.70); signed MWSS-RO CY2025 15m3 all-in avg: MW 27.19/m3 (PHP 407.81), Maynilad 32.78/m3 (PHP 491.73)"),
     14: (11.80, 34.00, "BENECO/CAR ECs 2025 avg; BWD/CAR LWDs"),
     1:  (12.40, 32.00, "LUELCO/INEC/ISECO/PANELCO 2025 avg; Region I LWDs"),
     2:  (12.90, 30.00, "CAGELCO/ISELCO/NUVELCO 2025 avg; Region II LWDs"),
@@ -298,6 +299,12 @@ def _build_official_benchmarks(out_dir: Path) -> pd.DataFrame:
         ("statutory", "TRAIN_exempt_threshold", 250000.0, "PHP/yr", "0% bracket effective 2023-2025+; 15%-35% above", "RA 10963 / BIR (2023)"),
         ("statutory", "TRAIN_13th_month_exempt", 90000.0, "PHP/yr", "Tax-exempt cap for 13th-month pay and bonuses", "RA 10963 / BIR (2023)"),
         ("utility", "Meralco_2025_avg_kwh", 12.75, "PHP/kWh", "2025 residential rate midpoint (EC range PHP 10.50-18.00+)", "ERC / Meralco / NEA (2025)"),
+        ("utility", "Meralco_2025_150kwh_nl_avg", 12.74, "PHP/kWh", "Exact 12-mo 2025 Meralco 150 kWh non-lifeline average (PHP 1,910.91/mo)", "Meralco Rates Archive (2025)"),
+        ("utility", "Meralco_2025_200kwh_avg", 12.70, "PHP/kWh", "Exact 12-mo 2025 Meralco 200 kWh effective average (PHP 2,539.86/mo)", "Meralco Rates Archive (2025)"),
+        ("utility", "Meralco_2026_200kwh_avg", 14.47, "PHP/kWh", "Exact 12-mo 2026 Meralco 200 kWh effective average (+13.96% vs 2025)", "Meralco Rates Archive (2026)"),
+        ("utility", "Meralco_Dec2026_200kwh", 15.59, "PHP/kWh", "Dec 2026 Meralco 200 kWh (+22.76% vs 2025 avg; GC PHP 11.4943/kWh)", "Meralco Rates Archive (Dec 2026)"),
+        ("utility", "NEA_2025_EC_res_pre_vat", 10.10, "PHP/kWh", "121 ECs residential implied rate (PHP 179.8B / 17,800 GWh; ~PHP 11.62 incl. ~11.4% eff. VAT + 0.37 UC/FiT-All)", "NEA 2025 Annual Report"),
+        ("health", "PhilHealth_2025_benefit_exp_b", 323.56, "PHP B", "CY 2025 FS Benefit Expense (61.1% private claims; GAMOT PHP 0.051B)", "PhilHealth Stats & Charts 2025"),
         ("utility", "MWSS_ManilaWater_2025_15m3_m3", 27.19, "PHP/m3", "Signed MWSS-RO CY2025 (Res. 2024-186-RO) 15m3 all-in bill PHP 407.81/mo", "MWSS-RO (2025)"),
         ("utility", "MWSS_Maynilad_2025_15m3_m3", 32.78, "PHP/m3", "Signed MWSS-RO CY2025 (Res. 2024-187-RO) 15m3 all-in bill PHP 491.73/mo", "MWSS-RO (2025)"),
         ("utility", "Water_piped_base_m3_ncr_15m3", 29.98, "PHP/m3", "Signed MWSS-RO CY2025 East/West average 15m3 all-in PHP 449.77/mo", "MWSS-RO (2025)"),
@@ -355,6 +362,9 @@ def _run_external_fetchers(depdev_dir: Path, out_dir: Path, skip: bool = False) 
     local_ok = ingest_local_manual_datasets(depdev_dir, out_dir)
     if skip and status_path.exists():
         prev = pd.read_csv(status_path)
+        if "nea_ec_reports" in local_ok:
+            m_erc = prev["dataset_id"] == "erc_ec_tariffs"
+            prev.loc[m_erc, "note"] = "NEA 2024-2025 regional EC reports ingested (nea_ec_reports); ERC lacks a single 121-EC monthly sheet (HTTP 403 / eFOI); use PRESYO-PH open tracker"
         prev = prev[~prev["dataset_id"].isin(list(local_ok))]
         atomic_to_csv(pd.concat([prev, pd.DataFrame(list(local_ok.values()))], ignore_index=True), status_path, index=False)
         print(f"[01] Skipping external HTTP fetch (--skip-external-fetch); refreshed {len(local_ok)} local manual feeds")
@@ -407,7 +417,7 @@ def _run_external_fetchers(depdev_dir: Path, out_dir: Path, skip: bool = False) 
     # Note: ilostat_bulk removed (redundant w/ PSA FIES-LFS 2023/2025 + OWS 2024); jmp_wash automated above via WB WDI API.
     for did, url, note in [
         ("mwss_ro_tariffs", "https://ro.mwss.gov.ph/", "HTTP 403 WAF - manual download needed for exact 2025-2026 concession PDFs"),
-        ("erc_ec_tariffs", "https://presyo.icsc.ngo/", "ERC lacks a single 121-EC sheet (HTTP 403 / eFOI); use PRESYO-PH open tracker"),
+        ("erc_ec_tariffs", "https://presyo.icsc.ngo/", "NEA 2024-2025 regional EC reports ingested (nea_ec_reports); ERC lacks a single 121-EC monthly sheet (HTTP 403 / eFOI); use PRESYO-PH open tracker"),
         ("ltfrb_fare_matrices", "https://ltfrb.gov.ph/", "HTTP 403 WAF - manual download needed for regional fare circulars"),
         ("bsp_rrepi", "https://www.bsp.gov.ph/", "HTTP 403 WAF - manual download needed for quarterly RREPI Excel"),
         ("ndhs_2022", "https://www.dhsprogram.com/Data/index.cfm", "DHS Program approval pending - OPTIONAL (pipeline uses APIS 2022 + FIES-LFS 2025 + live WB/JMP)"),

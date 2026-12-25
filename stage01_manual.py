@@ -256,6 +256,19 @@ def ingest_local_manual_datasets(depdev_dir: Path, out_dir: Path) -> dict[str, d
     if ndhs_sp is not None:
         local_ok["ndhs_2022_spatial"] = ndhs_sp
 
+    # E. Meralco monthly rates (2022-2026), NEA 121-EC annual reports (2024-2025), PhilHealth Stats & Charts (2022-2026 1H)
+    from stage01_agencies import build_meralco_rates, build_nea_ec_reports, build_philhealth_stats
+
+    mer = build_meralco_rates(depdev_dir, manual_dir, out_dir)
+    if mer is not None:
+        local_ok["meralco_rates"] = mer
+    nea = build_nea_ec_reports(depdev_dir, manual_dir, out_dir)
+    if nea is not None:
+        local_ok["nea_ec_reports"] = nea
+    ph = build_philhealth_stats(depdev_dir, manual_dir, out_dir)
+    if ph is not None:
+        local_ok["philhealth_stats"] = ph
+
     return local_ok
 
 

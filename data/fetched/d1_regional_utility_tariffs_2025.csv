@@ -1,5 +1,5 @@
 regn,region_short,elec_kwh_2025_php,elec_kwh_legacy_cpi_php,water_m3_2025_php,water_m3_legacy_cpi_php,water_diff_pct,source_note
-13,NCR,12.75,12.75,29.98,35.0,-14.3,"Meralco avg 12.75/kWh; signed MWSS-RO CY2025 15m3 all-in avg: MW 27.19/m3 (PHP 407.81), Maynilad 32.78/m3 (PHP 491.73)"
+13,NCR,12.75,12.75,29.98,35.0,-14.3,"Meralco 2025 12-mo avg 150kWh NL=12.74/kWh (200kWh=12.70); signed MWSS-RO CY2025 15m3 all-in avg: MW 27.19/m3 (PHP 407.81), Maynilad 32.78/m3 (PHP 491.73)"
 14,CAR,11.8,11.77,34.0,26.25,29.5,BENECO/CAR ECs 2025 avg; BWD/CAR LWDs
 1,Ilocos,12.4,11.03,32.0,29.62,8.0,LUELCO/INEC/ISECO/PANELCO 2025 avg; Region I LWDs
 2,Cagayan Valley,12.9,9.56,30.0,28.28,6.1,CAGELCO/ISELCO/NUVELCO 2025 avg; Region II LWDs

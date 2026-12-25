@@ -1,9 +1,13 @@
-benchmark,our_metric,our_value,external_value,ratio_ours_to_ext,note
-Anker/GLWC Rural Ilocos Sur (June 2026 LI -> 2025 PHP),Region I Rural DLF (4-pax Owner),19887.89,26684.71,0.745,"5-pax DLF=24,166; Anker June 2026 nominal=PHP 28,008 (r25_26=1.0496)"
-Anker/GLWC Rural Ilocos Sur (2025-eq 5-pax vs LI),Region I Rural DLF (5-pax Owner),24166.33,26684.71,0.906,Anker rural family size ~4.5-5.0; close alignment validates bottom-up floor
-BIR Residential Zonal Values (HF BetterGovPH Parquet),National median BIR zonal value (PHP/sqm),1562.5,2611.02,1.671,116 atomic domains; NCR median vs national monthly housing cost anchor
-MWSS-RO CY2025 Signed Tariff (NCR East/West 15m3),"NCR P3 Water Allocation (4-pax, PHP/mo)",700.03,449.77,1.556,Exact signed MWCI (PHP 407.81) & Maynilad (PHP 491.73) avg vs Vol. 2 empirical floor
-"LTFRB Official Fare Guide (10km Trad PUJ, 2025->Sep 2026)","10km PUJ single trip (PHP, Sep 2026 vs 2025)",26.0,23.75,1.095,Hike +9.47%; RA 11314 student/PWD 20% off=PHP 20.75
-"BSP RREPI NCR (All Types, 2021->2024)","RREPI index (Q1 2014=100, 2024 vs 2021)",176.6,148.6,1.188,+18.8% cumulative bank-appraised new-home price growth (2021-2024)
-"BSP RREPI AONCR (All Types, 2021->2024)","RREPI index (Q1 2014=100, 2024 vs 2021)",162.8,132.8,1.226,+22.6% cumulative bank-appraised new-home price growth (2021-2024)
-Sakay.ph NCR GTFS Transit Supply,NCR P5 Transport Allocation vs GTFS Routes,1697.45,1717.0,0.989,"1,717 mapped routes (4,858 stops) across Bus/PUJ/UV/Rail in NCR"
+check_type,benchmark,our_metric,our_value,external_value,ratio_ours_to_ext,note
+ours_vs_external,Anker/GLWC Rural Ilocos Sur (June 2026 LI -> 2025 PHP),Region I Rural DLF (4-pax Owner),19887.89,26684.71,0.745,"5-pax DLF=24,166; Anker June 2026 nominal=PHP 28,008 (r25_26=1.0496)"
+ours_vs_external,Anker/GLWC Rural Ilocos Sur (2025-eq 5-pax vs LI),Region I Rural DLF (5-pax Owner),24166.33,26684.71,0.906,Anker rural family size ~4.5-5.0; close alignment validates bottom-up floor
+external_context,BIR Residential Zonal Values (HF BetterGovPH Parquet),National P2 Owner Housing (PHP/mo) vs BIR zonal median (PHP/sqm),2611.02,1562.5,,"116 atomic domains; cross-unit land-value context (PHP/sqm vs PHP/mo, ratio omitted)"
+ours_vs_external,MWSS-RO CY2025 Signed Tariff (NCR East/West 15m3),"NCR P3 Water Allocation (4-pax, PHP/mo)",700.03,449.77,1.556,Exact signed MWCI (PHP 407.81) & Maynilad (PHP 491.73) avg vs Vol. 2 empirical floor
+external_trend,"LTFRB Official Fare Guide (10km Trad PUJ, 2025->Sep 2026)",External fare ratio: Sep 2026 vs 2025 (PHP/trip),26.0,23.75,1.095,Hike +9.47%; RA 11314 student/PWD 20% off=PHP 20.75
+external_trend,"BSP RREPI NCR (All Types, 2021->2024)",External index growth: 2024 vs 2021 (Q1 2014=100),176.6,148.6,1.188,+18.8% cumulative bank-appraised new-home price growth (2021-2024)
+external_trend,"BSP RREPI AONCR (All Types, 2021->2024)",External index growth: 2024 vs 2021 (Q1 2014=100),162.8,132.8,1.226,+22.6% cumulative bank-appraised new-home price growth (2021-2024)
+external_context,Sakay.ph NCR GTFS Transit Supply,NCR P5 Transport (PHP/mo) vs mapped GTFS route count,1697.45,1717.0,,"1,717 mapped routes (4,858 stops) across Bus/PUJ/UV/Rail in NCR (cross-unit context; ratio omitted)"
+ours_vs_external,Meralco CY 2025 Rates Archive (150kWh NL 12-mo avg),"NCR P3 Electricity Allocation (4-pax, PHP/mo)",2016.7,1910.91,1.055,150kWh NL avg PHP 12.7394/kWh vs pipeline NCR 12.75/kWh (within 0.1%)
+external_trend,Meralco 200kWh Effective Rate (2025 avg -> Dec 2026),External rate ratio: Dec 2026 vs 2025 avg (PHP/kWh),15.59,12.7,1.228,+22.76% vs 2025 avg; Dec 2026 GC=PHP 11.4943/kWh; Apr 2026 0-50kWh lifeline=PHP 0
+ours_vs_external,NEA 2025 Annual Report (121 ECs res. est. all-in),Off-NCR pop-weighted 2025 tariff vs NEA res. est. all-in (PHP/kWh),12.79,11.62,1.101,NEA res. PHP 10.10 pre-VAT + ~11.4% eff. VAT + 0.37 UC/FiT-All; excl. private DUs & Meralco
+ours_vs_external,NEA 2025 MIMAROPA EC (13.72 pre-VAT -> est. all-in),Pipeline MIMAROPA 2025 tariff (PHP/kWh) vs NEA est.,15.2,15.65,0.971,MIMAROPA highest regional EC rate (Dec 2025 sys 13.72 / pwr 9.58 pre-VAT; ~11.4% VAT + 0.37 UC)

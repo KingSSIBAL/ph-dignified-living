@@ -489,17 +489,19 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
     print(f"[03] National 4-pax DLF (Owner): PHP {tot_dlf:,.0f}/mo | Renter: PHP {weighted_mean(df_b['dlf_4_renter_mo'], wp):,.0f}/mo | SRL: PHP {weighted_mean(df_b['srl_4_owner_mo'], wp):,.0f}/mo")
     print(f"[03] Strict Anker cross-check: PHP {nat_ank:,.0f}/mo (divergence: {nat_div:+.2f}%)")
 
-    # External benchmark validation ledger (Anker Ilocos Sur June 2026, FAO/WB CoHD, BIR Zonal Values)
+    # External benchmark validation ledger (typed: ours_vs_external, external_trend, external_context)
     val_rows = []
+    ut_path = out_dir / "d1_regional_utility_tariffs_2025.csv"
+    ut_df = pd.read_csv(ut_path) if ut_path.exists() else pd.DataFrame()
     r1_rur = df_b[(df_b["regn"] == 1) & (df_b["urb"] == 2)]
     if not r1_rur.empty:
         rr = r1_rur.iloc[0]
-        # CPI-deflate Anker June 2026 LI PHP 28,008 to 2025 avg using Region I ALL_ITEMS ratio_25_26 if available
         cpi_df = pd.read_csv(out_dir / "d1_cpi_coicop_regions.csv")
         r1_c = cpi_df[(cpi_df["regn"] == 1) & (cpi_df["coicop_key"] == "ALL_ITEMS")]
         r25_26 = float(r1_c["ratio_25_26"].iloc[0]) if (not r1_c.empty and pd.notna(r1_c["ratio_25_26"].iloc[0])) else 1.04
         ank_li_25 = 28008.0 / r25_26
         val_rows.append({
+            "check_type": "ours_vs_external",
             "benchmark": "Anker/GLWC Rural Ilocos Sur (June 2026 LI -> 2025 PHP)",
             "our_metric": "Region I Rural DLF (4-pax Owner)",
             "our_value": round(float(rr["dlf_4_owner_mo"]), 2),
@@ -508,6 +510,7 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
             "note": f"5-pax DLF={float(rr['dlf_5_owner_mo']):,.0f}; Anker June 2026 nominal=PHP 28,008 (r25_26={r25_26:.4f})",
         })
         val_rows.append({
+            "check_type": "ours_vs_external",
             "benchmark": "Anker/GLWC Rural Ilocos Sur (2025-eq 5-pax vs LI)",
             "our_metric": "Region I Rural DLF (5-pax Owner)",
             "our_value": round(float(rr["dlf_5_owner_mo"]), 2),
@@ -524,6 +527,7 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
             c_val = float(cohd.iloc[-1]["value"])
             our_p1_pc_day = weighted_mean(df_b["p1_food_fort"], wp) / 4.0 / DAYS_PER_MONTH
             val_rows.append({
+                "check_type": "ours_vs_external",
                 "benchmark": f"FAO/WB CoHD PHL ({c_yr} LCU/person/day)",
                 "our_metric": "P1 Palatable RA 8976 (per capita/day, 2025 PHP)",
                 "our_value": round(our_p1_pc_day, 2),
@@ -536,13 +540,16 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
         bir = pd.read_csv(bir_path)
         bir_ok = bir[bir["bir_zonal_median_sqm"] > 0]
         if len(bir_ok) >= 10:
+            p2_nat = float(weighted_mean(df_b["p2_housing_owner"], wp))
+            bir_med = float(bir_ok["bir_zonal_median_sqm"].median())
             val_rows.append({
+                "check_type": "external_context",
                 "benchmark": "BIR Residential Zonal Values (HF BetterGovPH Parquet)",
-                "our_metric": "National median BIR zonal value (PHP/sqm)",
-                "our_value": round(float(bir_ok["bir_zonal_median_sqm"].median()), 2),
-                "external_value": round(float(weighted_mean(df_b["p2_housing_owner"], wp)), 2),
-                "ratio_ours_to_ext": round(float(weighted_mean(df_b["p2_housing_owner"], wp)) / max(float(bir_ok["bir_zonal_median_sqm"].median()), 1.0), 3),
-                "note": f"{len(bir_ok)} atomic domains; NCR median vs national monthly housing cost anchor",
+                "our_metric": "National P2 Owner Housing (PHP/mo) vs BIR zonal median (PHP/sqm)",
+                "our_value": round(p2_nat, 2),
+                "external_value": round(bir_med, 2),
+                "ratio_ours_to_ext": np.nan,
+                "note": f"{len(bir_ok)} atomic domains; cross-unit land-value context (PHP/sqm vs PHP/mo, ratio omitted)",
             })
     mw_path = out_dir / "e1_mwss_ro_water_tariffs_2023_2026.csv"
     if mw_path.exists():
@@ -553,6 +560,7 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
             stat_bill = float(a25.iloc[0]["bill_15m3_php"])
             our_ncr_w = float(ncr_w.iloc[0]["p3_water"])
             val_rows.append({
+                "check_type": "ours_vs_external",
                 "benchmark": "MWSS-RO CY2025 Signed Tariff (NCR East/West 15m3)",
                 "our_metric": "NCR P3 Water Allocation (4-pax, PHP/mo)",
                 "our_value": round(our_ncr_w, 2),
@@ -566,8 +574,9 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
         puj = lfd[lfd["mode"] == "Traditional PUJ"]
         if not puj.empty:
             val_rows.append({
+                "check_type": "external_trend",
                 "benchmark": "LTFRB Official Fare Guide (10km Trad PUJ, 2025->Sep 2026)",
-                "our_metric": "10km PUJ single trip (PHP, Sep 2026 vs 2025)",
+                "our_metric": "External fare ratio: Sep 2026 vs 2025 (PHP/trip)",
                 "our_value": round(float(puj.iloc[0]["trip_10km_sep2026_php"]), 2),
                 "external_value": round(float(puj.iloc[0]["trip_10km_2025_php"]), 2),
                 "ratio_ours_to_ext": round(float(puj.iloc[0]["trip_10km_sep2026_php"]) / max(float(puj.iloc[0]["trip_10km_2025_php"]), 1.0), 3),
@@ -582,8 +591,9 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
             if not s21.empty and not s24.empty:
                 v21, v24 = float(s21.iloc[0]["rrepi_index"]), float(s24.iloc[0]["rrepi_index"])
                 val_rows.append({
+                    "check_type": "external_trend",
                     "benchmark": f"BSP RREPI {area} (All Types, 2021->2024)",
-                    "our_metric": "RREPI index (Q1 2014=100, 2024 vs 2021)",
+                    "our_metric": "External index growth: 2024 vs 2021 (Q1 2014=100)",
                     "our_value": round(v24, 2),
                     "external_value": round(v21, 2),
                     "ratio_ours_to_ext": round(v24 / max(v21, 1.0), 3),
@@ -598,12 +608,77 @@ def _build_10_pillar_basket(df25: pd.DataFrame, v2: pd.DataFrame, out_dir: Path,
             tot_st = int(gd["total_stops_network"].iloc[0])
             ncr_p5 = float(ncr_t.iloc[0]["p5_transport"])
             val_rows.append({
+                "check_type": "external_context",
                 "benchmark": "Sakay.ph NCR GTFS Transit Supply",
-                "our_metric": "NCR P5 Transport Allocation vs GTFS Routes",
+                "our_metric": "NCR P5 Transport (PHP/mo) vs mapped GTFS route count",
                 "our_value": round(ncr_p5, 2),
                 "external_value": float(tot_rt),
-                "ratio_ours_to_ext": round(ncr_p5 / max(float(tot_rt), 1.0), 3),
-                "note": f"{tot_rt:,} mapped routes ({tot_st:,} stops) across Bus/PUJ/UV/Rail in NCR",
+                "ratio_ours_to_ext": np.nan,
+                "note": f"{tot_rt:,} mapped routes ({tot_st:,} stops) across Bus/PUJ/UV/Rail in NCR (cross-unit context; ratio omitted)",
+            })
+    mer_path = out_dir / "e1_meralco_rates_2022_2026.csv"
+    if mer_path.exists():
+        md = pd.read_csv(mer_path)
+        ncr_e = df_b[(df_b["regn"] == 13) & (df_b["urb"] == 1)]
+        m25 = md[md["year"] == 2025]
+        d26 = md[md["year_month"] == "2026-12"]
+        if not m25.empty and not ncr_e.empty:
+            bill_150_25 = float(m25["bill_150kwh_nl_php"].mean())
+            eff_150_25 = float(m25["eff_rate_150kwh_nl_php_kwh"].mean())
+            our_ncr_e = float(ncr_e.iloc[0]["p3_elec"])
+            val_rows.append({
+                "check_type": "ours_vs_external",
+                "benchmark": "Meralco CY 2025 Rates Archive (150kWh NL 12-mo avg)",
+                "our_metric": "NCR P3 Electricity Allocation (4-pax, PHP/mo)",
+                "our_value": round(our_ncr_e, 2),
+                "external_value": round(bill_150_25, 2),
+                "ratio_ours_to_ext": round(our_ncr_e / max(bill_150_25, 1.0), 3),
+                "note": f"150kWh NL avg PHP {eff_150_25:.4f}/kWh vs pipeline NCR 12.75/kWh (within 0.1%)",
+            })
+        if not m25.empty and not d26.empty:
+            r25_200 = float(m25["eff_rate_200kwh_php_kwh"].mean())
+            r26_200 = float(d26.iloc[0]["eff_rate_200kwh_php_kwh"])
+            gc26 = float(d26.iloc[0]["generation_charge_php_kwh"])
+            val_rows.append({
+                "check_type": "external_trend",
+                "benchmark": "Meralco 200kWh Effective Rate (2025 avg -> Dec 2026)",
+                "our_metric": "External rate ratio: Dec 2026 vs 2025 avg (PHP/kWh)",
+                "our_value": round(r26_200, 2),
+                "external_value": round(r25_200, 2),
+                "ratio_ours_to_ext": round(r26_200 / max(r25_200, 1.0), 3),
+                "note": f"+{(r26_200/r25_200-1)*100:.2f}% vs 2025 avg; Dec 2026 GC=PHP {gc26:.4f}/kWh; Apr 2026 0-50kWh lifeline=PHP 0",
+            })
+    nea_path = out_dir / "e1_nea_ec_2024_2025.csv"
+    if nea_path.exists() and not ut_df.empty:
+        nd = pd.read_csv(nea_path).set_index("regn")
+        ut_map = ut_df.set_index("regn")["elec_kwh_2025_php"].to_dict()
+        if 0 in nd.index:
+            nat_res_pre = float(nd.loc[0, "nat_res_implied_rate_2025"])
+            nat_est_all = round(nat_res_pre * 1.114 + 0.37, 2)
+            # Population-weighted off-NCR pipeline 2025 electricity tariff
+            off_ncr = df_b[df_b["regn"] != 13].copy()
+            off_ncr["t_elec"] = off_ncr["regn"].map(ut_map)
+            our_off_ncr = float(weighted_mean(off_ncr["t_elec"], off_ncr["pop_w_m"]))
+            val_rows.append({
+                "check_type": "ours_vs_external",
+                "benchmark": "NEA 2025 Annual Report (121 ECs res. est. all-in)",
+                "our_metric": "Off-NCR pop-weighted 2025 tariff vs NEA res. est. all-in (PHP/kWh)",
+                "our_value": round(our_off_ncr, 2),
+                "external_value": nat_est_all,
+                "ratio_ours_to_ext": round(our_off_ncr / max(nat_est_all, 1.0), 3),
+                "note": f"NEA res. PHP {nat_res_pre:.2f} pre-VAT + ~11.4% eff. VAT + 0.37 UC/FiT-All; excl. private DUs & Meralco",
+            })
+        if 17 in nd.index and 17 in ut_map:
+            mim_all = float(nd.loc[17, "est_allin_vat_uc_php_kwh"])
+            mim_ours = float(ut_map[17])
+            val_rows.append({
+                "check_type": "ours_vs_external",
+                "benchmark": "NEA 2025 MIMAROPA EC (13.72 pre-VAT -> est. all-in)",
+                "our_metric": "Pipeline MIMAROPA 2025 tariff (PHP/kWh) vs NEA est.",
+                "our_value": round(mim_ours, 2),
+                "external_value": round(mim_all, 2),
+                "ratio_ours_to_ext": round(mim_ours / max(mim_all, 1.0), 3),
+                "note": "MIMAROPA highest regional EC rate (Dec 2025 sys 13.72 / pwr 9.58 pre-VAT; ~11.4% VAT + 0.37 UC)",
             })
     if val_rows:
         atomic_to_csv(pd.DataFrame(val_rows), out_dir / "d3_external_benchmark_validation.csv", index=False)

@@ -771,6 +771,53 @@ def _run_monthly_dls_inflation_and_2026(hdf: pd.DataFrame, basket: pd.DataFrame,
     pop_total_k = float(np.sum(wm)) / 1000.0
     extra_k_stat = (p0_26_stat - p0_26_hhspec) / 100.0 * pop_total_k
 
+    # Annualized Dec 2026 Meralco run-rate stress test across Meralco's core franchise
+    # (NCR + Bulacan, Cavite, Laguna, Rizal, Lucena City; excluding NEA EC-dominated provinces in R3/R4)
+    # using empirical FIES Vol. 2 electricity share of HOUSING_WATER and Jan-Nov 2026 YTD baseline
+    # matching PSA OpenSTAT CPI's 11-month 2026 window.
+    mer_2026_avg_hike = 0.0
+    mer_2026_ytd_hike = 0.0
+    mer_dec2026_hike = 0.0
+    mer_p = out_dir / "e1_meralco_rates_2022_2026.csv"
+    if mer_p.exists():
+        mrd = pd.read_csv(mer_p)
+        m25_r = mrd.loc[mrd["year"] == 2025, "eff_rate_200kwh_php_kwh"].mean()
+        m26_r = mrd.loc[mrd["year"] == 2026, "eff_rate_200kwh_php_kwh"].mean()
+        m26_ytd = mrd.loc[(mrd["year"] == 2026) & (mrd["month"] <= 11), "eff_rate_200kwh_php_kwh"].mean()
+        d26_s = mrd.loc[mrd["year_month"] == "2026-12", "eff_rate_200kwh_php_kwh"]
+        if np.isfinite(m25_r) and m25_r > 0:
+            if np.isfinite(m26_r):
+                mer_2026_avg_hike = float(m26_r / m25_r - 1.0)
+            if np.isfinite(m26_ytd):
+                mer_2026_ytd_hike = float(m26_ytd / m25_r - 1.0)
+            if not d26_s.empty:
+                mer_dec2026_hike = float(d26_s.iloc[0] / m25_r - 1.0)
+
+    # Empirical stratum-level electricity share of HOUSING_WATER (v2_elec_2025_mo * 12 / mean housing_water)
+    urb_a = hdf["urb"].to_numpy(int)
+    hw_a = hdf["housing_water"].to_numpy(dtype=float)
+    elec_share_hw = np.full(len(hdf), 0.21, dtype=float)
+    v2_p = out_dir / "d3_vol2_granular_nonfood.csv"
+    if v2_p.exists():
+        v2d = pd.read_csv(v2_p)
+        for _, vr in v2d.iterrows():
+            vrg, vub = int(vr["regn"]), int(vr["urb"])
+            mk = (rg_a == vrg) & (urb_a == vub)
+            if mk.any():
+                mean_hw = weighted_mean(hw_a[mk], wh[mk])
+                if mean_hw > 0:
+                    sh = float(np.clip(float(vr["v2_elec_2025_mo"]) * 12.0 / mean_hw, 0.10, 0.35))
+                    elec_share_hw[mk] = sh
+
+    wprov_a = hdf["wprov"].fillna(-1).to_numpy(int)
+    is_meralco = (rg_a == 13) | np.isin(wprov_a, [14, 21, 34, 58, 312])
+    inc_mer_jump = max(0.0, mer_dec2026_hike - max(0.0, mer_2026_ytd_hike))
+    r_mat_mer = r_mat_stat.copy()
+    r_mat_mer[is_meralco, 1] = r_mat_stat[is_meralco, 1] + elec_share_hw[is_meralco] * inc_mer_jump
+    hh_pi_mer = (np.sum(S_mat * r_mat_mer, axis=1) - 1.0) * 100.0
+    p0_26_mer = weighted_mean((inc < dlf * (1.0 + hh_pi_mer / 100.0)).astype(float), wm) * 100.0
+    extra_k_mer = (p0_26_mer - p0_26_stat) / 100.0 * pop_total_k
+
     ineq_rows = []
     r_ratio = inc / np.maximum(dlf, 1.0)
     for grp, m in [
@@ -807,9 +854,13 @@ def _run_monthly_dls_inflation_and_2026(hdf: pd.DataFrame, basket: pd.DataFrame,
         "delta_p0_statutory_vs_base_pp": round(p0_26_stat - p0_25, 2),
         "delta_p0_statutory_extra_over_cpi_pp": round(p0_26_stat - p0_26_hhspec, 2),
         "extra_persons_statutory_shock_k": round(extra_k_stat, 1),
+        "meralco_2026_avg_hike_pct": round(mer_2026_avg_hike * 100.0, 2),
+        "meralco_dec2026_hike_pct": round(mer_dec2026_hike * 100.0, 2),
+        "p0_dlf_2026_dec_meralco_shock_pct": round(p0_26_mer, 2),
+        "extra_persons_dec_meralco_k": round(extra_k_mer, 1),
     }])
     atomic_to_csv(micro_df, out_dir / "d7_2026_col_crisis_microsim.csv", index=False)
-    print(f"[07] DLS-CPI v2.0 ({len(df_m)} mos) | Reg-weighted 2025->2026={unif_pi:+.2f}% | 2026 HH-specific P0 shock={p0_26_hhspec - p0_25:+.2f} pp (stat. LTFRB+{ltfrb_hike*100:.1f}%/MWSS+{mwss_hike*100:.1f}%={p0_26_stat - p0_25:+.2f} pp)")
+    print(f"[07] DLS-CPI v2.0 ({len(df_m)} mos) | Reg-weighted 2025->2026={unif_pi:+.2f}% | 2026 HH-specific P0 shock={p0_26_hhspec - p0_25:+.2f} pp (stat. LTFRB+{ltfrb_hike*100:.1f}%/MWSS+{mwss_hike*100:.1f}%={p0_26_stat - p0_25:+.2f} pp; ann. Dec Meralco+{mer_dec2026_hike*100:.1f}% core franchise -> {p0_26_mer:.2f}%, +{extra_k_mer:.1f}k)")
 
 
 

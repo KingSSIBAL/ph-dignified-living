@@ -198,6 +198,77 @@ def test_ndhs_outputs_aggregate_only() -> None:
     assert float(sae_d["loro_r2_external"]) >= 0.45
 
 
+def test_meralco_nea_philhealth_local_feeds() -> None:
+    """Verify Meralco 2022-2026, NEA 2024-2025 (121 ECs), and PhilHealth 2022-2026 1H local agency feeds."""
+    mer = pd.read_csv(FETCHED / "e1_meralco_rates_2022_2026.csv")
+    assert len(mer) == 60
+    assert mer["year_month"].iloc[0] == "2022-01" and mer["year_month"].iloc[-1] == "2026-12"
+    m25_150 = float(mer.loc[mer["year"] == 2025, "eff_rate_150kwh_nl_php_kwh"].mean())
+    d26_200 = float(mer.loc[mer["year_month"] == "2026-12", "eff_rate_200kwh_php_kwh"].iloc[0])
+    assert 12.70 <= m25_150 <= 12.78, f"Unexpected 2025 150kWh Meralco avg: {m25_150}"
+    assert 15.55 <= d26_200 <= 15.65, f"Unexpected Dec 2026 200kWh Meralco rate: {d26_200}"
+    apr_dec_26_ll = mer.loc[(mer["year"] == 2026) & (mer["month"] >= 4), "bill_lifeline_50kwh_php"]
+    assert len(apr_dec_26_ll) == 9 and (apr_dec_26_ll == 0.0).all()
+
+    nea = pd.read_csv(FETCHED / "e1_nea_ec_2024_2025.csv")
+    assert len(nea) == 18
+    reg17 = nea[nea["regn"] != 0]
+    tot = nea[nea["regn"] == 0].iloc[0]
+    assert int(reg17["n_ecs"].sum()) == 121 and int(tot["n_ecs"]) == 121
+    assert int(reg17["potential_conn_2025"].sum()) == 18665648
+    assert int(reg17["served_conn_2025"].sum()) == 17080992
+    assert int(reg17["unserved_conn_2025"].sum()) == 1584656
+    nea_xc = pd.read_csv(FETCHED / "d2_nea_electrification_crosscheck.csv")
+    assert len(nea_xc) == 18
+    g_ok = nea_xc.dropna(subset=["apis_2022_elec_pct", "gap_apis_minus_nea_pp"])
+    assert len(g_ok) >= 15
+    assert ((g_ok["apis_2022_elec_pct"] - g_ok["nea_2025_energization_pct"]).round(2) - g_ok["gap_apis_minus_nea_pp"]).abs().max() <= 0.011
+
+    ph = pd.read_csv(FETCHED / "e1_philhealth_stats_2022_2026.csv")
+    assert len(ph) == 5
+    assert list(ph["period"]) == ["2022", "2023", "2024", "2025", "2026_1H"]
+    assert "claims_months" in ph.columns and "fs_months" in ph.columns and "ifm_expense_php_b" in ph.columns
+    r26 = ph.loc[ph["period"] == "2026_1H"].iloc[0]
+    assert int(r26["claims_months"]) == 6 and int(r26["fs_months"]) == 3
+    r25 = ph.loc[ph["period"] == "2025"].iloc[0]
+    assert int(r25["reg_beneficiaries"]) == 108145788
+    assert abs(float(r25["benefit_expense_total_php_b"]) - 323.56) <= 0.05
+    assert float(r25["nbb_govt_compliance_pct"]) == 91.0
+    # Benefit expense exact decomposition: direct + indirect + ifm + yakap + gamot == total
+    for _, pr in ph.iterrows():
+        s_ben = pr["benefit_direct_php_b"] + pr["benefit_indirect_php_b"] + pr["ifm_expense_php_b"] + pr["yakap_konsulta_expense_php_b"] + pr["gamot_expense_php_b"]
+        assert abs(s_ben - pr["benefit_expense_total_php_b"]) <= 0.02, f"Benefit sum mismatch in {pr['period']}: {s_ben} vs {pr['benefit_expense_total_php_b']}"
+
+    ph_aud = pd.read_csv(FETCHED / "d5_philhealth_claims_oop_audit.csv")
+    assert len(ph_aud) >= 6
+    assert int(ph_aud[["philhealth_value", "comparison_value"]].isna().sum().sum()) == 0
+    assert (ph_aud["comparison_value"] == 615.16).any(), "Expected PNHA 2024 OOP (PHP 615.16B) in PhilHealth audit"
+
+    # External fetch status ledger zero-ERR gate
+    led = pd.read_csv(FETCHED / "e1_external_fetch_status.csv")
+    assert int((led["status"] == "ERR").sum()) == 0
+    assert int((led["status"] == "OK").sum()) >= 13
+    assert int((led["status"] == "OK_LOCAL").sum()) >= 8
+
+    # Stage 03 validation check_type & ratio hygiene
+    val3 = pd.read_csv(FETCHED / "d3_external_benchmark_validation.csv")
+    assert "check_type" in val3.columns
+    for ctype in ("ours_vs_external", "external_trend"):
+        sub = val3[val3["check_type"] == ctype]
+        assert len(sub) >= 1 and int(sub["ratio_ours_to_ext"].isna().sum()) == 0
+
+    # Stage 07 Meralco surge columns & monotonicity
+    m26 = pd.read_csv(FETCHED / "d7_2026_col_crisis_microsim.csv").iloc[0]
+    for col in ("meralco_2026_avg_hike_pct", "meralco_dec2026_hike_pct", "p0_dlf_2026_dec_meralco_shock_pct", "extra_persons_dec_meralco_k"):
+        assert col in m26.index and math.isfinite(float(m26[col]))
+    assert float(m26["p0_dlf_2026_dec_meralco_shock_pct"]) >= float(m26["p0_dlf_2026_statutory_shock_pct"])
+
+    # Regression guard for 1,000x unit bug in docs/summary.html
+    summ = (DOCS / "summary.html").read_text(encoding="ascii")
+    assert "333 extra people" not in summ
+    assert "333k extra people" in summ or "332.7k extra people" in summ or "333,000 extra people" in summ
+
+
 def test_crossref_dois_100pct_http200() -> None:
     """Verify 100% of audited Crossref DOIs returned HTTP 200."""
     v = pd.read_csv(FETCHED / "verified_dois.csv")

@@ -613,6 +613,76 @@ def _write_ndhs_crosscheck(out_dir: Path, d: pd.DataFrame) -> None:
     print(f"[02] Wrote d2_ndhs_apis_crosscheck.csv ({len(out)} rows)")
 
 
+def _write_nea_electrification_crosscheck(out_dir: Path, d: pd.DataFrame) -> None:
+    """Cross-check NEA 2025 121-EC electrification status against APIS 2022 and NDHS 2022 electricity access."""
+    nea_p = out_dir / "e1_nea_ec_2024_2025.csv"
+    if not nea_p.exists():
+        return
+    nea = pd.read_csv(nea_p)
+    # Direct APIS 2022 electricity access (I8 == 1), harmonized to 18 regions (NIR = pooled W/C Visayas)
+    elec_v = (d["I8"] == 1).astype(float).to_numpy()
+    w_all = d["pop_w"].to_numpy(dtype=float)
+    rg_all = d["regn_18"].to_numpy()
+    apis_map: dict[int, float] = {}
+    for rg in [0] + list(REGN_18_ORDER):
+        m = np.ones(len(d), dtype=bool) if rg == 0 else (np.isin(rg_all, [6, 7]) if rg == 18 else (rg_all == rg))
+        ok = m & np.isfinite(elec_v) & np.isfinite(w_all) & (w_all > 0)
+        if ok.any():
+            apis_map[rg] = weighted_mean(elec_v[ok], w_all[ok]) * 100.0
+
+    ndhs_map: dict[int, float] = {}
+    nd_p = out_dir / "e1_ndhs_2022_regional_indicators.csv"
+    if nd_p.exists():
+        nd = pd.read_csv(nd_p)
+        nd_e = nd[(nd["indicator"] == "electricity") & (nd["area"] == "Total")]
+        ndhs_map = {int(r["regn"]): float(r["value_pct"]) for _, r in nd_e.iterrows()}
+
+    rows = []
+    for _, r in nea.iterrows():
+        rg = int(r["regn"])
+        nea_pct = float(r["energization_pct_2025"])
+        a_val = apis_map.get(rg, np.nan)
+        n_val = ndhs_map.get(rg, np.nan)
+        if rg == 0:
+            scope_note = "NEA 121 rural ECs (excl. NCR/Meralco & private DUs) vs all-Philippines APIS/NDHS"
+        elif rg == 9:
+            scope_note = "NEA 2025 includes Sulu/Siasi ECs (post-2024 SC ruling); 2022 APIS/NDHS kept Sulu in BARMM"
+        elif rg == 19:
+            scope_note = "2022 APIS/NDHS included Sulu; NEA 2025 excludes Sulu/Siasi ECs"
+        elif rg == 18:
+            scope_note = "APIS/NDHS 2022 NIR = pooled W. & C. Visayas proxy (pre-RA 12000)"
+        else:
+            scope_note = "NEA EC franchise subset of region (excludes private DUs)"
+        rows.append({
+            "regn": rg,
+            "region_short": str(r["region_short"]),
+            "island_group": str(r["island_group"]),
+            "n_ecs": int(r["n_ecs"]),
+            "potential_conn_2025": int(r["potential_conn_2025"]),
+            "served_conn_2025": int(r["served_conn_2025"]),
+            "unserved_conn_2025": int(r["unserved_conn_2025"]),
+            "nea_2025_energization_pct": round(nea_pct, 2),
+            "apis_2022_elec_pct": round(a_val, 2) if np.isfinite(a_val) else np.nan,
+            "ndhs_2022_elec_pct": round(n_val, 2) if np.isfinite(n_val) else np.nan,
+            "gap_apis_minus_nea_pp": round(a_val - nea_pct, 2) if np.isfinite(a_val) else np.nan,
+            "gap_ndhs_minus_nea_pp": round(n_val - nea_pct, 2) if np.isfinite(n_val) else np.nan,
+            "spearman_nea_apis": np.nan,
+            "spearman_nea_ndhs": np.nan,
+            "scope_note": scope_note,
+        })
+    out = pd.DataFrame(rows)
+    r_sub = out[out["regn"] != 0]
+    rho_a = r_sub["nea_2025_energization_pct"].corr(r_sub["apis_2022_elec_pct"], method="spearman") if r_sub["apis_2022_elec_pct"].notna().sum() >= 5 else np.nan
+    rho_n = r_sub["nea_2025_energization_pct"].corr(r_sub["ndhs_2022_elec_pct"], method="spearman") if r_sub["ndhs_2022_elec_pct"].notna().sum() >= 5 else np.nan
+    out["spearman_nea_apis"] = round(float(rho_a), 3) if np.isfinite(rho_a) else np.nan
+    out["spearman_nea_ndhs"] = round(float(rho_n), 3) if np.isfinite(rho_n) else np.nan
+    atomic_to_csv(out, out_dir / "d2_nea_electrification_crosscheck.csv", index=False)
+    barmm = out.loc[out["regn"] == 19].iloc[0]
+    zamb = out.loc[out["regn"] == 9].iloc[0]
+    tot = out.loc[out["regn"] == 0].iloc[0]
+    print(f"[02] NEA 121-EC vs APIS/NDHS: {tot['unserved_conn_2025']/1e6:.2f}M unserved EC conns (91.51% served); BARMM={barmm['nea_2025_energization_pct']:.2f}%, Zamboanga={zamb['nea_2025_energization_pct']:.2f}%; Spearman(NEA,APIS)={rho_a:.2f}, Spearman(NEA,NDHS)={rho_n:.2f}")
+
+
 def main() -> None:
     args = parse_cli("Stage 2: APIS 2019-2022 Rao-Min DLS Scorecard, PAVA Capability Curves & Disaster Audit.")
     depdev_dir, out_dir = resolve_dirs(args.depdev_dir, args.out_dir)
@@ -625,6 +695,7 @@ def main() -> None:
     _build_trends_19_22(depdev_dir, d, out_dir)
     _write_jmp_wash_calibration(out_dir, df_nat)
     _write_ndhs_crosscheck(out_dir, d)
+    _write_nea_electrification_crosscheck(out_dir, d)
     print("[02] National DLS core ok:", df_nat.loc[df_nat["indicator"] == "dls_core_ok", "achieved_pop_pct"].iloc[0], "%")
     print("[02] National disaster hit:", df_dis.loc[df_dis["regn"] == 0, "pct_disaster_hit"].iloc[0], "%, climate surcharge:", df_dis.loc[df_dis["regn"] == 0, "climate_surcharge_pct"].iloc[0], "%")
 
